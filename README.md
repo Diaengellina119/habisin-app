@@ -1,4 +1,4 @@
-# Habisin
+# Habisin App
 
 **Aplikasi Android untuk mencatat bahan dapur, mengingatkan sebelum kedaluwarsa, dan menunjukkan berapa uang serta emisi karbon yang berhasil dihemat.**
 

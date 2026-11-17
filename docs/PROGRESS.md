@@ -85,7 +85,9 @@ Belum selesai / terhalang:
 - `flutter run` ke HP belum diuji: `adb devices` kosong dan `flutter devices`
   hanya mendeteksi Windows, Chrome, dan Edge. Tidak ada HP Android tersambung
   saat WP-1 dijalankan.
-- Push cabang `feat/align-v2.2` ke `origin`: lihat laporan WP-1.
+- Push cabang `feat/align-v2.2` ke `origin` berhasil; cabang baru terpasang
+  sebagai upstream. PR dapat dibuat di
+  `https://github.com/Diaengellina119/habisin-app/pull/new/feat/align-v2.2`.
 
 DoD WP-1 yang masih GAGAL: satu kali `flutter run` ke HP membuka aplikasi
 (belum dapat diuji tanpa perangkat).

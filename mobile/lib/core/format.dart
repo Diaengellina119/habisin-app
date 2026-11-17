@@ -13,7 +13,8 @@ abstract final class AppFormat {
   static final _time = DateFormat('HH:mm', 'id_ID');
 
   static String rupiah(num? value) => _rupiah.format(value ?? 0);
-  static String rupiahSigned(num? value) => '${value == null ? '-' : _rupiah.format(value)}';
+  static String rupiahSigned(num? value) =>
+      value == null ? '-' : _rupiah.format(value);
   static String number(num value) => _number.format(value);
   static String decimal(num value) => _decimal.format(value);
 

@@ -1,0 +1,211 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:habisin/core/calc.dart';
+import 'package:habisin/core/validators.dart';
+import 'package:habisin/data/models/pantry_item.dart';
+import 'package:habisin/data/models/recipe.dart';
+
+PantryItem _item({
+  int? id,
+  int? ingredientId,
+  DateTime? expiresAt,
+}) {
+  final expiry = expiresAt ?? DateTime(2026, 11, 10);
+  return PantryItem(
+    id: id,
+    userId: 1,
+    ingredientId: ingredientId,
+    name: 'Bahan',
+    categoryId: 1,
+    storage: 'fridge',
+    quantity: 1,
+    unit: 'pcs',
+    boughtAt: DateTime(2026, 11, 1),
+    expiresAt: expiry,
+  );
+}
+
+void main() {
+  group('tanggal dan status', () {
+    test('dateOnly menghapus jam', () {
+      expect(
+        dateOnly(DateTime(2026, 11, 7, 13, 45)),
+        DateTime(2026, 11, 7),
+      );
+    });
+
+    test('computeExpiry menambah umur simpan', () {
+      expect(
+        computeExpiry(DateTime(2026, 11, 7, 20), 3),
+        DateTime(2026, 11, 10),
+      );
+      expect(computeExpiry(DateTime(2026, 11, 7), null), isNull);
+    });
+
+    test('daysLeft memakai selisih tanggal lokal', () {
+      final now = DateTime(2026, 11, 7, 23, 59);
+      expect(daysLeft(DateTime(2026, 11, 7), now), 0);
+      expect(daysLeft(DateTime(2026, 11, 9), now), 2);
+      expect(daysLeft(DateTime(2026, 11, 6), now), -1);
+    });
+
+    test('freshStatus memetakan ambang H-2', () {
+      expect(freshStatus(-1), FreshStatus.critical);
+      expect(freshStatus(0), FreshStatus.critical);
+      expect(freshStatus(1), FreshStatus.soon);
+      expect(freshStatus(2), FreshStatus.soon);
+      expect(freshStatus(3), FreshStatus.fresh);
+    });
+
+    test('daysLeftLabel berbahasa Indonesia', () {
+      expect(daysLeftLabel(-2), 'Lewat 2 hari');
+      expect(daysLeftLabel(0), 'Hari ini');
+      expect(daysLeftLabel(1), 'Besok');
+      expect(daysLeftLabel(4), '4 hari lagi');
+    });
+
+    test('inFilter membagi kelompok hari', () {
+      expect(inFilter(0, HomeFilter.today), isTrue);
+      expect(inFilter(1, HomeFilter.tomorrow), isTrue);
+      expect(inFilter(2, HomeFilter.dayAfter), isTrue);
+      expect(inFilter(4, HomeFilter.thisWeek), isTrue);
+      expect(inFilter(8, HomeFilter.thisWeek), isFalse);
+    });
+  });
+
+  group('berat dan emisi', () {
+    test('toKg memakai faktor satuan tetap', () {
+      expect(toKg(2, 'kg'), 2);
+      expect(toKg(500, 'gram'), 0.5);
+      expect(toKg(5, 'ons'), 0.5);
+    });
+
+    test('toKg memakai kg per unit untuk pcs', () {
+      expect(toKg(3, 'pcs', kgPerUnit: 0.2), closeTo(0.6, 1e-9));
+      expect(toKg(3, 'pcs'), isNull);
+    });
+
+    test('override berat total menang', () {
+      expect(
+        toKg(3, 'pcs', kgPerUnit: 0.2, overrideTotalKg: 1.5),
+        1.5,
+      );
+    });
+
+    test('co2eKg mengalikan berat dan faktor emisi', () {
+      expect(co2eKg(2, 1.25), 2.5);
+      expect(co2eKg(null, 1.25), isNull);
+      expect(co2eKg(2, null), isNull);
+    });
+  });
+
+  group('pengingat', () {
+    test('membuat slot H-2 dan H-1 pukul 08.00', () {
+      final slots = reminderSlots(5, DateTime(2026, 11, 10), DateTime(2026, 11, 7));
+      expect(slots, hasLength(2));
+      expect(slots[0].notificationId, 51);
+      expect(slots[0].at, DateTime(2026, 11, 8, 8));
+      expect(slots[1].notificationId, 52);
+      expect(slots[1].at, DateTime(2026, 11, 9, 8));
+    });
+
+    test('melewati slot yang sudah lewat', () {
+      final slots = reminderSlots(
+        7,
+        DateTime(2026, 11, 10),
+        DateTime(2026, 11, 8, 9),
+      );
+      expect(slots, hasLength(1));
+      expect(slots.single.notificationId, 72);
+    });
+  });
+
+  group('pencocokan resep', () {
+    test('menghitung bahan utama yang tersedia', () {
+      final rows = [
+        const RecipeIngredient(id: 1, recipeId: 1, name: 'Tomat', ingredientId: 10),
+        const RecipeIngredient(id: 2, recipeId: 1, name: 'Telur', ingredientId: 11),
+        const RecipeIngredient(id: 3, recipeId: 1, name: 'Garam'),
+      ];
+      final active = [
+        _item(id: 1, ingredientId: 10, expiresAt: DateTime(2026, 11, 9)),
+        _item(id: 2, ingredientId: 10, expiresAt: DateTime(2026, 11, 8)),
+      ];
+      final match = matchRecipe(rows, active, DateTime(2026, 11, 7));
+      expect(match.available, 1);
+      expect(match.total, 2);
+      expect(match.soonestDaysLeft, 1);
+      expect(isFullMatch(match), isFalse);
+    });
+
+    test('semua bahan utama tersedia berarti cocok penuh', () {
+      final rows = [
+        const RecipeIngredient(id: 1, recipeId: 1, name: 'Tomat', ingredientId: 10),
+        const RecipeIngredient(id: 2, recipeId: 1, name: 'Telur', ingredientId: 11),
+      ];
+      final active = [
+        _item(id: 1, ingredientId: 10),
+        _item(id: 2, ingredientId: 11),
+      ];
+      final match = matchRecipe(rows, active, DateTime(2026, 11, 7));
+      expect(match.available, 2);
+      expect(isFullMatch(match), isTrue);
+    });
+
+    test('resep tanpa bahan utama tidak pernah cocok penuh', () {
+      final match = matchRecipe(
+        const [
+          RecipeIngredient(id: 1, recipeId: 1, name: 'Garam'),
+        ],
+        const [],
+        DateTime(2026, 11, 7),
+      );
+      expect(match.total, 0);
+      expect(isFullMatch(match), isFalse);
+    });
+  });
+
+  group('format tanggal', () {
+    test('dateText memakai yyyy-MM-dd', () {
+      expect(dateText(DateTime(2026, 1, 5)), '2026-01-05');
+    });
+
+    test('localDateTimeText tanpa offset', () {
+      expect(
+        localDateTimeText(DateTime(2026, 1, 5, 8, 9, 3)),
+        '2026-01-05T08:09:03',
+      );
+    });
+
+    test('weekBucket membagi bulan menjadi empat', () {
+      expect(weekBucket(DateTime(2026, 11, 1)), 0);
+      expect(weekBucket(DateTime(2026, 11, 8)), 1);
+      expect(weekBucket(DateTime(2026, 11, 21)), 2);
+      expect(weekBucket(DateTime(2026, 11, 30)), 3);
+    });
+  });
+
+  group('validasi', () {
+    test('email', () {
+      expect(AppValidators.isValidEmail('nama@email.com'), isTrue);
+      expect(AppValidators.isValidEmail('nama@'), isFalse);
+    });
+
+    test('nomor telepon 8-13 digit', () {
+      expect(AppValidators.isValidPhoneDigits('81234567'), isTrue);
+      expect(AppValidators.isValidPhoneDigits('8123'), isFalse);
+      expect(AppValidators.isValidPhoneDigits('81234567890123'), isFalse);
+    });
+
+    test('normalisasi nomor telepon selalu +62', () {
+      expect(AppValidators.normalizePhone('0812 3456 7890'), '+6281234567890');
+      expect(AppValidators.normalizePhone('6281234567890'), '+6281234567890');
+    });
+
+    test('kata sandi wajib huruf kecil, kapital, dan simbol', () {
+      expect(AppValidators.isValidPassword('Rahasia#1'), isTrue);
+      expect(AppValidators.isValidPassword('rahasiaku'), isFalse);
+      expect(AppValidators.isValidPassword('RAHASIA#1'), isFalse);
+      expect(AppValidators.isValidPassword('Rahasia11'), isFalse);
+    });
+  });
+}

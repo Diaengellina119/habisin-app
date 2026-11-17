@@ -558,7 +558,7 @@ class _SettingsRow extends StatelessWidget {
                       color: AppColors.textSecondary,
                     ),
                   ),
-                if (trailing != null) trailing!,
+                ?trailing,
                 if (onTap != null && trailing == null)
                   const Icon(
                     Icons.chevron_right,

@@ -140,10 +140,10 @@ abstract final class AppTheme {
           borderSide: BorderSide(color: AppColors.danger600, width: 2),
         ),
       ),
-      dialogTheme: const DialogThemeData(
+      dialogTheme: DialogThemeData(
         backgroundColor: AppColors.surface100,
         elevation: 0,
-        shape: RoundedRectangleBorder(borderRadius: AppRadius.dialogBorder),
+        shape: const RoundedRectangleBorder(borderRadius: AppRadius.dialogBorder),
         titleTextStyle: AppTextStyles.subheading1SemiBold,
         contentTextStyle: AppTextStyles.paragraph2Regular,
       ),

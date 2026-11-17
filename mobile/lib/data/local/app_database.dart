@@ -13,11 +13,34 @@ class AppDatabase {
 
   static final AppDatabase instance = AppDatabase._();
 
-  Database? _db;
+  Future<Database>? _database;
+  Future<void>? _initializing;
 
-  Future<Database> get database async => _db ??= await _open();
+  Future<Database> get database => _database ??= _openSafely();
+
+  Future<Database> _openSafely() async {
+    try {
+      return await _open();
+    } catch (_) {
+      _database = null;
+      rethrow;
+    }
+  }
 
   Future<void> initialize() async {
+    final existing = _initializing;
+    if (existing != null) return existing;
+    final future = _initialize();
+    _initializing = future;
+    try {
+      await future;
+    } catch (_) {
+      _initializing = null;
+      rethrow;
+    }
+  }
+
+  Future<void> _initialize() async {
     await database;
     await seedCatalogIfNeeded();
   }
@@ -330,7 +353,15 @@ class AppDatabase {
   }
 
   Future<void> close() async {
-    await _db?.close();
-    _db = null;
+    final pending = _database;
+    _database = null;
+    _initializing = null;
+    if (pending == null) return;
+    try {
+      final db = await pending;
+      await db.close();
+    } catch (_) {
+      // Database tidak pernah berhasil dibuka.
+    }
   }
 }

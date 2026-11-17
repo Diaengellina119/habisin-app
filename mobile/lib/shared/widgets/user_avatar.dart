@@ -6,41 +6,72 @@ import '../../core/dimens.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 
-/// Avatar bulat: foto lokal atau inisial (design.md 6.23).
+/// Avatar bulat: foto lokal, foto server, atau inisial (design.md 6.23).
+///
+/// Isi selalu mengisi penuh lingkaran lewat [ClipOval] dan [BoxFit.cover].
+/// Cincin Primary 100 digambar sebagai foreground agar tidak memakan ruang
+/// foto dan tidak meninggalkan celah di tepi.
 class UserAvatar extends StatelessWidget {
   const UserAvatar({
     super.key,
     this.name,
     this.photoPath,
+    this.photoUrl,
     this.size = AppSizes.avatar,
   });
 
   final String? name;
+
+  /// Salinan lokal foto (hasil unggah atau unduhan dari server).
   final String? photoPath;
+
+  /// URL foto di server, dipakai bila salinan lokal tidak tersedia.
+  final String? photoUrl;
+
   final double size;
 
   @override
   Widget build(BuildContext context) {
-    final file = photoPath == null || photoPath!.isEmpty
-        ? null
-        : File(photoPath!);
     final fallback = _Initials(name: name, size: size);
 
     return Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(
+      foregroundDecoration: BoxDecoration(
         shape: BoxShape.circle,
         border: Border.all(color: AppColors.primary100, width: AppSpacing.xs),
       ),
-      clipBehavior: Clip.antiAlias,
-      child: file == null
-          ? fallback
-          : Image.file(
-              file,
-              fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) => fallback,
-            ),
+      child: ClipOval(
+        child: SizedBox.expand(child: _content(fallback)),
+      ),
+    );
+  }
+
+  Widget _content(Widget fallback) {
+    final path = photoPath;
+    if (path != null && path.isNotEmpty) {
+      return Image.file(
+        File(path),
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+        alignment: Alignment.center,
+        errorBuilder: (context, error, stackTrace) => _remoteOrFallback(fallback),
+      );
+    }
+    return _remoteOrFallback(fallback);
+  }
+
+  Widget _remoteOrFallback(Widget fallback) {
+    final url = photoUrl;
+    if (url == null || url.isEmpty) return fallback;
+    return Image.network(
+      url,
+      width: size,
+      height: size,
+      fit: BoxFit.cover,
+      alignment: Alignment.center,
+      errorBuilder: (context, error, stackTrace) => fallback,
     );
   }
 }

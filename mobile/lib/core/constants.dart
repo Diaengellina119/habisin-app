@@ -4,9 +4,18 @@ abstract final class AppConstants {
   static const tagline = 'Dapur Hemat, Bumi Selamat';
   static const taglineLong = 'Habisin sebelum basi, masak tanpa sisa.';
 
-  /// Emulator Android menjangkau Laravel di host lewat 10.0.2.2.
-  static const defaultApiBaseUrl = 'http://10.0.2.2:8000/api';
+  /// Alamat server bawaan. Ubah lewat Pengaturan bila server berjalan di host
+  /// atau port lain.
+  static const defaultApiBaseUrl = 'http://127.0.0.1:8000/api';
   static const apiTimeout = Duration(seconds: 5);
+
+  /// Unggah/unduh berkas foto butuh waktu lebih lama daripada JSON biasa.
+  static const photoTransferTimeout = Duration(seconds: 60);
+
+  /// Batas foto profil: PRD 8.8 dan validasi `PhotoRequest` Laravel.
+  static const photoMaxBytes = 2048 * 1024;
+  static const photoMaxDimension = 1024;
+  static const photoQuality = 80;
   static const tokenStorageKey = 'habisin_session_token';
 
   static const notificationChannelId = 'expiry_reminders';
@@ -51,4 +60,5 @@ abstract final class AppConstants {
   static const metaSessionExpired = 'session_expired';
 
   static String photoPathKey(int userId) => 'photo_path_$userId';
+  static String photoUrlKey(int userId) => 'photo_url_$userId';
 }

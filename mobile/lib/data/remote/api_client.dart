@@ -30,9 +30,8 @@ class ApiException implements Exception {
 
 /// Klien HTTP dengan token Sanctum dan timeout 5 detik.
 class ApiClient {
-  ApiClient({required AppDatabase db, SessionStore? sessionStore})
-      : _db = db,
-        _sessionStore = sessionStore ?? SessionStore() {
+  ApiClient({required this.db, SessionStore? sessionStore})
+      : _sessionStore = sessionStore ?? SessionStore() {
     _dio = Dio(
       BaseOptions(
         baseUrl: AppConstants.defaultApiBaseUrl,
@@ -56,7 +55,7 @@ class ApiClient {
         onError: (error, handler) async {
           if (error.response?.statusCode == 401) {
             await _sessionStore.clearToken();
-            await _db.setMeta(AppConstants.metaSessionExpired, '1');
+            await db.setMeta(AppConstants.metaSessionExpired, '1');
             await onUnauthorized?.call();
           }
           handler.next(error);
@@ -65,7 +64,7 @@ class ApiClient {
     );
   }
 
-  final AppDatabase _db;
+  final AppDatabase db;
   final SessionStore _sessionStore;
   late final Dio _dio;
 
@@ -74,7 +73,7 @@ class ApiClient {
   SessionStore get sessionStore => _sessionStore;
 
   Future<String> baseUrl() async {
-    final saved = await _db.getMeta(AppConstants.metaApiBaseUrl);
+    final saved = await db.getMeta(AppConstants.metaApiBaseUrl);
     if (saved == null || saved.trim().isEmpty) {
       return AppConstants.defaultApiBaseUrl;
     }
@@ -83,10 +82,45 @@ class ApiClient {
 
   Future<void> updateBaseUrl(String value) async {
     final normalized = value.trim().replaceAll(RegExp(r'/+$'), '');
-    await _db.setMeta(
+    await db.setMeta(
       AppConstants.metaApiBaseUrl,
       normalized.isEmpty ? AppConstants.defaultApiBaseUrl : normalized,
     );
+  }
+
+  /// Menjadikan URL foto absolut terhadap alamat API yang sedang dipakai.
+  ///
+  /// Server mengembalikan `photo_url` memakai `APP_URL`, yang bisa berisi
+  /// `localhost` atau `127.0.0.1` dan tidak dapat dijangkau perangkat.
+  Future<String> resolveUrl(String value) async {
+    final raw = value.trim();
+    if (raw.isEmpty) return raw;
+    final uri = Uri.tryParse(raw);
+    if (uri == null) return raw;
+
+    final base = Uri.parse(await baseUrl());
+    if (!uri.hasScheme) {
+      final origin = Uri(
+        scheme: base.scheme,
+        host: base.host,
+        port: base.hasPort ? base.port : null,
+      );
+      return origin.resolveUri(uri).toString();
+    }
+
+    const localHosts = {'localhost', '127.0.0.1', '0.0.0.0'};
+    final urlHost = uri.host.toLowerCase();
+    final baseHost = base.host.toLowerCase();
+    if (localHosts.contains(urlHost) && !localHosts.contains(baseHost)) {
+      return Uri(
+        scheme: base.scheme,
+        host: base.host,
+        port: base.hasPort ? base.port : null,
+        path: uri.path,
+        query: uri.hasQuery ? uri.query : null,
+      ).toString();
+    }
+    return raw;
   }
 
   Future<Map<String, dynamic>> getJson(
@@ -127,23 +161,46 @@ class ApiClient {
     final form = FormData.fromMap({
       'photo': await MultipartFile.fromFile(filePath, filename: fileName),
     });
-    final response = await _request(
-      () => _dio.post(path, data: form),
-    );
-    return _asMap(response.data);
+    try {
+      final response = await _dio.post(
+        path,
+        data: form,
+        options: Options(
+          sendTimeout: AppConstants.photoTransferTimeout,
+          receiveTimeout: AppConstants.photoTransferTimeout,
+        ),
+      );
+      return _asMap(response.data);
+    } on DioException catch (error) {
+      final type = error.type;
+      if (type == DioExceptionType.sendTimeout ||
+          type == DioExceptionType.receiveTimeout) {
+        throw ApiException(
+          'Unggah foto melebihi batas waktu. Coba lagi.',
+          statusCode: error.response?.statusCode,
+        );
+      }
+      throw _mapError(error);
+    }
   }
 
-  Future<Uint8List> downloadBytes(String absoluteUrl) async {
+  Future<Uint8List> downloadBytes(String url) async {
+    final target = await resolveUrl(url);
     try {
       final response = await Dio(
         BaseOptions(
-          connectTimeout: AppConstants.apiTimeout,
-          receiveTimeout: AppConstants.apiTimeout,
+          connectTimeout: AppConstants.photoTransferTimeout,
+          receiveTimeout: AppConstants.photoTransferTimeout,
           responseType: ResponseType.bytes,
         ),
-      ).get<List<int>>(absoluteUrl);
+      ).get<List<int>>(target);
       return Uint8List.fromList(response.data ?? const []);
     } on DioException catch (error) {
+      final type = error.type;
+      if (type == DioExceptionType.receiveTimeout ||
+          type == DioExceptionType.sendTimeout) {
+        throw ApiException('Gagal memuat foto dari server. Coba lagi.');
+      }
       throw _mapError(error);
     }
   }
@@ -202,7 +259,9 @@ class ApiClient {
         }
       }
     }
-    if (status == 401 && !errors.containsKey('auth')) {
+    if (status == 413) {
+      message = 'Ukuran foto terlalu besar. Maksimal 2 MB.';
+    } else if (status == 401 && !errors.containsKey('auth')) {
       message = 'Sesi berakhir. Masuk ulang untuk mencadangkan data.';
     }
     return ApiException(message, statusCode: status, errors: errors);

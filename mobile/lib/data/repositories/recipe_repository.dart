@@ -1,5 +1,4 @@
 import '../../core/calc.dart';
-import '../local/app_database.dart';
 import '../models/pantry_item.dart';
 import '../models/recipe.dart';
 import 'catalog_repository.dart';
@@ -47,9 +46,8 @@ class RecipeDetail {
 }
 
 class RecipeRepository {
-  RecipeRepository(this._db, this._catalog, this._pantry, this._logs);
+  RecipeRepository(this._catalog, this._pantry, this._logs);
 
-  final AppDatabase _db;
   final CatalogRepository _catalog;
   final PantryRepository _pantry;
   final NotificationRepository _logs;

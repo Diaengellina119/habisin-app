@@ -145,12 +145,6 @@ class _ItemFormPageState extends ConsumerState<ItemFormPage> {
         .toList(growable: false);
   }
 
-  int? get _quantityExact {
-    final value = AppFormat.parseDecimal(_quantity.text);
-    if (value == null) return null;
-    return value.round();
-  }
-
   bool get _needsWeightField {
     if (_unit == 'kg' || _unit == 'gram' || _unit == 'ons') return false;
     return _ingredient == null || _kgPerUnit == null;

@@ -1,0 +1,118 @@
+# Keputusan Teknis dan Catatan Verifikasi
+
+Dokumen ini mencatat keputusan implementasi yang tidak sepenuhnya eksplisit di
+PRD/design, deviasi kecil karena API paket, serta hal yang masih perlu
+diverifikasi sebelum rilis produksi.
+
+## Arsitektur
+
+- **Monorepo.** `backend/` berisi Laravel 13 + Sanctum; `mobile/` berisi
+  Flutter. Keduanya punya `.gitignore` sendiri, ditambah `.gitignore` root
+  untuk rahasia dan artefak build.
+- **Offline-first.** SQLite adalah sumber data utama di perangkat. API hanya
+  dipakai untuk autentikasi, profil, cadangan/pemulihan, dan sinkronisasi
+  katalog. Semua layar membaca repositori lokal terlebih dahulu.
+- **Manajemen state.** Riverpod 3 (`AsyncNotifier`, `NotifierProvider`,
+  `FutureProvider.family`) untuk DI dan state. Tidak ada service locator.
+- **Navigasi.** go_router 18 dengan `ShellRoute` untuk empat tab
+  (`/`, `/recipes`, `/impact`, `/settings`). Layar lain memakai `AppPage`
+  (title bar) dan rute top-level.
+- **Sesi.** Routing sesi dilakukan eksplisit dari splash, bukan
+  `redirect` go_router. Alasannya: splash juga menjalankan bootstrap berat
+  (seed katalog, penjadwalan ulang notifikasi, pemulihan status bahan) yang
+  lebih mudah dikendalikan secara berurutan. `appRouter` diekspos global agar
+  handler notifikasi dapat berpindah ke `/pantry`.
+- **Token.** Disimpan hanya di `flutter_secure_storage`. Saat server membalas
+  401, token dihapus, `session_expired = '1'` disimpan, dan identitas lokal
+  dipertahankan agar data bahan tetap dapat dibaca. Fitur server dinonaktifkan
+  sampai pengguna masuk ulang.
+- **Cadangan.** Operasi pulihkan bersifat *replace-all* per akun, sesuai PRD.
+  Tabel `pantry_items` sengaja tidak memakai foreign key ke tabel katalog agar
+  cadangan tetap valid bila katalog berubah.
+
+## Format data
+
+- Tanggal lokal disimpan sebagai `yyyy-MM-dd`.
+- Timestamp lokal (mis. `status_changed_at`, `backed_up_at`) memakai
+  `yyyy-MM-ddTHH:mm:ss` tanpa offset, mengikuti PRD.
+- Nilai uang disimpan sebagai integer rupiah; karbon sebagai `REAL` kg CO₂e.
+- Nomor telepon dinormalisasi menjadi `+62...`; kolom input hanya menerima
+  digit setelah awalan `+62`.
+
+## Notifikasi
+
+- ID notifikasi: `itemId * 10 + 1` untuk H-2 dan `itemId * 10 + 2` untuk H-1.
+- Jadwal dibuat pukul 08.00 waktu lokal perangkat. Slot yang sudah lewat tidak
+  dijadwalkan ulang.
+- `flutter_local_notifications` 23 memakai named argument
+  (`zonedSchedule(id: ..., notificationDetails: ...)`), sehingga contoh di PRD
+  yang masih positional disesuaikan.
+- Mode jadwal `AndroidScheduleMode.inexactAllowWhileIdle` dipilih agar tidak
+  memerlukan izin exact alarm. Konsekuensinya waktu pengiriman dapat bergeser
+  beberapa menit, yang dapat diterima untuk pengingat harian.
+- Saklar Notifikasi di Pengaturan memakai `app_meta.notif_enabled`
+  (default aktif). Saat dimatikan, semua notifikasi terjadwal dibatalkan.
+- `usesCleartextTraffic` hanya ada di `android/app/src/debug/AndroidManifest.xml`
+  karena server lokal memakai HTTP. Build rilis harus memakai HTTPS.
+
+## Tampilan dan aset
+
+- Tidak ada berkas logo/ilustrasi dari Figma. Splash dan profil memakai lingkaran
+  hijau dengan huruf **H**; kategori memakai emoji dari katalog. Placeholder
+  ini perlu diganti bila aset resmi tersedia.
+- Semua warna, ukuran, radius, dan gaya teks diambil dari token di
+  `lib/core/theme/` dan `lib/core/dimens.dart`. Tidak ada warna hardcoded di
+  widget, kecuali kebutuhan transparansi (`Colors.transparent`) dan efek
+  overlay.
+- `AppColors.textSecondary` (`#666666`) adalah satu-satunya warna di luar palet
+  utama. Design system menetapkannya demi kontras 5,74:1; token ini
+  didokumentasikan di `app_colors.dart`.
+- fl_chart 1.3 tidak lagi mendukung tooltip permanen lewat API lama. Label nilai
+  di atas batang dibuat dengan `BarTouchData(enabled: false,
+  handleBuiltInTouches: false)`, `showingTooltipIndicators`, dan
+  `getTooltipColor`. Label sumbu memakai `SideTitleWidget(meta: ...)`.
+- Label ringkasan dampak memakai bentuk ringkas (`Rp 25 rb`, `Rp 1,2 jt`) agar
+  tidak meluber. Nilai lengkap tetap tampil di Rincian Bahan.
+- Foto profil diperkecil di klien dengan `image_picker`
+  (`maxWidth/maxHeight: 1024`, `imageQuality: 80`) untuk mendekati batas PRD
+  (sisi terpanjang 1024 px, JPEG 80, maksimal 2 MB). Server tetap memvalidasi
+  ukuran/tipe berkas.
+
+## Android
+
+- `compileSdk = 37`, `minSdk = 26`, dan core library desugaring
+  (`desugar_jdk_libs:2.1.4`) diperlukan oleh `flutter_local_notifications`
+  23.0.0.
+- Label aplikasi diubah menjadi **Habisin**.
+- Manifest utama memuat izin notifikasi dan receiver boot/reschedule. Manifest
+  debug memuat `usesCleartextTraffic` untuk server lokal.
+
+## Item yang perlu diverifikasi (`TODO_VERIFY`)
+
+1. **Katalog awal.** Berkas `catalog.seed.json` dari pemilik produk tidak
+   tersedia. Katalog draf berisi 5 kategori, 25 bahan, 21 satuan, 12 resep,
+   69 baris bahan resep, dan 5 artikel. Nilai umur simpan, harga per kg, faktor
+   emisi, dan berat per satuan adalah estimasi. Semua baris telah diberi
+   `source_note` berisi `DRAFT_VERIFY`; angka final harus diganti sebelum rilis.
+2. **Kebijakan Privasi.** Isi `lib/features/settings/privacy_page.dart` adalah
+   draf sesuai PRD 10.10 dan belum ditinjau pemilik produk. Alamat surel
+   `halo@habisin.app` masih placeholder dan harus diganti dengan kanal dukungan
+   resmi.
+3. **Aset visual.** Logo, ilustrasi, dan foto contoh dari Figma belum tersedia.
+   Placeholder huruf H dan emoji kategori perlu diganti bila aset resmi ada.
+4. **Pengujian perangkat.** Validasi yang dilakukan di lingkungan ini adalah
+   `flutter analyze`, `flutter test`, dan build APK. Pengujian UI pada emulator
+   fisik, notifikasi nyata, kamera/galeri, serta skenario offline perlu
+   dijalankan manual.
+5. **Produksi.** Build rilis masih memakai signing debug. Sebelum distribusi,
+   buat keystore rilis, daftarkan `key.properties`, dan gunakan URL HTTPS pada
+   `Alamat server`.
+
+## Deviasi pencatatan
+
+- `README` mencatat perintah `php artisan test`; bila basis data uji belum
+  disiapkan, gunakan `php artisan migrate:fresh --seed` pada basis data
+  `habisin` terlebih dahulu.
+- Halaman Lupa Sandi, Ubah Kata Sandi, Detail Artikel, dan Kebijakan Privasi
+  belum memiliki frame Figma. Tata letaknya mengikuti komponen dan token
+  design system yang sama.

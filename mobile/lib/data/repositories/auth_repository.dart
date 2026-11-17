@@ -37,6 +37,7 @@ class AuthRepository {
       email: await _db.getMeta(AppConstants.metaCurrentUserEmail),
       phone: await _db.getMeta(AppConstants.metaCurrentUserPhone),
       photoPath: await _db.getMeta(AppConstants.photoPathKey(userId)),
+      photoUrl: await _db.getMeta(AppConstants.photoUrlKey(userId)),
       tokenExpired:
           await _db.getMeta(AppConstants.metaSessionExpired) == '1',
     );
@@ -91,6 +92,7 @@ class AuthRepository {
       email: user.email,
       phone: user.phone,
       photoPath: await _db.getMeta(AppConstants.photoPathKey(user.id)),
+      photoUrl: await _db.getMeta(AppConstants.photoUrlKey(user.id)),
     );
   }
 
@@ -103,10 +105,26 @@ class AuthRepository {
 
   Future<void> saveUser(UserProfile user) async {
     await _persistUser(user);
+    final photoUrl = user.photoUrl;
+    if (photoUrl != null && photoUrl.isNotEmpty) {
+      await _db.setMeta(AppConstants.photoUrlKey(user.id), photoUrl);
+    }
   }
 
   Future<void> savePhotoPath(int userId, String path) async {
     await _db.setMeta(AppConstants.photoPathKey(userId), path);
+  }
+
+  Future<void> savePhotoUrl(int userId, String url) async {
+    await _db.setMeta(AppConstants.photoUrlKey(userId), url);
+  }
+
+  Future<void> clearPhotoPath(int userId) async {
+    await _db.removeMeta(AppConstants.photoPathKey(userId));
+  }
+
+  Future<void> clearPhotoUrl(int userId) async {
+    await _db.removeMeta(AppConstants.photoUrlKey(userId));
   }
 
   Future<void> logout() async {

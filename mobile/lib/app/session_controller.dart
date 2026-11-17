@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../core/constants.dart';
 import '../data/models/app_session.dart';
 import '../data/models/user_profile.dart';
 import 'providers.dart';
@@ -71,6 +70,7 @@ class SessionController extends AsyncNotifier<AppSession> {
         name: user.name,
         email: user.email,
         phone: user.phone,
+        photoUrl: user.photoUrl,
       ),
     );
   }
@@ -83,8 +83,7 @@ class SessionController extends AsyncNotifier<AppSession> {
   }
 
   Future<void> clearPhotoPath(int userId) async {
-    final db = ref.read(databaseProvider);
-    await db.removeMeta(AppConstants.photoPathKey(userId));
+    await ref.read(authRepositoryProvider).clearPhotoPath(userId);
     final current = state.value;
     if (current == null) return;
     state = AsyncData(
@@ -93,7 +92,7 @@ class SessionController extends AsyncNotifier<AppSession> {
         name: current.name,
         email: current.email,
         phone: current.phone,
-        photoPath: null,
+        photoUrl: current.photoUrl,
         tokenExpired: current.tokenExpired,
       ),
     );

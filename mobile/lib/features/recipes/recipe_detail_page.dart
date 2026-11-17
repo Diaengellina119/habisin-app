@@ -335,7 +335,7 @@ class _StepsTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (steps.isEmpty) {
-      return const Text(
+      return Text(
         'Cara masak belum tersedia.',
         style: AppTextStyles.paragraph2Secondary,
       );

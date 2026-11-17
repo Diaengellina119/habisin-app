@@ -10,7 +10,6 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../data/models/app_session.dart';
 import '../../shared/widgets/app_banner.dart';
-import '../../shared/widgets/app_card.dart';
 import '../../shared/widgets/article_card.dart';
 import '../../shared/widgets/choice_chip.dart';
 import '../../shared/widgets/empty_state.dart';
@@ -198,6 +197,7 @@ class _Header extends StatelessWidget {
             child: UserAvatar(
               name: session.name,
               photoPath: session.photoPath,
+              photoUrl: session.photoUrl,
             ),
           ),
         ),

@@ -5,10 +5,12 @@ import '../core/constants.dart';
 import '../data/local/app_database.dart';
 import '../data/local/session_store.dart';
 import '../data/models/app_notification.dart';
+import '../data/models/app_session.dart';
 import '../data/models/article.dart';
 import '../data/models/category.dart';
 import '../data/models/ingredient.dart';
 import '../data/models/pantry_item.dart';
+import '../data/models/recipe.dart';
 import '../data/repositories/auth_repository.dart';
 import '../data/repositories/backup_repository.dart';
 import '../data/repositories/catalog_repository.dart';
@@ -60,7 +62,6 @@ final pantryRepositoryProvider = Provider<PantryRepository>(
 
 final recipeRepositoryProvider = Provider<RecipeRepository>(
   (ref) => RecipeRepository(
-    ref.watch(databaseProvider),
     ref.watch(catalogRepositoryProvider),
     ref.watch(pantryRepositoryProvider),
     ref.watch(notificationRepositoryProvider),
@@ -87,7 +88,6 @@ final authRepositoryProvider = Provider<AuthRepository>(
 
 final profileRepositoryProvider = Provider<ProfileRepository>(
   (ref) => ProfileRepository(
-    ref.watch(databaseProvider),
     ref.watch(apiClientProvider),
     ref.watch(authRepositoryProvider),
   ),

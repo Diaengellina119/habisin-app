@@ -10,35 +10,35 @@ desktop.ini
 .env
 .env.*
 !.env.example
-backend/.env
-backend/.env.*
-!backend/.env.example
-mobile/android/key.properties
-mobile/android/app/*.jks
-mobile/android/app/*.keystore
+back-end/.env
+back-end/.env.*
+!back-end/.env.example
+front-end/android/key.properties
+front-end/android/app/*.jks
+front-end/android/app/*.keystore
 
 # PHP / Laravel
-backend/vendor/
-backend/storage/*.key
-backend/storage/pail/
-backend/public/storage
-backend/public/hot
-backend/public/build
-backend/node_modules/
-backend/.phpunit.cache/
-backend/.phpunit.result.cache
-backend/_ide_helper.php
-backend/auth.json
+back-end/vendor/
+back-end/storage/*.key
+back-end/storage/pail/
+back-end/public/storage
+back-end/public/hot
+back-end/public/build
+back-end/node_modules/
+back-end/.phpunit.cache/
+back-end/.phpunit.result.cache
+back-end/_ide_helper.php
+back-end/auth.json
 
 # Flutter / Dart
-mobile/.dart_tool/
-mobile/.flutter-plugins-dependencies
-mobile/.packages
-mobile/build/
-mobile/coverage/
-mobile/android/.gradle/
-mobile/android/local.properties
-mobile/ios/Flutter/.last_build_id
+front-end/.dart_tool/
+front-end/.flutter-plugins-dependencies
+front-end/.packages
+front-end/build/
+front-end/coverage/
+front-end/android/.gradle/
+front-end/android/local.properties
+front-end/ios/Flutter/.last_build_id
 
 # Log dan berkas sementara
 *.log

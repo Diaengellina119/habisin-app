@@ -49,8 +49,9 @@ class PrivacyPage extends StatelessWidget {
       title: 'Penghapusan akun',
       paragraphs: [
         'Kamu dapat meminta penghapusan akun beserta data cadangan di '
-            'server dengan mengirim permintaan ke halo@habisin.app dari '
-            'alamat email yang terdaftar.',
+            'server dengan mengirim permintaan ke '
+            '[email kontak diisi pemilik produk] dari alamat email yang '
+            'terdaftar.',
         'Data lokal di perangkat dapat dihapus dengan menghapus aplikasi '
             'atau menghapus data aplikasi melalui pengaturan Android.',
       ],

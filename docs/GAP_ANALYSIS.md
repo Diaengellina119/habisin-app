@@ -165,7 +165,7 @@ Catatan: semua endpoint sudah ada di kode, tetapi **belum ada feature test** yan
 - Nilai disimpan di `app_meta` dengan kunci `api_base_url` dan dibaca `ApiClient.baseUrl()` (`mobile/lib/data/remote/api_client.dart:75-81`).
 - Bila kosong, dipakai `AppConstants.defaultApiBaseUrl` = **`http://127.0.0.1:8000/api`** (`mobile/lib/core/constants.dart:9`).
 - Pengguna dapat mengubahnya di S7 "Alamat server" (`mobile/lib/features/settings/settings_page.dart:401`).
-- **Beda dari PRD 10.10 dan 13.2**, yang menulis default `http://10.0.2.2:8000/api`. Perubahan ke `127.0.0.1` adalah permintaan pengguna untuk pengujian HP fisik dengan `adb reverse`. Nilai ini **belum dicatat di `docs/DECISIONS.md`**.
+- **Beda dari PRD 10.10 dan 13.2**, yang menulis default `http://10.0.2.2:8000/api`. Perubahan ke `127.0.0.1` adalah permintaan pengguna untuk pengujian HP fisik dengan `adb reverse`. Nilai ini sudah dicatat di `docs/DECISIONS.md` (Keputusan audit WP-0).
 
 ### 5.3 Secret ter-track
 
@@ -221,15 +221,15 @@ Tiga paket tambahan belum dicatat di `docs/DECISIONS.md`. Tidak ada `google_font
 | Sumber | Kategori | Bahan | Satuan | Resep | Baris resep | Artikel | Emisi | `kg_per_unit` | Gambar |
 |---|---:|---:|---:|---:|---:|---:|---|---|---|
 | `database/seed/catalog.seed.json` (target) | 5 | 25 | 25 | 12 | 66 | 5 | semua `null` | semua `null` | nama berkas ada |
-| `backend/database/seeders/catalog.json` (usang) | 5 | 25 | 21 | 12 | 69 | 5 | terisi `DRAFT_VERIFY` | terisi `DRAFT_VERIFY` | semua `null` |
-| `mobile/assets/seed/catalog.json` (usang) | 5 | 25 | 21 | 12 | 69 | 5 | terisi `DRAFT_VERIFY` | terisi `DRAFT_VERIFY` | semua `null` |
+| `backend/database/seeders/catalog.json` (disamakan di WP-0) | 5 | 25 | 25 | 12 | 66 | 5 | semua `null` | semua `null` | nama berkas ada |
+| `mobile/assets/seed/catalog.json` (disamakan di WP-0) | 5 | 25 | 25 | 12 | 66 | 5 | semua `null` | semua `null` | nama berkas ada |
 
-Ini temuan paling penting:
+Temuan saat audit (sudah ditindaklanjuti di WP-0):
 
-- Salinan backend/mobile **berbeda isi** dari seed target, bukan hanya jumlah. Salinan lama berisi faktor emisi dan berat per satuan yang dibuat-buat dengan label `DRAFT_VERIFY`. Seed target sengaja mengosongkannya (`null`) karena belum ada sumber yang diverifikasi.
-- Aplikasi yang berjalan sekarang memakai salinan lama, sehingga dapat menampilkan angka karbon yang tidak boleh dipakai sebagai klaim.
-- `sync-seed.ps1` belum ada, jadi belum ada cara resmi menyalin seed target ke backend dan mobile.
-- WP-2 harus mengganti salinan itu dengan seed target dan memastikan database lokal ikut memuat ulang (lihat risiko 6.3).
+- Sebelum WP-0, salinan backend/mobile **berbeda isi** dari seed target, bukan hanya jumlah. Salinan lama berisi faktor emisi dan berat per satuan yang dibuat-buat dengan label `DRAFT_VERIFY`. Seed target sengaja mengosongkannya (`null`) karena belum ada sumber yang diverifikasi.
+- Aplikasi yang sudah terpasang sebelumnya memakai salinan lama, sehingga dapat menampilkan angka karbon yang tidak boleh dipakai sebagai klaim.
+- `sync-seed.ps1` belum ada; WP-1 (struktur repo) harus menambahkannya agar salinan tidak diedit tangan.
+- WP-2 harus memastikan database lokal ikut memuat ulang seed v2 (lihat risiko 6.3).
 
 ### 5.8 Lingkungan
 
@@ -271,10 +271,9 @@ Karena itu **DoD WP-0 "`git status` hanya menunjukkan berkas baru di `docs/`" be
 
 ### 6.3 Versi katalog dan penggantian seed
 
-- Seed target masih `version: 1`; database lokal yang sudah ada juga menyimpan `catalog_version = 1`.
-- `seedCatalogIfNeeded()` hanya memuat ulang bila versi lokal `null` atau tidak sama (`mobile/lib/data/local/app_database.dart:210-216`). Bila versi sama, data lama **tidak** diganti.
-- Akibatnya, setelah WP-2 menyalin seed target, perangkat yang sudah terpasang tetap memakai katalog lama yang berisi nilai `DRAFT_VERIFY`.
-- Usulan: naikkan `version` seed target ke 2 (atau tambahkan mekanisme reseed satu kali), lalu salin ke backend/mobile. Ini menyimpang dari contoh PRD 6.2/8.6 yang menyebut `version 1`, jadi perlu keputusan pengguna dan catatan di `DECISIONS.md`.
+- Seed target **sudah dinaikkan ke `version: 2`** dan disalin ke backend/mobile pada WP-0; database lokal yang sudah ada masih menyimpan `catalog_version = 1`.
+- `seedCatalogIfNeeded()` hanya memuat ulang bila versi lokal `null` atau tabel katalog kosong (`mobile/lib/data/local/app_database.dart:210-216`). Fungsi ini **tidak membandingkan** versi seed dengan `catalog_version` lokal. Bila versi lokal tidak `null` dan katalog berisi, data lama tidak diganti.
+- Akibatnya, setelah WP-2 menyalin seed v2, perangkat yang sudah terpasang tetap memakai katalog lama. WP-2 wajib menambahkan perbandingan versi seed (muat berkas seed, bandingkan `version` dengan `catalog_version`, lalu panggil `replaceCatalog` bila berbeda).
 
 ### 6.4 ID katalog dan data bahan pengguna
 
@@ -317,11 +316,15 @@ Usulan pemecahan tambahan bila waktu terbatas:
 - **WP-3a/3b/3c** sudah cukup jelas; jangan digabung.
 - **WP-7** dapat dipecah menjadi 7a (Beranda + Daftar Bahan) dan 7b (Notifikasi + Artikel) bila satu sesi tidak cukup, tetapi keduanya harus selesai sebelum WP-13.
 - **WP-10** dapat dipecah menjadi 10a (daftar/filter/detail resep) dan 10b (masak atomik + S4), dengan tes transaksi di 10b.
-- **FR-7 dan FR-11 (P2)** belum punya WP. Bila harus dikerjakan, tambahkan WP-14 (P2) setelah WP-13, jangan menyelipkannya ke WP P0.
+- **FR-7 dan FR-11 (P2)** dinyatakan di luar target akhir v2.2 oleh pemilik produk (lihat `docs/DECISIONS.md`). Keduanya tidak perlu WP baru.
 
 ---
 
 ## 8. Pertanyaan terbuka (perlu keputusan pengguna)
+
+> **Status WP-0:** seluruh pertanyaan di bawah sudah dijawab pemilik produk.
+> Ringkasan keputusan ada di `docs/DECISIONS.md` bagian "Keputusan audit WP-0".
+> Butir di bawah dipertahankan sebagai catatan audit.
 
 1. **Git/DoD WP-0**: pohon kerja sudah kotor sebelum WP-0. Bolehkah saya (a) meng-commit seluruh pekerjaan yang ada sebagai baseline lebih dulu, (b) hanya meng-commit `docs/GAP_ANALYSIS.md` dan membiarkan sisanya, atau (c) menunda commit? Tanpa keputusan ini, DoD "git status hanya berkas baru di docs/" tidak dapat dipenuhi.
 2. **Seed**: konfirmasi bahwa `database/seed/catalog.seed.json` (25 satuan, 66 baris resep, emisi dan `kg_per_unit` `null`) adalah sumber yang benar dan harus menggantikan salinan backend/mobile yang berisi `DRAFT_VERIFY`. Bolehkah saya menaikkan `version` seed menjadi 2 agar perangkat lama memuat ulang katalog?
@@ -340,7 +343,12 @@ Usulan pemecahan tambahan bila waktu terbatas:
 | `flutter test` (di `mobile/`) | 22 tes lulus |
 | `git ls-files` filter `.env`, `.jks`, `key.properties`, `local.properties` | kosong |
 | `php artisan --version` dengan PHP default 8.2.12 | gagal: dependensi memerlukan PHP >= 8.3.0 |
+| `php -v` dengan `php-8.3.33` | PHP 8.3.33 |
 | Hitungan seed target | 5 kategori, 25 bahan, 25 satuan, 12 resep, 66 baris resep, 5 artikel |
-| Hitungan seed backend/mobile | 5 kategori, 25 bahan, 21 satuan, 12 resep, 69 baris resep, 5 artikel |
+| Hitungan seed backend/mobile sebelum tindak lanjut | 5 kategori, 25 bahan, 21 satuan, 12 resep, 69 baris resep, 5 artikel |
+| Hitungan seed backend/mobile setelah tindak lanjut | sama dengan seed target (versi 2, 25 satuan, 66 baris) |
 
-Tidak ada kode aplikasi, migrasi, seed, atau dokumen PRD/design yang diubah pada WP-0. Satu-satunya berkas baru adalah dokumen ini.
+Audit ini sendiri tidak mengubah kode aplikasi, migrasi, seed, atau dokumen
+PRD/design; berkas baru saat audit hanya dokumen ini. Setelah pengguna
+menyetujui keputusan WP-0, seed dinaikkan ke versi 2 dan disalin ke
+backend/mobile, teks privasi diganti, dan `docs/DECISIONS.md` diperbarui.

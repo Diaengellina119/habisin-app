@@ -4,6 +4,37 @@ Dokumen ini mencatat keputusan implementasi yang tidak sepenuhnya eksplisit di
 PRD/design, deviasi kecil karena API paket, serta hal yang masih perlu
 diverifikasi sebelum rilis produksi.
 
+## Keputusan audit WP-0
+
+Keputusan berikut disetujui pemilik produk setelah audit WP-0 dan menjadi
+acuan untuk WP berikutnya.
+
+- **Seed tunggal versi 2.** `database/seed/catalog.seed.json` adalah
+  satu-satunya sumber data katalog. Salinan di
+  `backend/database/seeders/catalog.json` dan `mobile/assets/seed/catalog.json`
+  dihasilkan dari berkas itu, bukan diedit tangan. Isi seed dinaikkan ke
+  `version: 2`: 5 kategori, 25 bahan, 25 satuan, 12 resep, 66 baris bahan
+  resep, dan 5 artikel. Seluruh nilai `emission_factor_kgco2e_per_kg` dan
+  `kg_per_unit` yang sebelumnya diisi estimasi berlabel `DRAFT_VERIFY`
+  dikosongkan menjadi `null`; aplikasi harus menampilkan "-" atau tanpa angka
+  untuk nilai kosong. `CatalogSeeder` mengisi `catalog_meta.version` dari
+  field `version` seed, sehingga server dan perangkat dapat membandingkan
+  versi dengan benar.
+- **Alamat API bawaan.** Aplikasi memakai `http://127.0.0.1:8000/api`
+  (HP fisik dengan `adb reverse tcp:8000 tcp:8000`), bukan `10.0.2.2` seperti
+  contoh di PRD 10.10/13.2. Alamat tetap dapat diubah lewat Pengaturan.
+- **FR-7 (template belanja) dan FR-11 (cadangan otomatis)** dinyatakan di luar
+  target akhir v2.2 dan tidak diimplementasikan.
+- **Kanal privasi.** Alamat `halo@habisin.app` bukan milik pemilik produk.
+  Teks Kebijakan Privasi memakai penanda
+  `[email kontak diisi pemilik produk]` sampai alamat resmi tersedia.
+- **Gambar bertahap.** Gambar kategori dan artikel akan dipasok sebelum WP-7,
+  gambar resep sebelum WP-10. Sampai berkas tersedia, aplikasi memakai
+  penampung tanpa menunggu.
+- **PHP.** `php artisan` dan `php artisan test` dijalankan dengan PHP 8.3
+  (`C:\laragon\bin\php\php-8.3.33-Win32-vs16-x64\php.exe`); PHP 8.2 default
+  tidak dapat menjalankan Laravel 13. PATH sistem tidak diubah.
+
 ## Arsitektur
 
 - **Monorepo.** `backend/` berisi Laravel 13 + Sanctum; `mobile/` berisi
@@ -89,15 +120,15 @@ diverifikasi sebelum rilis produksi.
 
 ## Item yang perlu diverifikasi (`TODO_VERIFY`)
 
-1. **Katalog awal.** Berkas `catalog.seed.json` dari pemilik produk tidak
-   tersedia. Katalog draf berisi 5 kategori, 25 bahan, 21 satuan, 12 resep,
-   69 baris bahan resep, dan 5 artikel. Nilai umur simpan, harga per kg, faktor
-   emisi, dan berat per satuan adalah estimasi. Semua baris telah diberi
-   `source_note` berisi `DRAFT_VERIFY`; angka final harus diganti sebelum rilis.
+1. **Katalog awal.** Sejak seed versi 2 (`database/seed/catalog.seed.json`),
+   umur simpan, harga, faktor emisi, dan berat per satuan yang belum pasti
+   sengaja dikosongkan (`null`), bukan diisi estimasi. Berkas berisi 5 kategori,
+   25 bahan, 25 satuan, 12 resep, 66 baris bahan resep, dan 5 artikel. Nilai
+   `null` tetap `null` sampai pemilik produk memasok angka resmi.
 2. **Kebijakan Privasi.** Isi `lib/features/settings/privacy_page.dart` adalah
    draf sesuai PRD 10.10 dan belum ditinjau pemilik produk. Alamat surel
-   `halo@habisin.app` masih placeholder dan harus diganti dengan kanal dukungan
-   resmi.
+   memakai penanda `[email kontak diisi pemilik produk]` dan harus diganti
+   dengan kanal dukungan resmi.
 3. **Aset visual.** Logo, ilustrasi, dan foto contoh dari Figma belum tersedia.
    Placeholder huruf H dan emoji kategori perlu diganti bila aset resmi ada.
 4. **Pengujian perangkat.** Validasi yang dilakukan di lingkungan ini adalah

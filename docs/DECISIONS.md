@@ -11,7 +11,7 @@ acuan untuk WP berikutnya.
 
 - **Seed tunggal versi 2.** `database/seed/catalog.seed.json` adalah
   satu-satunya sumber data katalog. Salinan di
-  `backend/database/seeders/catalog.json` dan `mobile/assets/seed/catalog.json`
+  `back-end/database/seeders/catalog.json` dan `front-end/assets/seed/catalog.json`
   dihasilkan dari berkas itu, bukan diedit tangan. Isi seed dinaikkan ke
   `version: 2`: 5 kategori, 25 bahan, 25 satuan, 12 resep, 66 baris bahan
   resep, dan 5 artikel. Seluruh nilai `emission_factor_kgco2e_per_kg` dan
@@ -37,7 +37,7 @@ acuan untuk WP berikutnya.
 
 ## Arsitektur
 
-- **Monorepo.** `backend/` berisi Laravel 13 + Sanctum; `mobile/` berisi
+- **Monorepo.** `back-end/` berisi Laravel 13 + Sanctum; `front-end/` berisi
   Flutter. Keduanya punya `.gitignore` sendiri, ditambah `.gitignore` root
   untuk rahasia dan artefak build.
 - **Offline-first.** SQLite adalah sumber data utama di perangkat. API hanya

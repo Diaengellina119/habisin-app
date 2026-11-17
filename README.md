@@ -3,7 +3,8 @@
 Aplikasi Android untuk mencatat bahan makanan, mengingatkan tanggal
 kedaluwarsa, menyarankan resep dari stok yang ada, dan merangkum penghematan
 biaya serta emisi karbon. Dibangun sebagai monorepo berisi aplikasi Flutter
-(`mobile/`) dan REST API Laravel (`backend/`) dengan MySQL.
+(`front-end/`), REST API Laravel (`back-end/`), dan folder `database/` sebagai
+sumber skema serta seed dengan MySQL.
 
 Tagline: **Dapur Hemat, Bumi Selamat.**
 
@@ -26,25 +27,30 @@ Tagline: **Dapur Hemat, Bumi Selamat.**
 
 ```text
 habisin-app-v2/
-├─ backend/                 REST API Laravel 13 + Sanctum
-│  ├─ app/                  Controller, model, request, resource
-│  ├─ database/
-│  │  ├─ migrations/        Skema MySQL
-│  │  └─ seeders/           Seeder katalog + catalog.json
-│  └─ routes/api.php        Kontrak endpoint
-├─ mobile/                  Aplikasi Flutter (Android)
-│  ├─ assets/fonts/         Poppins Regular/Medium/SemiBold/Bold
-│  ├─ assets/seed/          Katalog awal untuk seed SQLite
+├─ front-end/               Aplikasi Flutter (Android)
+│  ├─ assets/fonts/          Poppins Regular/Medium/SemiBold/Bold
+│  ├─ assets/seed/           Salinan katalog untuk seed SQLite (hasil sync)
 │  ├─ lib/
-│  │  ├─ app/               Router, provider Riverpod, sesi
-│  │  ├─ core/              Token desain, kalkulasi, format, validasi
-│  │  ├─ data/              Model, SQLite, klien API, repositori
-│  │  ├─ features/          Layar per fitur (auth, home, pantry, recipes, …)
-│  │  ├─ services/          Notifikasi lokal dan sinkron katalog
-│  │  └─ shared/widgets/    Komponen bersama
-│  └─ test/                 Unit test fungsi murni
-└─ docs/
-   └─ DECISIONS.md          Keputusan teknis dan item yang perlu diverifikasi
+│  │  ├─ app/                Router, provider Riverpod, sesi
+│  │  ├─ core/               Token desain, kalkulasi, format, validasi
+│  │  ├─ data/               Model, SQLite, klien API, repositori
+│  │  ├─ features/           Layar per fitur (auth, home, pantry, recipes, …)
+│  │  ├─ services/           Notifikasi lokal dan sinkron katalog
+│  │  └─ shared/widgets/     Komponen bersama
+│  └─ test/                  Unit test fungsi murni
+├─ back-end/                 REST API Laravel 13 + Sanctum
+│  ├─ app/                   Controller, model, request, resource
+│  ├─ database/
+│  │  ├─ migrations/         Skema MySQL
+│  │  └─ seeders/            Seeder katalog + catalog.json (hasil sync)
+│  └─ routes/api.php         Kontrak endpoint
+├─ database/                 Sumber skema dan data (bukan kode aplikasi)
+│  ├─ seed/catalog.seed.json Satu-satunya sumber seed katalog
+│  ├─ schema/                Dump skema MySQL dan SQLite (WP-2)
+│  ├─ ERD.md                 Diagram relasi (WP-2)
+│  ├─ sync-seed.ps1          Menyalin seed ke back-end dan front-end
+│  └─ README.md              Cara membangun ulang database
+└─ docs/                     PRD, design, figma, WP, progress, keputusan
 ```
 
 ## Prasyarat
@@ -58,7 +64,7 @@ habisin-app-v2/
 | MySQL | 8.x (Laragon) |
 | Android SDK | compileSdk 37, minSdk 26 |
 
-## Menjalankan backend
+## Menjalankan back-end
 
 1. Nyalakan MySQL dari Laragon, lalu buat basis data:
 
@@ -69,7 +75,7 @@ habisin-app-v2/
 2. Siapkan dependensi dan konfigurasi:
 
    ```powershell
-   cd backend
+   cd back-end
    composer install
    Copy-Item .env.example .env
    php artisan key:generate
@@ -109,9 +115,10 @@ habisin-app-v2/
    **Pengaturan → Pengembangan → Alamat server** bila server Laravel berjalan
    di komputer host.
 
-> Di Windows, pastikan PHP 8.3 dari Laragon ada di `PATH` sebelum menjalankan
-> `php`/`composer`. Konfigurasi default XAMPP (PHP 8.2) tidak memenuhi
-> kebutuhan Laravel 13.
+> Di Windows, jalankan `php` dan `composer` dengan PHP 8.3 dari Laragon, misalnya
+> `C:\laragon\bin\php\php-8.3.33-Win32-vs16-x64\php.exe`. Konfigurasi default
+> XAMPP (PHP 8.2) tidak memenuhi kebutuhan Laravel 13; PATH sistem tidak perlu
+> diubah.
 
 ### Endpoint utama
 
@@ -137,10 +144,26 @@ memerlukan header `Authorization: Bearer <token>`.
 ## Menjalankan aplikasi Flutter
 
 ```powershell
-cd mobile
+cd front-end
 flutter pub get
 flutter run
 ```
+
+### Menghubungkan HP fisik
+
+Server lokal di komputer diteruskan ke HP Android lewat kabel USB:
+
+```powershell
+adb reverse tcp:8000 tcp:8000
+flutter run
+```
+
+Dengan `adb reverse`, alamat `http://127.0.0.1:8000/api` di HP menunjuk ke
+server Laravel di komputer. Untuk emulator, gunakan `10.0.2.2` (lihat bagian
+back-end di atas). Alamat server juga dapat diubah di dalam aplikasi.
+
+> Bila `adb` tidak dikenali, jalankan dari
+> `%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe`.
 
 - Alamat API bawaan ada di `lib/core/constants.dart`
   (`http://127.0.0.1:8000/api`). Alamat juga bisa diubah saat aplikasi berjalan
@@ -154,7 +177,7 @@ flutter run
   flutter build apk --release
   ```
 
-  Hasil build ada di `mobile/build/app/outputs/flutter-apk/`.
+  Hasil build ada di `front-end/build/app/outputs/flutter-apk/`.
 
 ### Izin Android
 
@@ -166,7 +189,7 @@ Laravel lokal memakai HTTP. Untuk rilis produksi, gunakan HTTPS.
 ## Pengujian
 
 ```powershell
-cd mobile
+cd front-end
 flutter analyze
 flutter test
 ```
@@ -174,21 +197,29 @@ flutter test
 Unit test mencakup perhitungan tanggal kedaluwarsa, konversi satuan, emisi,
 slot pengingat, pencocokan resep, format tanggal, dan validasi input.
 
-Backend dapat diuji dengan:
+Back-end dapat diuji dengan:
 
 ```powershell
-cd backend
+cd back-end
 php artisan test
 ```
 
 ## Data katalog
 
-Katalog awal berisi 5 kategori, 25 bahan, 21 satuan bahan, 12 resep,
-69 baris bahan resep, dan 5 artikel. Karena berkas `catalog.seed.json` dari
-pemilik produk belum tersedia, nilai umur simpan, harga rata-rata, faktor emisi,
-dan berat per satuan merupakan **estimasi draf**. Setiap baris diberi catatan
-sumber `DRAFT_VERIFY` dan perlu diverifikasi sebelum rilis produksi. Lihat
-`docs/DECISIONS.md`.
+Sumber tunggal katalog adalah `database/seed/catalog.seed.json` (versi 2):
+5 kategori, 25 bahan, 25 satuan, 12 resep, 66 baris bahan resep, dan 5 artikel.
+Nilai yang belum ada di sumber tetap `null`; aplikasi menampilkan "-" atau tanpa
+angka dan tidak boleh diisi angka karangan.
+
+Setelah mengubah seed, salin ke backend dan front-end dengan:
+
+```powershell
+.\database\sync-seed.ps1
+```
+
+Salinan `back-end/database/seeders/catalog.json` dan
+`front-end/assets/seed/catalog.json` dihasilkan oleh skrip itu dan tidak boleh
+diedit tangan. Lihat `database/README.md` dan `docs/DECISIONS.md`.
 
 ## Lisensi dan atribusi
 

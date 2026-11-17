@@ -9,6 +9,10 @@
 | Sumber acuan | `docs/PRD_Teknis_Habisin.md` v2.2, `docs/design.md` v1.1, `docs/figma/*.png`, `database/seed/catalog.seed.json` |
 | Path aktual | Kode masih di `mobile/` dan `backend/`. Rename ke `front-end/` dan `back-end/` adalah WP-1, jadi audit memakai path aktual. |
 
+> **Catatan setelah WP-1:** seluruh path `mobile/` dan `backend/` di dokumen ini
+> adalah nama saat audit. Setelah rename di WP-1, folder tersebut bernama
+> `front-end/` dan `back-end/`; isi berkasnya tidak berubah.
+
 ## 0. Cara membaca dan batas audit
 
 Status pada tabel berarti **cakupan perilaku/fungsi di kode**, bukan kemiripan piksel dengan Figma:

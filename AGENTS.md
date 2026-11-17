@@ -1,7 +1,7 @@
 # Habisin: aturan kerja agen (baca penuh setiap sesi baru)
 
 ## 1. Konteks dan tujuan
-- Aplikasi Habisin **sudah berjalan** (Flutter di `mobile/`, Laravel di `backend/`). Tugasmu sekarang: **menyelaraskan aplikasi yang sudah ada dengan dokumen v2.2**. Ini bukan membangun dari nol dan bukan menulis ulang. Pertahankan kode yang sudah sesuai, ubah yang berbeda, tambah yang belum ada.
+- Aplikasi Habisin **sudah berjalan** (Flutter di `front-end/`, Laravel di `back-end/`). Tugasmu sekarang: **menyelaraskan aplikasi yang sudah ada dengan dokumen v2.2**. Ini bukan membangun dari nol dan bukan menulis ulang. Pertahankan kode yang sudah sesuai, ubah yang berbeda, tambah yang belum ada.
 - Sumber kebenaran:
   - Perilaku, data, API, aturan bisnis: `docs/PRD_Teknis_Habisin.md` (v2.2).
   - Tampilan: `docs/design.md` (v1.1). Tata letak: `docs/figma/*.png`.

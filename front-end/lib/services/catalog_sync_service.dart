@@ -27,6 +27,10 @@ class CatalogSyncService {
     }
     final catalog = await _api.getJson('/catalog');
     await _db.replaceCatalog(catalog);
+    await _db.setMeta(
+      AppConstants.metaCatalogVersion,
+      serverVersion.toString(),
+    );
     return CatalogSyncResult(version: serverVersion, updated: true);
   }
 

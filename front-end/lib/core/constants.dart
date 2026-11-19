@@ -48,6 +48,7 @@ abstract final class AppConstants {
   };
 
   static const metaCatalogVersion = 'catalog_version';
+  static const metaBundledSeedVersion = 'bundled_seed_version';
   static const metaLastSyncAt = 'last_sync_at';
   static const metaApiBaseUrl = 'api_base_url';
   static const metaCurrentUserId = 'current_user_id';

@@ -6,6 +6,7 @@ import 'package:sqflite/sqflite.dart';
 
 import '../../core/calc.dart';
 import '../../core/constants.dart';
+import '../../core/seed_policy.dart';
 
 /// SQLite lokal. Skema mengikuti PRD bagian 6.3.
 class AppDatabase {
@@ -255,23 +256,32 @@ class AppDatabase {
   }
 
   Future<void> seedCatalogIfNeeded() async {
-    final db = await database;
     final raw = await rootBundle.loadString('assets/seed/catalog.json');
     final data = jsonDecode(raw) as Map<String, dynamic>;
     final seedVersion = data['version'];
-    final currentVersion = await getMetaInt(AppConstants.metaCatalogVersion);
-    final count = Sqflite.firstIntValue(
-      await db.rawQuery('SELECT COUNT(*) FROM catalog_categories'),
-    );
-    // Versi berbeda (termasuk versi 3 lama di perangkat) harus memuat ulang
-    // katalog agar isi SQLite selalu sama dengan seed yang dikirimkan.
-    if (seedVersion is int &&
-        currentVersion == seedVersion &&
-        (count ?? 0) > 0) {
-      return;
+    if (seedVersion is! int) {
+      throw const FormatException('Versi seed tidak valid');
     }
 
+    final decision = seedLoadDecision(
+      bundledSeedVersion:
+          await getMetaInt(AppConstants.metaBundledSeedVersion),
+      currentBundledVersion: seedVersion,
+      catalogVersion: await getMetaInt(AppConstants.metaCatalogVersion),
+    );
+    if (!decision.loadBundled) return;
+
     await replaceCatalog(data);
+    await setMeta(
+      AppConstants.metaBundledSeedVersion,
+      seedVersion.toString(),
+    );
+    if (decision.writeCatalogVersion) {
+      await setMeta(
+        AppConstants.metaCatalogVersion,
+        seedVersion.toString(),
+      );
+    }
   }
 
   /// Ganti seluruh katalog dalam satu transaksi (PRD 4.2).
@@ -375,14 +385,6 @@ class AppDatabase {
         });
       }
 
-      await txn.insert(
-        'app_meta',
-        {
-          'key': AppConstants.metaCatalogVersion,
-          'value': version.toString(),
-        },
-        conflictAlgorithm: ConflictAlgorithm.replace,
-      );
       await txn.insert(
         'app_meta',
         {

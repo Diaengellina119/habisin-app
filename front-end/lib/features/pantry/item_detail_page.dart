@@ -81,7 +81,6 @@ class _ItemDetailPageState extends ConsumerState<ItemDetailPage> {
   Widget build(BuildContext context) {
     final itemAsync = ref.watch(pantryItemProvider(widget.id));
     final categories = ref.watch(categoriesProvider).value ?? const [];
-    final item = itemAsync.value;
 
     return AppPage(
       title: 'Detail Bahan',
@@ -139,6 +138,15 @@ class _ItemDetailPageState extends ConsumerState<ItemDetailPage> {
                 const SizedBox(height: AppSpacing.xxl),
                 _RecipeInspiration(ingredientId: value.ingredientId!),
               ],
+              if (value.isActive) ...[
+                const SizedBox(height: AppSpacing.xxl),
+                DetailActions(
+                  busy: _busy,
+                  onCooked: () => _markCooked(value),
+                  onEdit: () => context.push('/edit/${value.id}'),
+                  onWasted: () => _markWasted(value),
+                ),
+              ],
               if (!value.isActive) ...[
                 const SizedBox(height: AppSpacing.xxl),
                 _StatusCard(item: value),
@@ -147,38 +155,69 @@ class _ItemDetailPageState extends ConsumerState<ItemDetailPage> {
           );
         },
       ),
-      bottom: item == null || !item.isActive
-          ? null
-          : Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                FilledButton(
-                  onPressed: _busy ? null : () => _markCooked(item),
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size.fromHeight(AppSizes.buttonLarge),
+    );
+  }
+}
+
+/// Kelompok tombol aksi S3 di dalam konten yang di-scroll (design.md 6.1a).
+class DetailActions extends StatelessWidget {
+  const DetailActions({
+    super.key,
+    required this.busy,
+    required this.onCooked,
+    required this.onEdit,
+    required this.onWasted,
+  });
+
+  final bool busy;
+  final VoidCallback onCooked;
+  final VoidCallback onEdit;
+  final VoidCallback onWasted;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FilledButton(
+          onPressed: busy ? null : onCooked,
+          style: FilledButton.styleFrom(
+            minimumSize: const Size.fromHeight(AppSizes.buttonMedium),
+          ),
+          child: const Text('Sudah Dimasak'),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton(
+                onPressed: busy ? null : onEdit,
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(AppSizes.buttonMedium),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
                   ),
-                  child: const Text('Sudah Dimasak'),
                 ),
-                const SizedBox(height: AppSpacing.md),
-                OutlinedButton(
-                  onPressed:
-                      _busy ? null : () => context.push('/edit/${item.id}'),
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(AppSizes.buttonLarge),
-                  ),
-                  child: const Text('Edit Detail'),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                FilledButton(
-                  onPressed: _busy ? null : () => _markWasted(item),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.danger600,
-                    minimumSize: const Size.fromHeight(AppSizes.buttonLarge),
-                  ),
-                  child: const Text('Buang Bahan'),
-                ),
-              ],
+                child: const Text('Edit Detail'),
+              ),
             ),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: FilledButton(
+                onPressed: busy ? null : onWasted,
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.danger600,
+                  minimumSize: const Size.fromHeight(AppSizes.buttonMedium),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                  ),
+                ),
+                child: const Text('Buang Bahan'),
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

@@ -13,6 +13,7 @@ import '../../core/theme/app_text_styles.dart';
 import '../../core/validators.dart';
 import '../../data/models/category.dart';
 import '../../data/models/ingredient.dart';
+import '../../data/models/ingredient_unit.dart';
 import '../../data/models/pantry_item.dart';
 import '../../shared/widgets/app_banner.dart';
 import '../../shared/widgets/app_dialog.dart';
@@ -38,7 +39,6 @@ class _ItemFormPageState extends ConsumerState<ItemFormPage> {
   final _name = TextEditingController();
   final _quantity = TextEditingController(text: '1');
   final _price = TextEditingController();
-  final _weightGram = TextEditingController();
   final _nameFocus = FocusNode();
 
   Category? _category;
@@ -46,8 +46,8 @@ class _ItemFormPageState extends ConsumerState<ItemFormPage> {
   String _storage = 'fridge';
   DateTime _boughtAt = dateOnly(DateTime.now());
   DateTime? _expiresAt;
-  String _unit = 'pcs';
-  double? _kgPerUnit;
+  String _unit = 'kg';
+  List<String> _units = const ['kg', 'gram', 'ons'];
   double? _quantityKg;
   double? _co2eKg;
   bool _expiryTouched = false;
@@ -63,7 +63,6 @@ class _ItemFormPageState extends ConsumerState<ItemFormPage> {
   String? _expiryError;
   String? _quantityError;
   String? _priceError;
-  String? _weightError;
   String? _formError;
 
   @override
@@ -84,7 +83,6 @@ class _ItemFormPageState extends ConsumerState<ItemFormPage> {
     _name.dispose();
     _quantity.dispose();
     _price.dispose();
-    _weightGram.dispose();
     super.dispose();
   }
 
@@ -92,6 +90,28 @@ class _ItemFormPageState extends ConsumerState<ItemFormPage> {
     if (_nameFocus.hasFocus && !widget.isEdit && _category != null) {
       setState(() => _showSuggestions = true);
     }
+  }
+
+  static const _fixedUnits = <String>['kg', 'gram', 'ons'];
+
+  List<String> _unitsFrom(List<IngredientUnit> rows) {
+    final extra = rows
+        .map((row) => row.unit)
+        .where((unit) => !_fixedUnits.contains(unit))
+        .toList();
+    return [..._fixedUnits, ...extra];
+  }
+
+  String _defaultUnit(List<String> units) =>
+      units.contains('pcs') ? 'pcs' : 'kg';
+
+  Ingredient? _exactMatch(List<Ingredient> source) {
+    final needle = _name.text.trim().toLowerCase();
+    if (needle.isEmpty) return null;
+    for (final ingredient in source) {
+      if (ingredient.name.trim().toLowerCase() == needle) return ingredient;
+    }
+    return null;
   }
 
   Future<void> _loadEdit() async {
@@ -107,30 +127,29 @@ class _ItemFormPageState extends ConsumerState<ItemFormPage> {
       final ingredient = item.ingredientId == null
           ? null
           : await catalog.ingredient(item.ingredientId!);
-      final kgPerUnit = item.ingredientId == null
-          ? null
-          : await catalog.kgPerUnit(item.ingredientId!, item.unit);
+      final units = ingredient == null
+          ? _fixedUnits
+          : _unitsFrom(await catalog.units(ingredient.id));
+      final unit = units.contains(item.unit) ? item.unit : _defaultUnit(units);
       if (!mounted) return;
 
       _name.text = item.name;
       _quantity.text = AppFormat.decimal(item.quantity);
       _price.text = item.priceIdr == null ? '' : AppFormat.number(item.priceIdr!);
-      _weightGram.text = item.quantityKg == null
-          ? ''
-          : AppFormat.number((item.quantityKg! * 1000).round());
       _category = category;
       _ingredient = ingredient;
       _storage = item.storage;
       _boughtAt = dateOnly(item.boughtAt);
       _expiresAt = dateOnly(item.expiresAt);
-      _unit = item.unit;
-      _kgPerUnit = kgPerUnit;
+      _units = List.unmodifiable(units);
+      _unit = unit;
       _quantityKg = item.quantityKg;
       _co2eKg = item.co2eKg;
       _expiryTouched = true;
       _priceTouched = true;
-      _manualIngredient = item.ingredientId == null;
+      _manualIngredient = ingredient == null;
       setState(() => _loadingEdit = false);
+      await _recalculate();
     } catch (_) {
       if (mounted) setState(() => _loadingEdit = false);
     }
@@ -145,51 +164,35 @@ class _ItemFormPageState extends ConsumerState<ItemFormPage> {
         .toList(growable: false);
   }
 
-  bool get _needsWeightField {
-    if (_unit == 'kg' || _unit == 'gram' || _unit == 'ons') return false;
-    return _ingredient == null || _kgPerUnit == null;
-  }
-
   Future<void> _recalculate({bool allowPriceSuggestion = false}) async {
     final token = ++_recalcToken;
     final quantity = AppFormat.parseDecimal(_quantity.text);
-    final grams = AppFormat.parseInteger(_weightGram.text);
-    final overrideKg = _needsWeightField && grams != null && grams > 0
-        ? grams / 1000
-        : null;
-    final ingredientId = _ingredient?.id;
+    final ingredient = _ingredient;
     double? kgPerUnit;
-    if (ingredientId != null && _needsWeightField) {
+    if (ingredient != null && !_fixedUnits.contains(_unit)) {
       kgPerUnit = await ref
           .read(catalogRepositoryProvider)
-          .kgPerUnit(ingredientId, _unit);
+          .kgPerUnit(ingredient.id, _unit);
     }
     if (!mounted || token != _recalcToken) return;
 
     final weight = quantity == null || quantity <= 0
         ? null
-        : toKg(
-            quantity,
-            _unit,
-            kgPerUnit: kgPerUnit,
-            overrideTotalKg: overrideKg,
-          );
-    final co2 = co2eKg(weight, _ingredient?.emissionFactorKgco2ePerKg);
+        : toKg(quantity, _unit, kgPerUnit: kgPerUnit);
+    final co2 = co2eKg(weight, ingredient?.emissionFactorKgco2ePerKg);
 
     if (!_priceTouched &&
         (allowPriceSuggestion || _price.text.isEmpty) &&
-        _ingredient?.avgPricePerKgIdr != null &&
+        ingredient?.avgPricePerKgIdr != null &&
         weight != null) {
-      final suggested = (_ingredient!.avgPricePerKgIdr! * weight).round();
+      final suggested = (ingredient!.avgPricePerKgIdr! * weight).round();
       _price.text = AppFormat.number(suggested);
     }
 
     setState(() {
-      _kgPerUnit = kgPerUnit;
       _quantityKg = weight;
       _co2eKg = co2;
       _quantityError = null;
-      _weightError = null;
     });
   }
 
@@ -204,13 +207,19 @@ class _ItemFormPageState extends ConsumerState<ItemFormPage> {
         _showSuggestions = true;
         _expiresAt = null;
         _expiryTouched = false;
+        _units = _fixedUnits;
+        _unit = 'kg';
         _quantityKg = null;
         _co2eKg = null;
       }
     });
   }
 
-  void _selectIngredient(Ingredient ingredient) {
+  Future<void> _selectIngredient(Ingredient ingredient) async {
+    final units = _unitsFrom(
+      await ref.read(catalogRepositoryProvider).units(ingredient.id),
+    );
+    if (!mounted) return;
     setState(() {
       _ingredient = ingredient;
       _manualIngredient = false;
@@ -219,10 +228,12 @@ class _ItemFormPageState extends ConsumerState<ItemFormPage> {
       _storage = ingredient.defaultStorage;
       _expiryTouched = false;
       _expiresAt = computeExpiry(_boughtAt, shelfLifeDays(ingredient, _storage));
+      _units = List.unmodifiable(units);
+      _unit = _defaultUnit(units);
       _showSuggestions = false;
       _nameFocus.unfocus();
     });
-    _recalculate(allowPriceSuggestion: true);
+    await _recalculate(allowPriceSuggestion: true);
   }
 
   void _selectManual() {
@@ -232,10 +243,11 @@ class _ItemFormPageState extends ConsumerState<ItemFormPage> {
       _showSuggestions = false;
       _expiresAt = null;
       _expiryTouched = false;
-      _quantityKg = null;
-      _co2eKg = null;
+      _units = _fixedUnits;
+      _unit = 'kg';
     });
     _nameFocus.unfocus();
+    _recalculate();
   }
 
   void _changeStorage(String storage) {
@@ -322,7 +334,6 @@ class _ItemFormPageState extends ConsumerState<ItemFormPage> {
     final quantity = AppFormat.parseDecimal(_quantity.text);
     final priceDigits = AppValidators.onlyDigits(_price.text);
     final price = priceDigits.isEmpty ? null : int.tryParse(priceDigits);
-    final grams = AppFormat.parseInteger(_weightGram.text);
 
     setState(() {
       _formError = null;
@@ -341,19 +352,13 @@ class _ItemFormPageState extends ConsumerState<ItemFormPage> {
       _priceError = priceDigits.isNotEmpty && price == null
           ? 'Harga harus bilangan bulat.'
           : null;
-      _weightError = _needsWeightField &&
-              _weightGram.text.trim().isNotEmpty &&
-              (grams == null || grams <= 0)
-          ? 'Berat harus bilangan bulat lebih dari 0.'
-          : null;
     });
 
     final invalid = _categoryError != null ||
         _nameError != null ||
         _expiryError != null ||
         _quantityError != null ||
-        _priceError != null ||
-        _weightError != null;
+        _priceError != null;
     if (invalid) return;
     if (_category == null || _expiresAt == null || quantity == null) return;
 
@@ -546,6 +551,13 @@ class _ItemFormPageState extends ConsumerState<ItemFormPage> {
                       : null,
                   errorText: _nameError,
                   onChanged: (value) {
+                    if (!widget.isEdit && _category != null) {
+                      final exact = _exactMatch(suggestions);
+                      if (exact != null) {
+                        _selectIngredient(exact);
+                        return;
+                      }
+                    }
                     if (_nameError != null) {
                       setState(() => _nameError = null);
                     }
@@ -554,6 +566,8 @@ class _ItemFormPageState extends ConsumerState<ItemFormPage> {
                       setState(() {
                         _ingredient = null;
                         _manualIngredient = true;
+                        _units = _fixedUnits;
+                        _unit = 'kg';
                         _quantityKg = null;
                         _co2eKg = null;
                       });
@@ -629,27 +643,23 @@ class _ItemFormPageState extends ConsumerState<ItemFormPage> {
                         .copyWith(color: AppColors.danger700),
                   ),
                 ],
+                if (_quantityKg != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.sm),
+                    child: Text(
+                      '≈ ${AppFormat.decimal(_quantityKg!)} kg (perkiraan)',
+                      style: AppTextStyles.label1Secondary,
+                    ),
+                  ),
                 const SizedBox(height: AppSpacing.sm),
                 _UnitPicker(
+                  units: _units,
                   value: _unit,
                   onChanged: (unit) {
                     setState(() => _unit = unit);
                     _recalculate(allowPriceSuggestion: true);
                   },
                 ),
-                if (_needsWeightField) ...[
-                  const SizedBox(height: AppSpacing.lg),
-                  AppTextField(
-                    label: 'Perkiraan berat total (gram)',
-                    controller: _weightGram,
-                    hint: 'Opsional',
-                    helperText: 'Isi agar emisi karbon terhitung.',
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    errorText: _weightError,
-                    onChanged: (_) => _recalculate(),
-                  ),
-                ],
                 const SizedBox(height: AppSpacing.lg),
                 AppTextField(
                   label: 'Harga Beli',
@@ -667,8 +677,8 @@ class _ItemFormPageState extends ConsumerState<ItemFormPage> {
                 _ReadOnlyBox(
                   value: _co2eKg == null
                       ? '-'
-                      : '± ${AppFormat.carbon(_co2eKg)}',
-                  caption: 'Dihitung otomatis dari berat dan faktor emisi katalog.',
+                      : '≈ ${AppFormat.carbon(_co2eKg)}',
+                  caption: 'Perkiraan dari berat dan faktor emisi katalog.',
                 ),
                 if (widget.isEdit) ...[
                   const SizedBox(height: AppSpacing.xxl),
@@ -929,8 +939,13 @@ class _StoragePicker extends StatelessWidget {
 }
 
 class _UnitPicker extends StatelessWidget {
-  const _UnitPicker({required this.value, required this.onChanged});
+  const _UnitPicker({
+    required this.units,
+    required this.value,
+    required this.onChanged,
+  });
 
+  final List<String> units;
   final String value;
   final ValueChanged<String> onChanged;
 
@@ -940,7 +955,7 @@ class _UnitPicker extends StatelessWidget {
       spacing: AppSpacing.sm,
       runSpacing: AppSpacing.sm,
       children: [
-        for (final unit in AppConstants.units)
+        for (final unit in units)
           _PillOption(
             label: AppConstants.unitLabels[unit] ?? unit,
             selected: unit == value,

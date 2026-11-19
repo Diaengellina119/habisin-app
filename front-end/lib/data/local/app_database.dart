@@ -13,6 +13,10 @@ class AppDatabase {
 
   static final AppDatabase instance = AppDatabase._();
 
+  /// Versi 2: kolom pantry_items milik PRD 6.3 dipastikan ada untuk instalasi
+  /// lama. Isi katalog tetap mengikuti versi seed, bukan versi skema.
+  static const int _schemaVersion = 2;
+
   Future<Database>? _database;
   Future<void>? _initializing;
 
@@ -50,7 +54,12 @@ class AppDatabase {
     final path = p.join(dir, 'habisin.db');
     return openDatabase(
       path,
-      version: 1,
+      version: _schemaVersion,
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          await _upgradeToV2(db);
+        }
+      },
       onCreate: (db, version) async {
         final batch = db.batch();
         batch.execute('''
@@ -182,6 +191,44 @@ class AppDatabase {
     );
   }
 
+  /// Pastikan instalasi lama tetap punya kolom PRD 6.3. Data pengguna tidak
+  /// dihapus; baris lama yang belum punya jumlah/satuan diisi nilai aman.
+  Future<void> _upgradeToV2(Database db) async {
+    final info = await db.rawQuery('PRAGMA table_info(pantry_items)');
+    final columns = info.map((row) => row['name']).whereType<String>().toSet();
+
+    Future<void> addColumn(String name, String definition) async {
+      if (columns.contains(name)) return;
+      await db.execute('ALTER TABLE pantry_items ADD COLUMN $name $definition');
+    }
+
+    await addColumn('ingredient_id', 'INTEGER');
+    await addColumn('quantity', 'REAL');
+    await addColumn('unit', 'TEXT');
+    await addColumn('quantity_kg', 'REAL');
+    await addColumn('co2e_kg', 'REAL');
+    await addColumn('saved_idr', 'INTEGER');
+    await addColumn('saved_co2e_kg', 'REAL');
+    await addColumn('status_changed_at', 'TEXT');
+
+    await db.execute(
+      "UPDATE pantry_items SET quantity = quantity_kg, unit = 'kg' "
+      'WHERE quantity IS NULL AND quantity_kg IS NOT NULL AND quantity_kg > 0',
+    );
+    await db.execute(
+      "UPDATE pantry_items SET quantity = 1, unit = 'pcs' "
+      'WHERE quantity IS NULL',
+    );
+    await db.execute(
+      "UPDATE pantry_items SET unit = 'pcs' "
+      "WHERE unit IS NULL OR unit NOT IN ('kg','gram','ons','pcs','ikat','bungkus')",
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_pantry_user_status_expires '
+      'ON pantry_items (user_id, status, expires_at)',
+    );
+  }
+
   Future<String?> getMeta(String key) async {
     final db = await database;
     final rows = await db.query('app_meta', where: 'key = ?', whereArgs: [key]);
@@ -209,19 +256,22 @@ class AppDatabase {
 
   Future<void> seedCatalogIfNeeded() async {
     final db = await database;
-    final version = await getMeta(AppConstants.metaCatalogVersion);
+    final raw = await rootBundle.loadString('assets/seed/catalog.json');
+    final data = jsonDecode(raw) as Map<String, dynamic>;
+    final seedVersion = data['version'];
+    final currentVersion = await getMetaInt(AppConstants.metaCatalogVersion);
     final count = Sqflite.firstIntValue(
       await db.rawQuery('SELECT COUNT(*) FROM catalog_categories'),
     );
-    if (version != null && (count ?? 0) > 0) return;
+    // Versi berbeda (termasuk versi 3 lama di perangkat) harus memuat ulang
+    // katalog agar isi SQLite selalu sama dengan seed yang dikirimkan.
+    if (seedVersion is int &&
+        currentVersion == seedVersion &&
+        (count ?? 0) > 0) {
+      return;
+    }
 
-    final raw = await rootBundle.loadString('assets/seed/catalog.json');
-    final data = jsonDecode(raw) as Map<String, dynamic>;
     await replaceCatalog(data);
-    await setMeta(
-      AppConstants.metaLastSyncAt,
-      localDateTimeText(DateTime.now()),
-    );
   }
 
   /// Ganti seluruh katalog dalam satu transaksi (PRD 4.2).

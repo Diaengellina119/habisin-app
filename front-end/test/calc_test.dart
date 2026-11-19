@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:habisin/core/calc.dart';
+import 'package:habisin/core/format.dart';
 import 'package:habisin/core/validators.dart';
 import 'package:habisin/data/models/pantry_item.dart';
 import 'package:habisin/data/models/recipe.dart';
@@ -95,6 +96,34 @@ void main() {
       expect(co2eKg(2, 1.25), 2.5);
       expect(co2eKg(null, 1.25), isNull);
       expect(co2eKg(2, null), isNull);
+    });
+
+    test('2 ikat Kangkung menghasilkan 0,5 kg dan 0,27 kg CO2e', () {
+      const kgPerUnit = 0.25; // seed v2, ingredient_units id 2
+      const emissionFactor = 0.53; // seed v2, Kangkung
+      final weight = toKg(2, 'ikat', kgPerUnit: kgPerUnit);
+      expect(weight, closeTo(0.5, 1e-9));
+      expect(AppFormat.decimal(weight!), '0,5');
+      final co2 = co2eKg(weight, emissionFactor);
+      expect(co2, closeTo(0.265, 1e-9));
+      expect(AppFormat.carbon(co2), '0,27 kg CO₂e');
+    });
+
+    test('1 bungkus Daging Sapi menghasilkan emisi terisi', () {
+      const kgPerUnit = 0.25; // seed v2, ingredient_units id 12
+      const emissionFactor = 99.48; // seed v2, Daging Sapi
+      final weight = toKg(1, 'bungkus', kgPerUnit: kgPerUnit);
+      expect(weight, closeTo(0.25, 1e-9));
+      final co2 = co2eKg(weight, emissionFactor);
+      expect(co2, closeTo(24.87, 1e-9));
+      expect(AppFormat.carbon(co2), isNot('-'));
+    });
+
+    test('bahan manual tanpa faktor emisi menampilkan null', () {
+      final weight = toKg(1, 'kg');
+      expect(weight, 1);
+      expect(co2eKg(weight, null), isNull);
+      expect(AppFormat.carbon(co2eKg(weight, null)), '-');
     });
   });
 

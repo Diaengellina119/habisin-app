@@ -40,12 +40,12 @@
       "icon": "🥬",
       "default_storage": "fridge",
       "shelf_life_fridge_days": 2,
-      "shelf_life_freezer_days": null,
-      "shelf_life_pantry_days": null,
+      "shelf_life_freezer_days": 240,
+      "shelf_life_pantry_days": 1,
       "standard_weight_kg": null,
       "avg_price_per_kg_idr": null,
-      "emission_factor_kgco2e_per_kg": null,
-      "source_note": "Bobroff & Hillan (2013), Healthy Eating: Food Storage Guide, UF/IFAS Extension FCS8695, Tabel 1 (berdasar FMI Food Keeper 2013 dan FDA). Rentang sumber: 1–2 hari (sayuran hijau seperti bayam). Dipakai batas bawah (konservatif), minimal 2 hari agar pengingat H-2 dan H-1 dapat berjalan. Kulkas <=4°C. Belum diverifikasi untuk kondisi tropis.",
+      "emission_factor_kgco2e_per_kg": 0.53,
+      "source_note": "Kulkas [B] 1–2 hari. Ruang [E]. Freezer [N]. CO2e [P] Other Vegetables 0.53. Kode di database/SUMBER_DATA.md",
       "is_popular": true
     },
     {
@@ -55,12 +55,12 @@
       "icon": "🥬",
       "default_storage": "fridge",
       "shelf_life_fridge_days": 2,
-      "shelf_life_freezer_days": null,
-      "shelf_life_pantry_days": null,
+      "shelf_life_freezer_days": 240,
+      "shelf_life_pantry_days": 1,
       "standard_weight_kg": null,
       "avg_price_per_kg_idr": null,
-      "emission_factor_kgco2e_per_kg": null,
-      "source_note": "Bobroff & Hillan (2013), Healthy Eating: Food Storage Guide, UF/IFAS Extension FCS8695, Tabel 1 (berdasar FMI Food Keeper 2013 dan FDA). Rentang sumber: 1–2 hari (sayuran hijau). Dipakai batas bawah (konservatif), minimal 2 hari agar pengingat H-2 dan H-1 dapat berjalan. Kulkas <=4°C. Tidak disebut spesifik, diacu ke sayuran hijau (spinach, kale, collards). Belum diverifikasi untuk kondisi tropis.",
+      "emission_factor_kgco2e_per_kg": 0.53,
+      "source_note": "Kulkas [B] 1–2 hari, analog sayuran hijau. Ruang [E]. Freezer [N]. CO2e [P] Other Vegetables 0.53. Kode di database/SUMBER_DATA.md",
       "is_popular": true
     },
     {
@@ -70,12 +70,12 @@
       "icon": "🥬",
       "default_storage": "fridge",
       "shelf_life_fridge_days": 2,
-      "shelf_life_freezer_days": null,
-      "shelf_life_pantry_days": null,
+      "shelf_life_freezer_days": 240,
+      "shelf_life_pantry_days": 1,
       "standard_weight_kg": null,
       "avg_price_per_kg_idr": null,
-      "emission_factor_kgco2e_per_kg": null,
-      "source_note": "Bobroff & Hillan (2013), Healthy Eating: Food Storage Guide, UF/IFAS Extension FCS8695, Tabel 1 (berdasar FMI Food Keeper 2013 dan FDA). Rentang sumber: 2–3 hari (bok choy). Dipakai batas bawah (konservatif), minimal 2 hari agar pengingat H-2 dan H-1 dapat berjalan. Kulkas <=4°C. Tidak disebut spesifik, diacu ke bok choy. Belum diverifikasi untuk kondisi tropis.",
+      "emission_factor_kgco2e_per_kg": 0.53,
+      "source_note": "Kulkas [B] 2–3 hari, analog bok choy. Ruang [E]. Freezer [N]. CO2e [P] Other Vegetables 0.53. Kode di database/SUMBER_DATA.md",
       "is_popular": true
     },
     {
@@ -85,12 +85,12 @@
       "icon": "🥕",
       "default_storage": "fridge",
       "shelf_life_fridge_days": 14,
-      "shelf_life_freezer_days": null,
-      "shelf_life_pantry_days": null,
+      "shelf_life_freezer_days": 240,
+      "shelf_life_pantry_days": 5,
       "standard_weight_kg": null,
       "avg_price_per_kg_idr": null,
-      "emission_factor_kgco2e_per_kg": null,
-      "source_note": "Bobroff & Hillan (2013), Healthy Eating: Food Storage Guide, UF/IFAS Extension FCS8695, Tabel 1 (berdasar FMI Food Keeper 2013 dan FDA). Rentang sumber: 2–3 minggu (wortel). Dipakai batas bawah (konservatif), minimal 2 hari agar pengingat H-2 dan H-1 dapat berjalan. Kulkas <=4°C. Belum diverifikasi untuk kondisi tropis.",
+      "emission_factor_kgco2e_per_kg": 0.43,
+      "source_note": "Kulkas [B] 2–3 minggu. Ruang [E]. Freezer [N]. CO2e [P] Root Vegetables 0.43. Kode di database/SUMBER_DATA.md",
       "is_popular": true
     },
     {
@@ -100,12 +100,12 @@
       "icon": "🍅",
       "default_storage": "fridge",
       "shelf_life_fridge_days": 2,
-      "shelf_life_freezer_days": null,
-      "shelf_life_pantry_days": null,
+      "shelf_life_freezer_days": 240,
+      "shelf_life_pantry_days": 4,
       "standard_weight_kg": null,
       "avg_price_per_kg_idr": null,
-      "emission_factor_kgco2e_per_kg": null,
-      "source_note": "Bobroff & Hillan (2013), Healthy Eating: Food Storage Guide, UF/IFAS Extension FCS8695, Tabel 1 (berdasar FMI Food Keeper 2013 dan FDA). Rentang sumber: 2–3 hari atau sampai matang; sumber menyarankan suhu ruang. Dipakai batas bawah (konservatif), minimal 2 hari agar pengingat H-2 dan H-1 dapat berjalan. Kulkas <=4°C. Pertimbangkan default suhu ruang. Belum diverifikasi untuk kondisi tropis.",
+      "emission_factor_kgco2e_per_kg": 2.09,
+      "source_note": "Kulkas [B] 2–3 hari. Ruang [E]. Freezer [N]. CO2e [P] Tomatoes 2.09. Kode di database/SUMBER_DATA.md",
       "is_popular": true
     },
     {
@@ -115,12 +115,12 @@
       "icon": "🌶️",
       "default_storage": "fridge",
       "shelf_life_fridge_days": 7,
-      "shelf_life_freezer_days": null,
-      "shelf_life_pantry_days": null,
+      "shelf_life_freezer_days": 240,
+      "shelf_life_pantry_days": 4,
       "standard_weight_kg": null,
       "avg_price_per_kg_idr": null,
-      "emission_factor_kgco2e_per_kg": null,
-      "source_note": "DRAFT_VERIFY: tidak ada di sumber yang dipakai (Bobroff & Hillan 2013; Asiah dkk. 2018). Perlu sumber lain.",
+      "emission_factor_kgco2e_per_kg": 0.53,
+      "source_note": "Kulkas [D]. Ruang [E]. Freezer [N]. CO2e [P] Other Vegetables 0.53 (analog). Kode di database/SUMBER_DATA.md",
       "is_popular": true
     },
     {
@@ -130,12 +130,12 @@
       "icon": "🌿",
       "default_storage": "fridge",
       "shelf_life_fridge_days": 7,
-      "shelf_life_freezer_days": null,
-      "shelf_life_pantry_days": null,
+      "shelf_life_freezer_days": 240,
+      "shelf_life_pantry_days": 2,
       "standard_weight_kg": null,
       "avg_price_per_kg_idr": null,
-      "emission_factor_kgco2e_per_kg": null,
-      "source_note": "Bobroff & Hillan (2013), Healthy Eating: Food Storage Guide, UF/IFAS Extension FCS8695, Tabel 1 (berdasar FMI Food Keeper 2013 dan FDA). Rentang sumber: 1 minggu (buncis). Dipakai batas bawah (konservatif), minimal 2 hari agar pengingat H-2 dan H-1 dapat berjalan. Kulkas <=4°C. Belum diverifikasi untuk kondisi tropis.",
+      "emission_factor_kgco2e_per_kg": 0.53,
+      "source_note": "Kulkas [B] 1 minggu. Ruang [E]. Freezer [N]. CO2e [P] Other Vegetables 0.53 (analog). Kode di database/SUMBER_DATA.md",
       "is_popular": false
     },
     {
@@ -145,12 +145,12 @@
       "icon": "🥬",
       "default_storage": "fridge",
       "shelf_life_fridge_days": 7,
-      "shelf_life_freezer_days": null,
-      "shelf_life_pantry_days": null,
+      "shelf_life_freezer_days": 240,
+      "shelf_life_pantry_days": 3,
       "standard_weight_kg": null,
       "avg_price_per_kg_idr": null,
-      "emission_factor_kgco2e_per_kg": null,
-      "source_note": "Bobroff & Hillan (2013), Healthy Eating: Food Storage Guide, UF/IFAS Extension FCS8695, Tabel 1 (berdasar FMI Food Keeper 2013 dan FDA). Rentang sumber: 1–2 minggu (kol). Dipakai batas bawah (konservatif), minimal 2 hari agar pengingat H-2 dan H-1 dapat berjalan. Kulkas <=4°C. Belum diverifikasi untuk kondisi tropis.",
+      "emission_factor_kgco2e_per_kg": 0.51,
+      "source_note": "Kulkas [B] 1–2 minggu. Ruang [E]. Freezer [N]. CO2e [P] Brassicas 0.51. Kode di database/SUMBER_DATA.md",
       "is_popular": false
     },
     {
@@ -160,12 +160,12 @@
       "icon": "🍄",
       "default_storage": "fridge",
       "shelf_life_fridge_days": 2,
-      "shelf_life_freezer_days": null,
-      "shelf_life_pantry_days": null,
+      "shelf_life_freezer_days": 240,
+      "shelf_life_pantry_days": 1,
       "standard_weight_kg": null,
       "avg_price_per_kg_idr": null,
-      "emission_factor_kgco2e_per_kg": null,
-      "source_note": "Bobroff & Hillan (2013), Healthy Eating: Food Storage Guide, UF/IFAS Extension FCS8695, Tabel 1 (berdasar FMI Food Keeper 2013 dan FDA). Rentang sumber: 2–3 hari (jamur). Dipakai batas bawah (konservatif), minimal 2 hari agar pengingat H-2 dan H-1 dapat berjalan. Kulkas <=4°C. Belum diverifikasi untuk kondisi tropis.",
+      "emission_factor_kgco2e_per_kg": 0.53,
+      "source_note": "Kulkas [B] 2–3 hari. Ruang [E]. Freezer [N]. CO2e [P] Other Vegetables 0.53 (analog). Kode di database/SUMBER_DATA.md",
       "is_popular": false
     },
     {
@@ -175,12 +175,12 @@
       "icon": "🍗",
       "default_storage": "fridge",
       "shelf_life_fridge_days": 2,
-      "shelf_life_freezer_days": 365,
-      "shelf_life_pantry_days": null,
+      "shelf_life_freezer_days": 180,
+      "shelf_life_pantry_days": 0,
       "standard_weight_kg": null,
       "avg_price_per_kg_idr": null,
-      "emission_factor_kgco2e_per_kg": null,
-      "source_note": "Asiah, Cempaka, David (2018), Panduan Praktis Pendugaan Umur Simpan Produk Pangan, Penerbitan Univ. Bakrie, hlm. 110 (tabel dari Second Harvest Food Bank 2014; kulkas 40°F/4°C, freezer 0°F/-18°C). Kulkas 2 hari, freezer 1 tahun: nilai freezer adalah patokan kualitas, diambil batas bawah rentang. Belum diverifikasi untuk kondisi tropis.",
+      "emission_factor_kgco2e_per_kg": 9.87,
+      "source_note": "Kulkas [A] 2 hari. Ruang [F]. Freezer [N]. CO2e [P] Poultry Meat 9.87. Kode di database/SUMBER_DATA.md",
       "is_popular": true
     },
     {
@@ -190,12 +190,12 @@
       "icon": "🍗",
       "default_storage": "fridge",
       "shelf_life_fridge_days": 2,
-      "shelf_life_freezer_days": 365,
-      "shelf_life_pantry_days": null,
+      "shelf_life_freezer_days": 180,
+      "shelf_life_pantry_days": 0,
       "standard_weight_kg": null,
       "avg_price_per_kg_idr": null,
-      "emission_factor_kgco2e_per_kg": null,
-      "source_note": "Asiah, Cempaka, David (2018), Panduan Praktis Pendugaan Umur Simpan Produk Pangan, Penerbitan Univ. Bakrie, hlm. 110 (tabel dari Second Harvest Food Bank 2014; kulkas 40°F/4°C, freezer 0°F/-18°C). Kulkas 2 hari, freezer 1 tahun: nilai freezer adalah patokan kualitas, diambil batas bawah rentang. Belum diverifikasi untuk kondisi tropis.",
+      "emission_factor_kgco2e_per_kg": 9.87,
+      "source_note": "Kulkas [A] 2 hari. Ruang [F]. Freezer [N]. CO2e [P] Poultry Meat 9.87. Kode di database/SUMBER_DATA.md",
       "is_popular": true
     },
     {
@@ -206,11 +206,11 @@
       "default_storage": "fridge",
       "shelf_life_fridge_days": 3,
       "shelf_life_freezer_days": 365,
-      "shelf_life_pantry_days": null,
+      "shelf_life_pantry_days": 0,
       "standard_weight_kg": null,
       "avg_price_per_kg_idr": null,
-      "emission_factor_kgco2e_per_kg": null,
-      "source_note": "Asiah, Cempaka, David (2018), Panduan Praktis Pendugaan Umur Simpan Produk Pangan, Penerbitan Univ. Bakrie, hlm. 110 (tabel dari Second Harvest Food Bank 2014; kulkas 40°F/4°C, freezer 0°F/-18°C). Kulkas 3 hari, freezer 1 tahun: nilai freezer adalah patokan kualitas, diambil batas bawah rentang. Belum diverifikasi untuk kondisi tropis.",
+      "emission_factor_kgco2e_per_kg": 99.48,
+      "source_note": "Kulkas [A] 3–5 hari, dipakai 3. Ruang [F]. Freezer [A]. CO2e [P] Beef (beef herd) 99.48. Kode di database/SUMBER_DATA.md",
       "is_popular": true
     },
     {
@@ -220,12 +220,12 @@
       "icon": "🥩",
       "default_storage": "fridge",
       "shelf_life_fridge_days": 2,
-      "shelf_life_freezer_days": 270,
-      "shelf_life_pantry_days": null,
+      "shelf_life_freezer_days": 90,
+      "shelf_life_pantry_days": 0,
       "standard_weight_kg": null,
       "avg_price_per_kg_idr": null,
-      "emission_factor_kgco2e_per_kg": null,
-      "source_note": "Asiah, Cempaka, David (2018), Panduan Praktis Pendugaan Umur Simpan Produk Pangan, Penerbitan Univ. Bakrie, hlm. 110 (tabel dari Second Harvest Food Bank 2014; kulkas 40°F/4°C, freezer 0°F/-18°C). Kulkas 2 hari, freezer 9–12 bulan: nilai freezer adalah patokan kualitas, diambil batas bawah rentang. Belum diverifikasi untuk kondisi tropis.",
+      "emission_factor_kgco2e_per_kg": 99.48,
+      "source_note": "Kulkas [A] 2 hari. Ruang [F]. Freezer [N]. CO2e [P] Beef (beef herd) 99.48. Kode di database/SUMBER_DATA.md",
       "is_popular": false
     },
     {
@@ -236,11 +236,11 @@
       "default_storage": "fridge",
       "shelf_life_fridge_days": 2,
       "shelf_life_freezer_days": 90,
-      "shelf_life_pantry_days": null,
+      "shelf_life_pantry_days": 0,
       "standard_weight_kg": null,
       "avg_price_per_kg_idr": null,
-      "emission_factor_kgco2e_per_kg": null,
-      "source_note": "Asiah, Cempaka, David (2018), Panduan Praktis Pendugaan Umur Simpan Produk Pangan, Penerbitan Univ. Bakrie, hlm. 110 (tabel dari Second Harvest Food Bank 2014; kulkas 40°F/4°C, freezer 0°F/-18°C). Kulkas 2 hari, freezer 3–6 bulan: nilai freezer adalah patokan kualitas, diambil batas bawah rentang. Belum diverifikasi untuk kondisi tropis.",
+      "emission_factor_kgco2e_per_kg": 13.63,
+      "source_note": "Kulkas [A] 2 hari. Ruang [F]. Freezer [N]. CO2e [P] Fish (farmed) 13.63 (analog). Kode di database/SUMBER_DATA.md",
       "is_popular": true
     },
     {
@@ -250,12 +250,12 @@
       "icon": "🐟",
       "default_storage": "fridge",
       "shelf_life_fridge_days": 2,
-      "shelf_life_freezer_days": 365,
-      "shelf_life_pantry_days": null,
+      "shelf_life_freezer_days": 90,
+      "shelf_life_pantry_days": 0,
       "standard_weight_kg": null,
       "avg_price_per_kg_idr": null,
-      "emission_factor_kgco2e_per_kg": null,
-      "source_note": "Asiah, Cempaka, David (2018), Panduan Praktis Pendugaan Umur Simpan Produk Pangan, Penerbitan Univ. Bakrie, hlm. 110 (tabel dari Second Harvest Food Bank 2014; kulkas 40°F/4°C, freezer 0°F/-18°C). Kulkas 2 hari, freezer 12 bulan, kategori ikan tanpa lemak: nilai freezer adalah patokan kualitas, diambil batas bawah rentang. Belum diverifikasi untuk kondisi tropis. Nila tidak disebut spesifik di tabel.",
+      "emission_factor_kgco2e_per_kg": 13.63,
+      "source_note": "Kulkas [A] 2 hari, analog ikan tanpa lemak. Ruang [F]. Freezer [N]. CO2e [P] Fish (farmed) 13.63. Kode di database/SUMBER_DATA.md",
       "is_popular": false
     },
     {
@@ -266,11 +266,11 @@
       "default_storage": "fridge",
       "shelf_life_fridge_days": 2,
       "shelf_life_freezer_days": 270,
-      "shelf_life_pantry_days": null,
+      "shelf_life_pantry_days": 0,
       "standard_weight_kg": null,
       "avg_price_per_kg_idr": null,
-      "emission_factor_kgco2e_per_kg": null,
-      "source_note": "Asiah, Cempaka, David (2018), Panduan Praktis Pendugaan Umur Simpan Produk Pangan, Penerbitan Univ. Bakrie, hlm. 110 (tabel dari Second Harvest Food Bank 2014; kulkas 40°F/4°C, freezer 0°F/-18°C). Kulkas 2 hari, freezer 9 bulan: nilai freezer adalah patokan kualitas, diambil batas bawah rentang. Belum diverifikasi untuk kondisi tropis.",
+      "emission_factor_kgco2e_per_kg": 26.87,
+      "source_note": "Kulkas [A] 2 hari. Ruang [F]. Freezer [A]. CO2e [P] Prawns (farmed) 26.87. Kode di database/SUMBER_DATA.md",
       "is_popular": true
     },
     {
@@ -280,12 +280,12 @@
       "icon": "🦑",
       "default_storage": "fridge",
       "shelf_life_fridge_days": 2,
-      "shelf_life_freezer_days": null,
-      "shelf_life_pantry_days": null,
+      "shelf_life_freezer_days": 90,
+      "shelf_life_pantry_days": 0,
       "standard_weight_kg": null,
       "avg_price_per_kg_idr": null,
-      "emission_factor_kgco2e_per_kg": null,
-      "source_note": "DRAFT_VERIFY: cumi tidak ada di tabel Asiah dkk. (2018); umur simpan perkiraan umum",
+      "emission_factor_kgco2e_per_kg": 8.18,
+      "source_note": "Kulkas [D]. Ruang [F]. Freezer [E]. CO2e [G] Squid (wild) 8.18. Kode di database/SUMBER_DATA.md",
       "is_popular": false
     },
     {
@@ -295,12 +295,12 @@
       "icon": "🥚",
       "default_storage": "fridge",
       "shelf_life_fridge_days": 21,
-      "shelf_life_freezer_days": null,
-      "shelf_life_pantry_days": null,
+      "shelf_life_freezer_days": 0,
+      "shelf_life_pantry_days": 7,
       "standard_weight_kg": null,
       "avg_price_per_kg_idr": null,
-      "emission_factor_kgco2e_per_kg": null,
-      "source_note": "Asiah, Cempaka, David (2018), Panduan Praktis Pendugaan Umur Simpan Produk Pangan, Penerbitan Univ. Bakrie, hlm. 108 (tabel Second Harvest Food Bank 2014): telur dalam cangkang 4–5 minggu di kulkas dan tidak dibekukan. Nilai 21 hari sengaja lebih konservatif. Belum diverifikasi untuk kondisi tropis.",
+      "emission_factor_kgco2e_per_kg": 4.67,
+      "source_note": "Kulkas [A] 4–5 minggu, dipakai 21. Ruang [E]. Freezer [E] tidak dibekukan. CO2e [P] Eggs 4.67. Kode di database/SUMBER_DATA.md",
       "is_popular": true
     },
     {
@@ -310,12 +310,12 @@
       "icon": "⬜",
       "default_storage": "fridge",
       "shelf_life_fridge_days": 4,
-      "shelf_life_freezer_days": null,
-      "shelf_life_pantry_days": null,
+      "shelf_life_freezer_days": 90,
+      "shelf_life_pantry_days": 1,
       "standard_weight_kg": null,
       "avg_price_per_kg_idr": null,
-      "emission_factor_kgco2e_per_kg": null,
-      "source_note": "DRAFT_VERIFY: tidak ada di sumber yang dipakai (Bobroff & Hillan 2013; Asiah dkk. 2018). Perlu sumber lain.",
+      "emission_factor_kgco2e_per_kg": 3.16,
+      "source_note": "Kulkas [D]. Ruang [E]. Freezer [E]. CO2e [P] Tofu 3.16. Kode di database/SUMBER_DATA.md",
       "is_popular": true
     },
     {
@@ -325,12 +325,12 @@
       "icon": "🟫",
       "default_storage": "fridge",
       "shelf_life_fridge_days": 3,
-      "shelf_life_freezer_days": null,
-      "shelf_life_pantry_days": null,
+      "shelf_life_freezer_days": 90,
+      "shelf_life_pantry_days": 2,
       "standard_weight_kg": null,
       "avg_price_per_kg_idr": null,
-      "emission_factor_kgco2e_per_kg": null,
-      "source_note": "DRAFT_VERIFY: tidak ada di sumber yang dipakai (Bobroff & Hillan 2013; Asiah dkk. 2018). Perlu sumber lain.",
+      "emission_factor_kgco2e_per_kg": 3.16,
+      "source_note": "Kulkas [D]. Ruang [E]. Freezer [E]. CO2e [P] Tofu 3.16 (analog). Kode di database/SUMBER_DATA.md",
       "is_popular": true
     },
     {
@@ -339,13 +339,13 @@
       "name": "Pisang",
       "icon": "🍌",
       "default_storage": "pantry",
-      "shelf_life_fridge_days": null,
-      "shelf_life_freezer_days": null,
+      "shelf_life_fridge_days": 5,
+      "shelf_life_freezer_days": 240,
       "shelf_life_pantry_days": 2,
       "standard_weight_kg": null,
       "avg_price_per_kg_idr": null,
-      "emission_factor_kgco2e_per_kg": null,
-      "source_note": "Bobroff & Hillan (2013), Healthy Eating: Food Storage Guide, UF/IFAS Extension FCS8695, Tabel 1 (berdasar FMI Food Keeper 2013 dan FDA). Rentang sumber: 2–4 hari pada suhu ruang (pisang). Dipakai batas bawah (konservatif), minimal 2 hari agar pengingat H-2 dan H-1 dapat berjalan. Kulkas <=4°C. Belum diverifikasi untuk kondisi tropis.",
+      "emission_factor_kgco2e_per_kg": 0.86,
+      "source_note": "Kulkas [E]. Ruang [B] 2–4 hari. Freezer [N]. CO2e [P] Bananas 0.86. Kode di database/SUMBER_DATA.md",
       "is_popular": true
     },
     {
@@ -355,12 +355,12 @@
       "icon": "🍊",
       "default_storage": "fridge",
       "shelf_life_fridge_days": 7,
-      "shelf_life_freezer_days": null,
-      "shelf_life_pantry_days": null,
+      "shelf_life_freezer_days": 120,
+      "shelf_life_pantry_days": 7,
       "standard_weight_kg": null,
       "avg_price_per_kg_idr": null,
-      "emission_factor_kgco2e_per_kg": null,
-      "source_note": "Bobroff & Hillan (2013), Healthy Eating: Food Storage Guide, UF/IFAS Extension FCS8695, Tabel 1 (berdasar FMI Food Keeper 2013 dan FDA). Rentang sumber: 1–2 minggu (jeruk). Dipakai batas bawah (konservatif), minimal 2 hari agar pengingat H-2 dan H-1 dapat berjalan. Kulkas <=4°C. Belum diverifikasi untuk kondisi tropis.",
+      "emission_factor_kgco2e_per_kg": 0.39,
+      "source_note": "Kulkas [B] 1–2 minggu. Ruang [E]. Freezer [C]. CO2e [P] Citrus Fruit 0.39. Kode di database/SUMBER_DATA.md",
       "is_popular": true
     },
     {
@@ -370,12 +370,12 @@
       "icon": "🍎",
       "default_storage": "fridge",
       "shelf_life_fridge_days": 21,
-      "shelf_life_freezer_days": null,
-      "shelf_life_pantry_days": null,
+      "shelf_life_freezer_days": 240,
+      "shelf_life_pantry_days": 7,
       "standard_weight_kg": null,
       "avg_price_per_kg_idr": null,
-      "emission_factor_kgco2e_per_kg": null,
-      "source_note": "Bobroff & Hillan (2013), Healthy Eating: Food Storage Guide, UF/IFAS Extension FCS8695, Tabel 1 (berdasar FMI Food Keeper 2013 dan FDA). Rentang sumber: 3 minggu (apel). Dipakai batas bawah (konservatif), minimal 2 hari agar pengingat H-2 dan H-1 dapat berjalan. Kulkas <=4°C. Belum diverifikasi untuk kondisi tropis.",
+      "emission_factor_kgco2e_per_kg": 0.43,
+      "source_note": "Kulkas [B] 3 minggu. Ruang [E]. Freezer [N]. CO2e [P] Apples 0.43. Kode di database/SUMBER_DATA.md",
       "is_popular": false
     },
     {
@@ -385,12 +385,12 @@
       "icon": "🍈",
       "default_storage": "fridge",
       "shelf_life_fridge_days": 4,
-      "shelf_life_freezer_days": null,
-      "shelf_life_pantry_days": null,
+      "shelf_life_freezer_days": 240,
+      "shelf_life_pantry_days": 3,
       "standard_weight_kg": null,
       "avg_price_per_kg_idr": null,
-      "emission_factor_kgco2e_per_kg": null,
-      "source_note": "DRAFT_VERIFY: tidak ada di sumber yang dipakai (Bobroff & Hillan 2013; Asiah dkk. 2018). Perlu sumber lain.",
+      "emission_factor_kgco2e_per_kg": 1.05,
+      "source_note": "Kulkas [D]. Ruang [E]. Freezer [N]. CO2e [P] Other Fruit 1.05. Kode di database/SUMBER_DATA.md",
       "is_popular": false
     },
     {
@@ -400,12 +400,12 @@
       "icon": "🥭",
       "default_storage": "fridge",
       "shelf_life_fridge_days": 5,
-      "shelf_life_freezer_days": null,
-      "shelf_life_pantry_days": null,
+      "shelf_life_freezer_days": 240,
+      "shelf_life_pantry_days": 3,
       "standard_weight_kg": null,
       "avg_price_per_kg_idr": null,
-      "emission_factor_kgco2e_per_kg": null,
-      "source_note": "DRAFT_VERIFY: tidak ada di sumber yang dipakai (Bobroff & Hillan 2013; Asiah dkk. 2018). Perlu sumber lain.",
+      "emission_factor_kgco2e_per_kg": 1.05,
+      "source_note": "Kulkas [D]. Ruang [E]. Freezer [N]. CO2e [P] Other Fruit 1.05. Kode di database/SUMBER_DATA.md",
       "is_popular": false
     }
   ],
@@ -414,176 +414,176 @@
       "id": 1,
       "ingredient_id": 1,
       "unit": "ikat",
-      "kg_per_unit": null,
-      "source_note": "TODO_VERIFY: berat rata-rata per satuan belum diisi"
+      "kg_per_unit": 0.25,
+      "source_note": "[E] ESTIMASI_AWAL, ganti dengan rata-rata timbangan sampel"
     },
     {
       "id": 2,
       "ingredient_id": 2,
       "unit": "ikat",
-      "kg_per_unit": null,
-      "source_note": "TODO_VERIFY: berat rata-rata per satuan belum diisi"
+      "kg_per_unit": 0.25,
+      "source_note": "[E] ESTIMASI_AWAL, ganti dengan rata-rata timbangan sampel"
     },
     {
       "id": 3,
       "ingredient_id": 3,
       "unit": "ikat",
-      "kg_per_unit": null,
-      "source_note": "TODO_VERIFY: berat rata-rata per satuan belum diisi"
+      "kg_per_unit": 0.25,
+      "source_note": "[E] ESTIMASI_AWAL, ganti dengan rata-rata timbangan sampel"
     },
     {
       "id": 4,
       "ingredient_id": 4,
       "unit": "pcs",
-      "kg_per_unit": null,
-      "source_note": "TODO_VERIFY: berat rata-rata per satuan belum diisi"
+      "kg_per_unit": 0.1,
+      "source_note": "[E] ESTIMASI_AWAL, ganti dengan rata-rata timbangan sampel"
     },
     {
       "id": 5,
       "ingredient_id": 5,
       "unit": "pcs",
-      "kg_per_unit": null,
-      "source_note": "TODO_VERIFY: berat rata-rata per satuan belum diisi"
+      "kg_per_unit": 0.1,
+      "source_note": "[E] ESTIMASI_AWAL, ganti dengan rata-rata timbangan sampel"
     },
     {
       "id": 6,
       "ingredient_id": 6,
       "unit": "bungkus",
-      "kg_per_unit": null,
-      "source_note": "TODO_VERIFY: berat rata-rata per satuan belum diisi"
+      "kg_per_unit": 0.25,
+      "source_note": "[E] ESTIMASI_AWAL, ganti dengan rata-rata timbangan sampel"
     },
     {
       "id": 7,
       "ingredient_id": 7,
       "unit": "bungkus",
-      "kg_per_unit": null,
-      "source_note": "TODO_VERIFY: berat rata-rata per satuan belum diisi"
+      "kg_per_unit": 0.25,
+      "source_note": "[E] ESTIMASI_AWAL, ganti dengan rata-rata timbangan sampel"
     },
     {
       "id": 8,
       "ingredient_id": 8,
       "unit": "pcs",
-      "kg_per_unit": null,
-      "source_note": "TODO_VERIFY: berat rata-rata per satuan belum diisi"
+      "kg_per_unit": 1.0,
+      "source_note": "[E] ESTIMASI_AWAL, ganti dengan rata-rata timbangan sampel"
     },
     {
       "id": 9,
       "ingredient_id": 9,
       "unit": "bungkus",
-      "kg_per_unit": null,
-      "source_note": "TODO_VERIFY: berat rata-rata per satuan belum diisi"
+      "kg_per_unit": 0.2,
+      "source_note": "[E] ESTIMASI_AWAL, ganti dengan rata-rata timbangan sampel"
     },
     {
       "id": 10,
       "ingredient_id": 10,
       "unit": "pcs",
-      "kg_per_unit": null,
-      "source_note": "TODO_VERIFY: berat rata-rata per satuan belum diisi"
+      "kg_per_unit": 0.25,
+      "source_note": "[E] ESTIMASI_AWAL, ganti dengan rata-rata timbangan sampel"
     },
     {
       "id": 11,
       "ingredient_id": 11,
       "unit": "pcs",
-      "kg_per_unit": null,
-      "source_note": "TODO_VERIFY: berat rata-rata per satuan belum diisi"
+      "kg_per_unit": 0.2,
+      "source_note": "[E] ESTIMASI_AWAL, ganti dengan rata-rata timbangan sampel"
     },
     {
       "id": 12,
       "ingredient_id": 12,
       "unit": "bungkus",
-      "kg_per_unit": null,
-      "source_note": "TODO_VERIFY: berat rata-rata per satuan belum diisi"
+      "kg_per_unit": 0.25,
+      "source_note": "[E] ESTIMASI_AWAL, ganti dengan rata-rata timbangan sampel"
     },
     {
       "id": 13,
       "ingredient_id": 13,
       "unit": "bungkus",
-      "kg_per_unit": null,
-      "source_note": "TODO_VERIFY: berat rata-rata per satuan belum diisi"
+      "kg_per_unit": 0.25,
+      "source_note": "[E] ESTIMASI_AWAL, ganti dengan rata-rata timbangan sampel"
     },
     {
       "id": 14,
       "ingredient_id": 14,
       "unit": "pcs",
-      "kg_per_unit": null,
-      "source_note": "TODO_VERIFY: berat rata-rata per satuan belum diisi"
+      "kg_per_unit": 0.1,
+      "source_note": "[E] ESTIMASI_AWAL, ganti dengan rata-rata timbangan sampel"
     },
     {
       "id": 15,
       "ingredient_id": 15,
       "unit": "pcs",
-      "kg_per_unit": null,
-      "source_note": "TODO_VERIFY: berat rata-rata per satuan belum diisi"
+      "kg_per_unit": 0.3,
+      "source_note": "[E] ESTIMASI_AWAL, ganti dengan rata-rata timbangan sampel"
     },
     {
       "id": 16,
       "ingredient_id": 16,
       "unit": "bungkus",
-      "kg_per_unit": null,
-      "source_note": "TODO_VERIFY: berat rata-rata per satuan belum diisi"
+      "kg_per_unit": 0.25,
+      "source_note": "[E] ESTIMASI_AWAL, ganti dengan rata-rata timbangan sampel"
     },
     {
       "id": 17,
       "ingredient_id": 17,
       "unit": "pcs",
-      "kg_per_unit": null,
-      "source_note": "TODO_VERIFY: berat rata-rata per satuan belum diisi"
+      "kg_per_unit": 0.045,
+      "source_note": "[U] URT 1 ekor kecil 45 g"
     },
     {
       "id": 18,
       "ingredient_id": 18,
       "unit": "pcs",
-      "kg_per_unit": null,
-      "source_note": "TODO_VERIFY: berat rata-rata per satuan belum diisi"
+      "kg_per_unit": 0.06,
+      "source_note": "[U] URT 1 butir 55–60 g"
     },
     {
       "id": 19,
       "ingredient_id": 19,
       "unit": "pcs",
-      "kg_per_unit": null,
-      "source_note": "TODO_VERIFY: berat rata-rata per satuan belum diisi"
+      "kg_per_unit": 0.1,
+      "source_note": "[E] ESTIMASI_AWAL, ganti dengan rata-rata timbangan sampel"
     },
     {
       "id": 20,
       "ingredient_id": 20,
       "unit": "pcs",
-      "kg_per_unit": null,
-      "source_note": "TODO_VERIFY: berat rata-rata per satuan belum diisi"
+      "kg_per_unit": 0.25,
+      "source_note": "[E] ESTIMASI_AWAL, ganti dengan rata-rata timbangan sampel"
     },
     {
       "id": 21,
       "ingredient_id": 21,
       "unit": "pcs",
-      "kg_per_unit": null,
-      "source_note": "TODO_VERIFY: berat rata-rata per satuan belum diisi"
+      "kg_per_unit": 0.1,
+      "source_note": "[E] ESTIMASI_AWAL, ganti dengan rata-rata timbangan sampel"
     },
     {
       "id": 22,
       "ingredient_id": 22,
       "unit": "pcs",
-      "kg_per_unit": null,
-      "source_note": "TODO_VERIFY: berat rata-rata per satuan belum diisi"
+      "kg_per_unit": 0.15,
+      "source_note": "[E] ESTIMASI_AWAL, ganti dengan rata-rata timbangan sampel"
     },
     {
       "id": 23,
       "ingredient_id": 23,
       "unit": "pcs",
-      "kg_per_unit": null,
-      "source_note": "TODO_VERIFY: berat rata-rata per satuan belum diisi"
+      "kg_per_unit": 0.15,
+      "source_note": "[E] ESTIMASI_AWAL, ganti dengan rata-rata timbangan sampel"
     },
     {
       "id": 24,
       "ingredient_id": 24,
       "unit": "pcs",
-      "kg_per_unit": null,
-      "source_note": "TODO_VERIFY: berat rata-rata per satuan belum diisi"
+      "kg_per_unit": 1.0,
+      "source_note": "[E] ESTIMASI_AWAL, ganti dengan rata-rata timbangan sampel"
     },
     {
       "id": 25,
       "ingredient_id": 25,
       "unit": "pcs",
-      "kg_per_unit": null,
-      "source_note": "TODO_VERIFY: berat rata-rata per satuan belum diisi"
+      "kg_per_unit": 0.3,
+      "source_note": "[E] ESTIMASI_AWAL, ganti dengan rata-rata timbangan sampel"
     }
   ],
   "recipes": [

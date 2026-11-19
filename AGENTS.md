@@ -1,7 +1,7 @@
 # Habisin: aturan kerja agen (baca penuh setiap sesi baru)
 
 ## 1. Konteks dan tujuan
-- Aplikasi Habisin **sudah berjalan** (Flutter di `front-end/`, Laravel di `back-end/`). Tugasmu sekarang: **menyelaraskan aplikasi yang sudah ada dengan dokumen v2.2**. Ini bukan membangun dari nol dan bukan menulis ulang. Pertahankan kode yang sudah sesuai, ubah yang berbeda, tambah yang belum ada.
+- Aplikasi Habisin **sudah berjalan** (Flutter di `mobile/`, Laravel di `backend/`). Tugasmu sekarang: **menyelaraskan aplikasi yang sudah ada dengan dokumen v2.2**. Ini bukan membangun dari nol dan bukan menulis ulang. Pertahankan kode yang sudah sesuai, ubah yang berbeda, tambah yang belum ada.
 - Sumber kebenaran:
   - Perilaku, data, API, aturan bisnis: `docs/PRD_Teknis_Habisin.md` (v2.2).
   - Tampilan: `docs/design.md` (v1.1). Tata letak: `docs/figma/*.png`.
@@ -41,10 +41,11 @@ habisin/
 5. **Hemat waktu build.** Pakai `flutter analyze` dan `flutter test` untuk pengecekan harian. `flutter run` secukupnya (hot reload). `flutter build apk --release` **hanya sekali di WP-13**. Jangan `flutter clean` atau `flutter pub upgrade` kecuali pengguna menyetujui.
 6. **Commit per WP** di cabang `feat/align-v2.2` (bukan `main`). Pesan commit: `feat(wp-N): ringkasan`. Commit sebelum mulai WP, supaya mudah dibatalkan.
 7. **Tulis `docs/PROGRESS.md`** tiap akhir WP (apa selesai, apa tersisa, perintah uji). Bila sesi putus, sesi berikutnya melanjutkan dari berkas itu.
-8. Bila ada keputusan kecil yang tidak diatur dokumen, putuskan yang paling sederhana, **catat di `docs/DECISIONS.md`**, lanjutkan. Bila keputusannya besar (mengubah skema, API, alur layar), tanya.
+8. **Soal gambar Figma:** sebelum mengerjakan layar, nyatakan jujur apakah kamu **bisa melihat gambar PNG**. Bila ya, bandingkan hasil dengan `docs/figma/` dan tulis tabel selisihnya. Bila tidak, jangan mengaku sudah mencocokkan: ikuti spesifikasi teks di PRD (tata letak, urutan, ukuran) dan minta pengguna memeriksa tangkapan layar dari HP. Tata letak di PRD bagian 10 dan design.md yang menang atas tebakanmu.
+9. Bila ada keputusan kecil yang tidak diatur dokumen, putuskan yang paling sederhana, **catat di `docs/DECISIONS.md`**, lanjutkan. Bila keputusannya besar (mengubah skema, API, alur layar), tanya.
 
 ## 5. Larangan keras
-- Dilarang mengarang data: umur simpan, harga, faktor emisi, berat per satuan, resep, artikel, tanggal, sumber. Nilai `null` di seed tetap `null`. Aplikasi menampilkan "-" atau tanpa angka sesuai PRD, tidak crash.
+- Dilarang mengarang data: umur simpan, harga, faktor emisi, berat per satuan, resep, artikel, tanggal, sumber. **Seed versi 2 sudah berisi nilai yang disetujui pemilik**, termasuk yang berlabel [E] (ESTIMASI_AWAL, lihat `database/SUMBER_DATA.md`). Pakai apa adanya, jangan ubah dan jangan membuat nilai baru. Nilai `null` yang tersisa tetap `null` dan aplikasi menampilkan "-" tanpa crash.
 - Dilarang menambah bahan atau resep baru. Data tambahan disiapkan pengguna dan Claude di luar sesi ini.
 - Dilarang menulis hex warna, ukuran font, radius, atau jarak langsung di widget. Semuanya lewat token di `core/theme` (design.md bagian 11). Dilarang `google_fonts` (font di-bundle).
 - Dilarang menyimpan secret di git: `.env`, `key.properties`, `*.jks`, `local.properties`, token, `HABISIN_API_KEY`. Jangan mencetak isi `.env` ke keluaran.

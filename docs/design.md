@@ -166,6 +166,9 @@ Setiap komponen dibuat sebagai widget yang dapat dipakai ulang di `lib/shared/wi
 
 Ukuran: kecil (tinggi **~**32, area sentuh 48), sedang (**~**44, area sentuh 48), besar (**~**52). Ikon di depan teks bersifat opsional. Nonaktif: isi Background 600, teks Text 300. Ditekan: Primary 600. Saat memuat: ganti teks dengan indikator, tombol nonaktif.
 
+### 6.1a Kelompok tombol aksi detail (S3)
+Tiga tombol dalam dua baris: baris 1 tombol Primer lebar penuh (tinggi sedang, **~**44–52). Baris 2 dua tombol **sejajar sama lebar** dengan jarak 12: Sekunder di kiri, Bahaya di kanan (tinggi sedang, **~**44). Kelompok ini berada **di dalam konten yang di-scroll** di bawah bagian terakhir, bukan panel tertambat yang menutupi isi. Jarak antar baris 12.
+
 ### 6.2 Navigasi bawah dengan tombol tengah
 Empat tab di bilah putih, dengan **tombol bulat di tengah** (diameter **~**56, Primary 500, ikon `add` putih, terangkat sedikit di atas bilah) sebagai jalan ke S2 Tambah Bahan. Urutan dari kiri: **Beranda, Resep, [tombol +], Ringkasan, Pengaturan**.
 - Tab aktif: ikon dan label Primary 500 dengan **garis hijau tipis (~3 dp) di sisi atas tab**. Tab tidak aktif: ikon dan label `textSecondary`.

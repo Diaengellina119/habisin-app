@@ -604,13 +604,13 @@ Berkas `catalog.seed.json` bentuknya sama persis dengan respons `GET /api/catalo
 **Status data (penting):**
 - Seed v2.1 (5 kategori, 25 bahan, 12 resep berbentuk teks) **tidak lagi cukup**: resepnya tidak memuat bahan terstruktur, dan tidak ada satuan bahan maupun artikel. Seed v2.2 disiapkan pemilik produk sebagai berkas terpisah. Agen AI memakainya apa adanya dan **tidak mengarang isinya**.
 - `shelf_life_*_days` adalah perkiraan umum, ditandai `DRAFT_VERIFY` di `source_note`. Verifikasi ke sumber resmi sebelum klaim apa pun dibuat di laporan. Iklim tropis dan suhu ruang membuat umur simpan di luar kulkas lebih singkat dari referensi luar negeri.
-- `standard_weight_kg`, `avg_price_per_kg_idr`, `emission_factor_kgco2e_per_kg`, dan `kg_per_unit` sengaja **kosong (`null`)** sampai diisi dari sumber yang bisa dikutip (catat di `source_note`). Rumus emisi: `berat (kg) × faktor emisi (kg CO₂e per kg)`. Angka kangkung 0,53 dari catatan pemilik produk **belum diverifikasi** ke sumbernya (FAO, Crippa et al. 2021, Our World in Data) dan tidak boleh dipakai sebelum sumbernya tercatat.
-- Selama nilai di atas `null`: emisi tampil "-", penghematan rupiah atau karbon bernilai 0, dan apresiasi tidak menampilkan angka 0 (bagian 10.7). Aplikasi **tidak boleh crash** karena `null`. **Isi data ini sebelum demo.**
+- `standard_weight_kg` dan `avg_price_per_kg_idr` sengaja **kosong (`null`)**. Pengisian nilai baru atau penggantian nilai [E] hanya dari sumber yang bisa dikutip (catat di `source_note`). Rumus emisi: `berat (kg) × faktor emisi (kg CO₂e per kg)`. Angka 0,53 untuk kangkung berasal dari kategori "Other Vegetables" pada Poore & Nemecek (2018) lewat Our World in Data (sumber [P]), bukan dari FAO atau Crippa dkk. (2021) seperti tertulis di catatan awal pemilik produk.
+- **Seed versi 2:** faktor emisi ([P]), umur simpan untuk ketiga penyimpanan, dan `kg_per_unit` sudah terisi, sebagian berstatus [E] (ESTIMASI_AWAL, persetujuan pemilik produk agar estimasi selalu tampil). Legenda kode ada di `database/SUMBER_DATA.md`. Nilai [E] boleh dipakai aplikasi dan ditampilkan sebagai "perkiraan", tetapi tidak boleh dilaporkan sebagai data terverifikasi. Bila suatu nilai `null` (mis. bahan yang ditambahkan nanti tanpa faktor): emisi tampil "-", penghematan karbon 0, apresiasi tanpa angka 0. Aplikasi **tidak boleh crash** karena `null`.
 - Resep: 10–15 resep Indonesia. Bahan utama memakai `ingredient_id` yang ada di katalog (sebaiknya 2–5 per resep agar pencocokan bermakna). Bumbu dan pelengkap (garam, bawang, minyak, dll) memakai `ingredient_id: null`. Langkah ditulis ulang, tidak disalin dari sumber, dan sumbernya dicatat di `source_note`.
 - Artikel: 5 buah (food waste, jejak karbon, penyimpanan dan pengolahan makanan), ditulis dengan bahasa sendiri, tiap artikel mencantumkan `source_name` dan `source_url`. Angka hanya yang ada di sumber.
 - Gambar (`image`): nama berkas di `assets/images/...`. Konvensi: kategori `<id>.png` (256×256 px), resep `<slug>.jpg` dan artikel `artikel-<id>.jpg` (JPG 800×600 px, maks 150 KB). Bila `null` atau berkasnya tidak ada, tampilkan penampung (design.md 6.20).
 
-Agen **tidak boleh** mengisi nilai-nilai `null` di atas dari ingatan atau perkiraan.
+Agen **tidak boleh** mengisi nilai `null` yang tersisa atau mengubah nilai seed dari ingatan atau perkiraan sendiri.
 
 ---
 
@@ -691,7 +691,7 @@ return ['api_key' => env('HABISIN_API_KEY')];
 | Resource | Aturan |
 |---|---|
 | category | `name` wajib, string maks 100. `sort_order` integer ≥ 0 |
-| ingredient | `category_id` wajib dan ada. `name` wajib. `default_storage` salah satu dari fridge, freezer, pantry. Kolom `shelf_life_*_days` integer 1–3650 atau null. **Umur simpan untuk `default_storage` harus terisi.** `standard_weight_kg` > 0 atau null. `avg_price_per_kg_idr` ≥ 0 atau null. `emission_factor_kgco2e_per_kg` ≥ 0 atau null |
+| ingredient | `category_id` wajib dan ada. `name` wajib. `default_storage` salah satu dari fridge, freezer, pantry. Kolom `shelf_life_*_days` integer 0–3650 (0 = harus dikonsumsi pada hari pembelian). **Ketiganya wajib terisi**, karena aplikasi selalu menampilkan estimasi kedaluwarsa untuk semua penyimpanan. `standard_weight_kg` > 0 atau null. `avg_price_per_kg_idr` ≥ 0 atau null. `emission_factor_kgco2e_per_kg` ≥ 0 atau null |
 | ingredient-unit | `ingredient_id` wajib dan ada. `unit` salah satu dari pcs, ikat, bungkus. Pasangan (`ingredient_id`, `unit`) unik. `kg_per_unit` > 0 atau null |
 | recipe | `category_id` wajib dan ada. `title` dan `steps_text` wajib. `cook_time_minutes` integer > 0 atau null. `image` string maks 100 atau null |
 | recipe-ingredient | `recipe_id` wajib dan ada. `ingredient_id` ada atau null. `name` wajib, maks 100. `quantity` > 0 atau null. `unit` maks 20 atau null |
@@ -973,13 +973,13 @@ curl -X POST http://localhost:8000/api/logout -H "Accept: application/json" -H "
 
 ### 9.1 Nilai default saat mencatat bahan (form S2, P0)
 - Urutan isian: kategori, nama bahan, penyimpanan, tanggal beli, perkiraan tanggal kedaluwarsa, jumlah dan satuan, harga beli, estimasi emisi (otomatis, tidak dapat diisi).
-- **Kategori** dipilih dulu. Daftar **nama bahan** lalu menyaring bahan katalog pada kategori itu (dropdown dengan kolom ketik). Pengguna dapat memilih dari saran atau mengetik. Bila yang diketik sama dengan saran, ketukan saran memilihnya. Opsi "Lainnya" atau nama yang tidak ada di katalog menjadi **bahan manual** (`ingredient_id` null).
+- **Kategori** dipilih dulu. Daftar **nama bahan** lalu menyaring bahan katalog pada kategori itu (dropdown dengan kolom ketik). Pengguna dapat memilih dari saran atau mengetik. Bila yang diketik **sama persis** dengan nama bahan katalog (tanpa membedakan huruf besar atau kecil, spasi di ujung diabaikan), bahan itu **otomatis terpilih** seperti mengetuk saran (`ingredient_id` terisi, penyimpanan dan emisi mengikuti katalog). Hanya nama yang tidak ada di katalog atau opsi "Lainnya" menjadi **bahan manual** (`ingredient_id` null).
 - `bought_at` = hari ini (dapat diubah lewat kalender, tidak boleh di masa depan).
-- Bahan katalog: `storage` = `default_storage`. `expires_at` = `bought_at` + umur simpan sesuai `storage`. Bila `storage` atau `bought_at` diubah, `expires_at` dihitung ulang **kecuali** pengguna sudah mengubah tanggal itu sendiri. Bila umur simpan untuk `storage` itu `null`, tanggal **dikosongkan** dan pengguna wajib memilih (tombol simpan menampilkan "Pilih tanggal kedaluwarsa").
-- Bahan manual: kategori, nama, penyimpanan, dan tanggal kedaluwarsa wajib diisi pengguna. Emisi tidak terhitung.
-- Jumlah default 1 dan satuan default `pcs` (mengikuti Figma). Satuan: `kg`, `gram`, `ons`, `pcs`, `ikat`, `bungkus`. Daftar akhir mengikuti Figma, kode satuan di data tetap enam nilai ini.
-- `quantity_kg` = `toKg(...)` (bagian 9.2). Satuan `pcs`, `ikat`, `bungkus` memakai `kg_per_unit` dari `ingredient_units`. Bila bahannya manual atau katalog belum punya `kg_per_unit` untuk satuan itu, muncul kolom opsional **"Perkiraan berat total (gram)"** dengan petunjuk "Isi agar emisi karbon terhitung". Bila dikosongkan, `quantity_kg` = `null`.
-- `co2e_kg` = `quantity_kg × emission_factor`, `null` bila salah satunya `null`. Kolom emisi di form menampilkan "≈ {n} kg CO₂e" atau "-".
+- Bahan katalog: `storage` = `default_storage`. `expires_at` = `bought_at` + umur simpan sesuai `storage`. Semua bahan katalog memiliki umur simpan untuk **ketiga penyimpanan** (Suhu Ruang, Chiller, Freezer), jadi tanggal kedaluwarsa **selalu terisi sebagai estimasi** (diberi label "Perkiraan"), apa pun penyimpanan yang dipilih, dan dapat diubah pengguna. Bila `storage` atau `bought_at` diubah, `expires_at` dihitung ulang **kecuali** pengguna sudah mengubah tanggal itu sendiri. Nilai 0 hari berarti kedaluwarsa pada hari pembelian.
+- Bahan manual: tanggal kedaluwarsa terisi awal dari konstanta `kManualShelfLifeDays` (`pantry` 2, `fridge` 5, `freezer` 90 hari, berstatus ESTIMASI_AWAL) dan dapat diubah. Emisi tidak terhitung.
+- Jumlah default 1 dan satuan default `pcs` bila tersedia untuk bahan itu (mengikuti Figma), selain itu `kg`. Satuan yang boleh dipilih: `kg`, `gram`, `ons`, ditambah satuan yang punya baris di `ingredient_units` untuk bahan itu (mis. kangkung: `ikat`). Bahan manual: `kg`, `gram`, `ons`.
+- `quantity_kg` = `toKg(...)` (bagian 9.2). Pengguna **tidak perlu menimbang**: sistem memperkirakan berat dari `kg_per_unit` katalog (mis. 2 ikat kangkung = 2 × `kg_per_unit`). Di bawah kolom jumlah tampil keterangan "≈ {n} kg (perkiraan)". Kolom "Perkiraan berat total (gram)" **dihapus** dari S2 (parameter `overrideTotalKg` di `calc.dart` boleh tetap ada tetapi tidak dipakai UI).
+- `co2e_kg` = `quantity_kg × emission_factor`, `null` bila salah satunya `null`. Karena `kg_per_unit` dan faktor emisi terisi di seed untuk bahan katalog, **emisi selalu muncul untuk bahan katalog** (kecuali bahan yang faktornya `null`). Emisi "-" hanya untuk bahan manual atau bahan tanpa faktor. Kolom emisi di form menampilkan "≈ {n} kg CO₂e" atau "-".
 - `price_idr` diisi pengguna (opsional). Bila kosong dan `avg_price_per_kg_idr` serta `quantity_kg` ada, kolom diisi awal dengan `round(avg_price_per_kg_idr × quantity_kg)` dan tetap dapat diubah.
 - Wajib minimal: kategori, nama, penyimpanan, tanggal beli, jumlah dan satuan, tanggal kedaluwarsa.
 - Validasi: `quantity` > 0 dan ≤ 9999,999. `price_idr` ≥ 0 bilangan bulat. `expires_at` tidak boleh sebelum `bought_at`.
@@ -1223,15 +1223,15 @@ Sumber kebenaran tampilan adalah `design.md` (warna, tipografi, bentuk, ikon, ko
 2. Nama Bahan (dropdown berpencarian: ketik untuk menyaring, ketuk saran untuk memilih, "Lainnya" untuk bahan manual).
 3. Jenis Penyimpanan: tiga pilihan **Suhu Ruang** (`pantry`), **Chiller** (`fridge`), **Freezer** (`freezer`). Pilihan terpilih berlatar Primary 500 dengan teks putih.
 4. Tanggal Beli (pemilih tanggal). 5. Perkiraan Tanggal Kedaluwarsa (terisi otomatis, dapat diubah lewat kalender).
-6. Jumlah (pencacah − dan +, dapat diketik) dan pemilih satuan; kolom "Perkiraan berat total (gram)" hanya bila diperlukan (9.1).
+6. Jumlah (pencacah − dan +, dapat diketik) dan pemilih satuan (hanya satuan yang valid untuk bahan itu, bagian 9.1), dengan keterangan "≈ {n} kg (perkiraan)" di bawahnya.
 7. Harga Beli (rupiah). 8. Estimasi Emisi Karbon (hanya baca, otomatis).
 Tombol "Simpan" tertambat di bawah. Setelah simpan: kembali ke layar asal dan snackbar "{nama} aman sampai {hari}. Kami ingatkan H-2." Pertama kali menyimpan: dialog penjelasan lalu permintaan izin notifikasi (11.4). **Mode ubah** (`/edit/:id`): isian terisi, kategori dan nama terkunci, ada tautan teks "Hapus catatan" (dialog konfirmasi).
-**Acceptance:** memilih Kategori Sayuran lalu "Bayam" mengisi penyimpanan dan tanggal kedaluwarsa otomatis. Mengetik "bay" menampilkan Bayam. Mengubah satuan dari kg ke ikat mengubah emisi sesuai `kg_per_unit` (atau "-" bila belum ada). Tanggal kedaluwarsa sebelum tanggal beli ditolak. Notifikasi terjadwal setelah simpan.
+**Acceptance:** memilih Kategori Sayuran lalu "Bayam" mengisi penyimpanan dan tanggal kedaluwarsa otomatis. Mengetik "Bayam" lengkap (huruf besar atau kecil) memilih bahan katalog tanpa mengetuk saran. Memilih Suhu Ruang, Chiller, atau Freezer **selalu** menghasilkan tanggal kedaluwarsa terisi. Memasukkan 2 ikat Kangkung menampilkan "≈ 0,5 kg (perkiraan)" dan emisi "≈ 0,27 kg CO₂e" (0,5 × 0,53) tanpa pengguna menimbang atau mengisi apa pun. Mengetik "Daging Giling" lengkap memilih bahan katalog, bukan bahan manual. Tanggal kedaluwarsa sebelum tanggal beli ditolak. Notifikasi terjadwal setelah simpan.
 **S3 Detail Bahan (P0).**
 - Kartu atas: gambar atau emoji kategori, nama, jumlah dengan satuan, harga, chip status.
 - "Informasi Penyimpanan": Lokasi Simpan, Tanggal Beli, Tanggal Kedaluwarsa (dengan sisa hari), Potensi Emisi Karbon (`co2e_kg`, "-" bila null, dengan keterangan "Estimasi").
 - "Inspirasi Masak Dari {nama}": daftar resep yang memuat bahan ini (`recipe_ingredients.ingredient_id`), maksimal 5, tergulir ke samping. Kartu: gambar atau penampung, judul, "{n} Bahan Tersedia", durasi. Ketukan membuka S6b.
-- Tombol: "Sudah Dimasak" (Primer), "Edit Detail" (Sekunder, menuju S2 mode ubah), "Buang Bahan" (Bahaya, dialog konfirmasi, mengubah status ke `wasted`).
+- **Tombol (tata letak persis Figma 12_Detail_Bahan):** baris pertama "Sudah Dimasak" (Primer, lebar penuh, tinggi sedang), baris kedua dua tombol **sejajar sama lebar**: "Edit Detail" (Sekunder, kiri) dan "Buang Bahan" (Bahaya, kanan), tinggi sedang (44). Ketiga tombol berada **di dalam konten yang di-scroll**, tepat di bawah bagian "Inspirasi Masak", bukan panel tertambat yang menutupi layar. Seluruh bagian "Inspirasi Masak" harus terlihat penuh saat di-scroll. "Edit Detail" menuju S2 mode ubah, "Buang Bahan" membuka dialog konfirmasi dan mengubah status ke `wasted`.
 - Bahan berstatus selain `active`: tombol aksi disembunyikan, tampilkan status dan tanggal perubahan.
 **Acceptance:** "Sudah Dimasak" mengubah status, menyimpan `saved_*`, membatalkan notifikasi, dan membuka S4.
 
@@ -1311,7 +1311,6 @@ Format rupiah: `NumberFormat.currency(locale: 'id_ID', symbol: 'Rp', decimalDigi
 | Kategori, penyimpanan, satuan | pilihan tertutup | id atau enum |
 | Tanggal beli dan kedaluwarsa | pemilih tanggal (kolom hanya baca) | `date` / teks `yyyy-MM-dd` |
 | Jumlah | desimal, `numberWithOptions(decimal: true)`, koma atau titik, > 0, maks 9999,999, 3 desimal | `decimal(8,3)` / `REAL` |
-| Perkiraan berat total | bilangan bulat gram, > 0, dikonversi ke kg | `quantity_kg` |
 | Harga beli | bilangan bulat rupiah ≥ 0, hanya digit, tampil dengan pemisah ribuan, awalan "Rp" | `unsignedInteger` / `INTEGER` |
 | Estimasi emisi | hanya baca, otomatis | `decimal(10,3)` / `REAL` |
 | Foto profil | jpg atau png, diperkecil, maks 2 MB | berkas di disk `public` |

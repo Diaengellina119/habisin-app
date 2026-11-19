@@ -139,6 +139,15 @@ acuan untuk WP berikutnya.
    buat keystore rilis, daftarkan `key.properties`, dan gunakan URL HTTPS pada
    `Alamat server`.
 
+## FIX-A2
+
+- **Penanda tanggal diubah manual tidak disimpan.** `pantry_items` tidak punya
+  kolom untuk menandai apakah `expires_at` berasal dari estimasi atau dari
+  pemilihan pengguna. Saat mode ubah dibuka, tanggal tersimpan dianggap sebagai
+  estimasi, sehingga mengganti penyimpanan atau tanggal beli tetap menghitung
+  ulang. Penanda hanya hidup selama form S2 terbuka dan menjadi `true` bila
+  pengguna memilih tanggal lewat kalender.
+
 ## Deviasi pencatatan
 
 - `README` mencatat perintah `php artisan test`; bila basis data uji belum

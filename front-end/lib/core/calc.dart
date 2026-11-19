@@ -15,6 +15,25 @@ int? shelfLifeDays(Ingredient ing, String storage) => switch (storage) {
 DateTime? computeExpiry(DateTime boughtAt, int? shelfDays) =>
     shelfDays == null ? null : dateOnly(boughtAt).add(Duration(days: shelfDays));
 
+/// Hitung ulang tanggal kedaluwarsa saat penyimpanan atau tanggal beli berubah.
+/// Bila pengguna sudah mengubah tanggalnya sendiri, nilai lama dipertahankan
+/// (PRD 9.1). Nilai lama juga dipertahankan bila umur simpan tidak tersedia.
+DateTime? recomputeExpiryIfAuto({
+  required DateTime? currentExpiresAt,
+  required bool expiryManuallyChanged,
+  required DateTime boughtAt,
+  required int? shelfDays,
+}) {
+  if (expiryManuallyChanged) return currentExpiresAt;
+  return computeExpiry(boughtAt, shelfDays) ?? currentExpiresAt;
+}
+
+/// Pesan galat tanggal kedaluwarsa; null berarti valid.
+String? expiryValidationMessage(DateTime? expiresAt, DateTime boughtAt) =>
+    expiresAt != null && dateOnly(expiresAt).isBefore(dateOnly(boughtAt))
+        ? 'Tanggal kedaluwarsa tidak boleh sebelum tanggal beli.'
+        : null;
+
 int daysLeft(DateTime expiresAt, DateTime now) =>
     dateOnly(expiresAt).difference(dateOnly(now)).inDays;
 

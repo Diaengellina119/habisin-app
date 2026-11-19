@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:habisin/core/calc.dart';
+import 'package:habisin/core/constants.dart';
 import 'package:habisin/core/format.dart';
 import 'package:habisin/core/validators.dart';
+import 'package:habisin/data/models/ingredient.dart';
 import 'package:habisin/data/models/pantry_item.dart';
 import 'package:habisin/data/models/recipe.dart';
 
@@ -40,6 +42,101 @@ void main() {
         DateTime(2026, 11, 10),
       );
       expect(computeExpiry(DateTime(2026, 11, 7), null), isNull);
+    });
+
+    test('computeExpiry dengan 0 hari jatuh pada hari beli', () {
+      final boughtAt = DateTime(2026, 11, 7, 20, 30);
+      expect(computeExpiry(boughtAt, 0), DateTime(2026, 11, 7));
+    });
+
+    test('Bayam menghasilkan tiga tanggal berbeda di tiga penyimpanan', () {
+      // Nilai umur simpan sesuai seed v2 (id 1).
+      const bayam = Ingredient(
+        id: 1,
+        categoryId: 1,
+        name: 'Bayam',
+        defaultStorage: 'fridge',
+        shelfLifeFridgeDays: 2,
+        shelfLifeFreezerDays: 240,
+        shelfLifePantryDays: 1,
+      );
+      final boughtAt = DateTime(2026, 11, 7);
+      final dates = {
+        for (final storage in AppConstants.storages.map((s) => s.value))
+          computeExpiry(boughtAt, shelfLifeDays(bayam, storage)),
+      };
+      expect(dates.length, 3);
+      expect(dates, contains(DateTime(2026, 11, 8)));
+      expect(dates, contains(DateTime(2026, 11, 9)));
+      expect(dates, contains(DateTime(2027, 7, 5)));
+    });
+
+    test('Dada Ayam di Suhu Ruang kedaluwarsa pada hari beli', () {
+      // pantry = 0 hari sesuai seed v2 (id 10).
+      const ayam = Ingredient(
+        id: 10,
+        categoryId: 2,
+        name: 'Dada Ayam',
+        defaultStorage: 'fridge',
+        shelfLifeFridgeDays: 2,
+        shelfLifeFreezerDays: 180,
+        shelfLifePantryDays: 0,
+      );
+      final boughtAt = DateTime(2026, 11, 7);
+      expect(
+        computeExpiry(boughtAt, shelfLifeDays(ayam, 'pantry')),
+        boughtAt,
+      );
+    });
+
+    test('konstanta umur simpan bahan manual sesuai PRD 9.1', () {
+      expect(AppConstants.kManualShelfLifeDays, {
+        'pantry': 2,
+        'fridge': 5,
+        'freezer': 90,
+      });
+    });
+
+    test('flag tanggal diubah manual mencegah hitung ulang otomatis', () {
+      final boughtAt = DateTime(2026, 11, 7);
+      final manual = DateTime(2026, 12, 1);
+      expect(
+        recomputeExpiryIfAuto(
+          currentExpiresAt: manual,
+          expiryManuallyChanged: true,
+          boughtAt: boughtAt,
+          shelfDays: 2,
+        ),
+        manual,
+      );
+      expect(
+        recomputeExpiryIfAuto(
+          currentExpiresAt: manual,
+          expiryManuallyChanged: false,
+          boughtAt: boughtAt,
+          shelfDays: 2,
+        ),
+        DateTime(2026, 11, 9),
+      );
+      expect(
+        recomputeExpiryIfAuto(
+          currentExpiresAt: manual,
+          expiryManuallyChanged: false,
+          boughtAt: boughtAt,
+          shelfDays: null,
+        ),
+        manual,
+      );
+    });
+
+    test('tanggal kedaluwarsa sebelum tanggal beli ditolak', () {
+      final boughtAt = DateTime(2026, 11, 7);
+      expect(
+        expiryValidationMessage(DateTime(2026, 11, 6), boughtAt),
+        'Tanggal kedaluwarsa tidak boleh sebelum tanggal beli.',
+      );
+      expect(expiryValidationMessage(boughtAt, boughtAt), isNull);
+      expect(expiryValidationMessage(null, boughtAt), isNull);
     });
 
     test('daysLeft memakai selisih tanggal lokal', () {

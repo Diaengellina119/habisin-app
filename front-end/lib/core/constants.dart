@@ -36,6 +36,13 @@ abstract final class AppConstants {
     'freezer': 'Freezer',
   };
 
+  /// Umur simpan awal bahan manual (PRD 9.1, ESTIMASI_AWAL).
+  static const kManualShelfLifeDays = <String, int>{
+    'pantry': 2,
+    'fridge': 5,
+    'freezer': 90,
+  };
+
   static const units = <String>['kg', 'gram', 'ons', 'pcs', 'ikat', 'bungkus'];
 
   static const unitLabels = <String, String>{

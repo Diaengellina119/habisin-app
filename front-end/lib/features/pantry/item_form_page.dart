@@ -114,6 +114,17 @@ class _ItemFormPageState extends ConsumerState<ItemFormPage> {
     return null;
   }
 
+  /// Umur simpan efektif: dari katalog bahan terpilih, atau dari konstanta
+  /// manual bila belum ada bahan katalog yang dipilih (PRD 9.1).
+  int? get _effectiveShelfDays {
+    final ingredient = _ingredient;
+    if (ingredient != null) return shelfLifeDays(ingredient, _storage);
+    return AppConstants.kManualShelfLifeDays[_storage];
+  }
+
+  DateTime? get _estimatedExpiry =>
+      computeExpiry(_boughtAt, _effectiveShelfDays);
+
   Future<void> _loadEdit() async {
     try {
       final session = await ref.read(sessionControllerProvider.future);
@@ -145,7 +156,9 @@ class _ItemFormPageState extends ConsumerState<ItemFormPage> {
       _unit = unit;
       _quantityKg = item.quantityKg;
       _co2eKg = item.co2eKg;
-      _expiryTouched = true;
+      // Tanggal tersimpan tidak membawa penanda "diubah manual". Anggap sebagai
+      // estimasi agar mengganti penyimpanan/tanggal beli tetap menghitung ulang.
+      _expiryTouched = false;
       _priceTouched = true;
       _manualIngredient = ingredient == null;
       setState(() => _loadingEdit = false);
@@ -205,7 +218,7 @@ class _ItemFormPageState extends ConsumerState<ItemFormPage> {
         _manualIngredient = false;
         _name.clear();
         _showSuggestions = true;
-        _expiresAt = null;
+        _expiresAt = _estimatedExpiry;
         _expiryTouched = false;
         _units = _fixedUnits;
         _unit = 'kg';
@@ -241,7 +254,10 @@ class _ItemFormPageState extends ConsumerState<ItemFormPage> {
       _ingredient = null;
       _manualIngredient = true;
       _showSuggestions = false;
-      _expiresAt = null;
+      _expiresAt = computeExpiry(
+        _boughtAt,
+        AppConstants.kManualShelfLifeDays[_storage],
+      );
       _expiryTouched = false;
       _units = _fixedUnits;
       _unit = 'kg';
@@ -253,11 +269,12 @@ class _ItemFormPageState extends ConsumerState<ItemFormPage> {
   void _changeStorage(String storage) {
     setState(() {
       _storage = storage;
-      if (!_expiryTouched) {
-        _expiresAt = _ingredient == null
-            ? null
-            : computeExpiry(_boughtAt, shelfLifeDays(_ingredient!, storage));
-      }
+      _expiresAt = recomputeExpiryIfAuto(
+        currentExpiresAt: _expiresAt,
+        expiryManuallyChanged: _expiryTouched,
+        boughtAt: _boughtAt,
+        shelfDays: _effectiveShelfDays,
+      );
     });
   }
 
@@ -273,14 +290,12 @@ class _ItemFormPageState extends ConsumerState<ItemFormPage> {
     if (picked == null || !mounted) return;
     setState(() {
       _boughtAt = dateOnly(picked);
-      if (!_expiryTouched) {
-        _expiresAt = _ingredient == null
-            ? null
-            : computeExpiry(
-                _boughtAt,
-                shelfLifeDays(_ingredient!, _storage),
-              );
-      }
+      _expiresAt = recomputeExpiryIfAuto(
+        currentExpiresAt: _expiresAt,
+        expiryManuallyChanged: _expiryTouched,
+        boughtAt: _boughtAt,
+        shelfDays: _effectiveShelfDays,
+      );
     });
   }
 
@@ -339,11 +354,7 @@ class _ItemFormPageState extends ConsumerState<ItemFormPage> {
       _formError = null;
       _categoryError = _category == null ? 'Pilih kategori.' : null;
       _nameError = name.isEmpty ? 'Nama bahan wajib diisi.' : null;
-      _expiryError = _expiresAt == null
-          ? 'Pilih tanggal kedaluwarsa.'
-          : _expiresAt!.isBefore(_boughtAt)
-              ? 'Tanggal kedaluwarsa tidak boleh sebelum tanggal beli.'
-              : null;
+      _expiryError = expiryValidationMessage(_expiresAt, _boughtAt);
       _quantityError = quantity == null || quantity <= 0
           ? 'Jumlah harus lebih dari 0.'
           : quantity > 9999.999
@@ -570,6 +581,12 @@ class _ItemFormPageState extends ConsumerState<ItemFormPage> {
                         _unit = 'kg';
                         _quantityKg = null;
                         _co2eKg = null;
+                        _expiresAt = recomputeExpiryIfAuto(
+                          currentExpiresAt: _expiresAt,
+                          expiryManuallyChanged: _expiryTouched,
+                          boughtAt: _boughtAt,
+                          shelfDays: AppConstants.kManualShelfLifeDays[_storage],
+                        );
                       });
                     }
                     if (!_showSuggestions) {
@@ -618,9 +635,8 @@ class _ItemFormPageState extends ConsumerState<ItemFormPage> {
                 const SizedBox(height: AppSpacing.lg),
                 _DateField(
                   label: 'Perkiraan Tanggal Kedaluwarsa',
-                  value: _expiresAt == null
-                      ? 'Pilih tanggal kedaluwarsa'
-                      : AppFormat.date(_expiresAt!),
+                  value: _expiresAt == null ? '-' : AppFormat.date(_expiresAt!),
+                  caption: 'Perkiraan',
                   placeholder: _expiresAt == null,
                   errorText: _expiryError,
                   onTap: _pickExpiry,
@@ -708,11 +724,7 @@ class _ItemFormPageState extends ConsumerState<ItemFormPage> {
                   color: AppColors.surface100,
                 ),
               )
-            : Text(
-                _expiresAt == null
-                    ? 'Pilih tanggal kedaluwarsa'
-                    : 'Simpan',
-              ),
+            : const Text('Simpan'),
       ),
     );
   }
@@ -1022,6 +1034,7 @@ class _DateField extends StatelessWidget {
     required this.label,
     required this.value,
     required this.onTap,
+    this.caption,
     this.placeholder = false,
     this.errorText,
   });
@@ -1029,6 +1042,7 @@ class _DateField extends StatelessWidget {
   final String label;
   final String value;
   final VoidCallback onTap;
+  final String? caption;
   final bool placeholder;
   final String? errorText;
 
@@ -1069,6 +1083,10 @@ class _DateField extends StatelessWidget {
             ),
           ),
         ),
+        if (caption != null) ...[
+          const SizedBox(height: AppSpacing.xs),
+          Text(caption!, style: AppTextStyles.label1Secondary),
+        ],
         if (errorText != null) ...[
           const SizedBox(height: AppSpacing.sm),
           Text(

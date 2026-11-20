@@ -6,6 +6,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../data/models/article.dart';
 import 'app_card.dart';
+import 'app_image.dart';
 
 /// Kartu artikel dengan gambar kiri 88 dp (design.md 6.20).
 class ArticleCard extends StatelessWidget {
@@ -29,7 +30,18 @@ class ArticleCard extends StatelessWidget {
               height: AppSizes.articleImage,
               color: AppColors.background400,
               alignment: Alignment.center,
-              child: const Text('📰', style: TextStyle(fontSize: 28)),
+              child: AppImage(
+                asset: article.image == null || article.image!.trim().isEmpty
+                    ? null
+                    : 'articles/${article.image}',
+                width: AppSizes.articleImage,
+                height: AppSizes.articleImage,
+                placeholder: const AppImagePlaceholder(
+                  emoji: '📰',
+                  size: AppSizes.articleImage,
+                  semanticLabel: 'Artikel',
+                ),
+              ),
             ),
           ),
           const SizedBox(width: AppSpacing.md),

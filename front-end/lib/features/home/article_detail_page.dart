@@ -7,6 +7,7 @@ import '../../core/dimens.dart';
 import '../../core/format.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
+import '../../shared/widgets/app_image.dart';
 import '../../shared/widgets/app_loading.dart';
 import '../../shared/widgets/app_page.dart';
 
@@ -52,9 +53,17 @@ class ArticleDetailPage extends ConsumerWidget {
                   child: Container(
                     color: AppColors.background400,
                     alignment: Alignment.center,
-                    child: const Text(
-                      '📰',
-                      style: TextStyle(fontSize: AppSizes.iconLarge),
+                    child: AppImage(
+                      asset: value.image == null || value.image!.trim().isEmpty
+                          ? null
+                          : 'articles/${value.image}',
+                      width: double.infinity,
+                      height: double.infinity,
+                      placeholder: const AppImagePlaceholder(
+                        emoji: '📰',
+                        size: AppSizes.successIcon,
+                        semanticLabel: 'Artikel',
+                      ),
                     ),
                   ),
                 ),

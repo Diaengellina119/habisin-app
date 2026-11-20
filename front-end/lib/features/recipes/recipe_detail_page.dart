@@ -12,6 +12,7 @@ import '../../data/models/category.dart';
 import '../../data/repositories/recipe_repository.dart';
 import '../../shared/widgets/app_card.dart';
 import '../../shared/widgets/app_dialog.dart';
+import '../../shared/widgets/app_image.dart';
 import '../../shared/widgets/app_loading.dart';
 import '../../shared/widgets/app_page.dart';
 import '../../shared/widgets/category_avatar.dart';
@@ -143,15 +144,18 @@ class _RecipeDetailPageState extends ConsumerState<RecipeDetailPage> {
                   height: AppSizes.chartHeight,
                   color: AppColors.background400,
                   alignment: Alignment.center,
-                  child: Container(
-                    width: AppSizes.successIcon,
-                    height: AppSizes.successIcon,
-                    alignment: Alignment.center,
-                    decoration: const BoxDecoration(
-                      color: AppColors.primary100,
-                      shape: BoxShape.circle,
+                  child: AppImage(
+                    asset: (value.recipe.image == null ||
+                            value.recipe.image!.trim().isEmpty)
+                        ? null
+                        : 'recipes/${value.recipe.image}',
+                    width: double.infinity,
+                    height: double.infinity,
+                    placeholder: const AppImagePlaceholder(
+                      emoji: '🍽️',
+                      size: AppSizes.successIcon,
+                      semanticLabel: 'Resep',
                     ),
-                    child: const Text('🍽️', style: TextStyle(fontSize: 40)),
                   ),
                 ),
               ),

@@ -48,4 +48,7 @@ abstract final class AppTextStyles {
 
   /// Dipakai untuk teks di atas warna Primary 500.
   static final paragraph2OnPrimary = paragraph2Regular.copyWith(color: AppColors.primary100);
+
+  /// Emoji pada penampung gambar; ukuran dihitung dari token ukuran penampung.
+  static TextStyle emoji(double size) => TextStyle(fontSize: size);
 }

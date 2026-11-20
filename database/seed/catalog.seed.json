@@ -1,0 +1,1364 @@
+{
+  "version": 2,
+  "categories": [
+    {
+      "id": 1,
+      "name": "Sayur",
+      "icon": "🥬",
+      "sort_order": 1
+    },
+    {
+      "id": 2,
+      "name": "Daging dan Ayam",
+      "icon": "🍗",
+      "sort_order": 2
+    },
+    {
+      "id": 3,
+      "name": "Ikan dan Seafood",
+      "icon": "🐟",
+      "sort_order": 3
+    },
+    {
+      "id": 4,
+      "name": "Telur, Tahu dan Tempe",
+      "icon": "🥚",
+      "sort_order": 4
+    },
+    {
+      "id": 5,
+      "name": "Buah",
+      "icon": "🍌",
+      "sort_order": 5
+    }
+  ],
+  "ingredients": [
+    {
+      "id": 1,
+      "category_id": 1,
+      "name": "Bayam",
+      "icon": "🥬",
+      "default_storage": "fridge",
+      "shelf_life_fridge_days": 2,
+      "shelf_life_freezer_days": 240,
+      "shelf_life_pantry_days": 1,
+      "standard_weight_kg": null,
+      "avg_price_per_kg_idr": null,
+      "emission_factor_kgco2e_per_kg": 0.53,
+      "source_note": "Kulkas [B] 1–2 hari. Ruang [E]. Freezer [N]. CO2e [P] Other Vegetables 0.53. Kode di database/SUMBER_DATA.md",
+      "is_popular": true
+    },
+    {
+      "id": 2,
+      "category_id": 1,
+      "name": "Kangkung",
+      "icon": "🥬",
+      "default_storage": "fridge",
+      "shelf_life_fridge_days": 2,
+      "shelf_life_freezer_days": 240,
+      "shelf_life_pantry_days": 1,
+      "standard_weight_kg": null,
+      "avg_price_per_kg_idr": null,
+      "emission_factor_kgco2e_per_kg": 0.53,
+      "source_note": "Kulkas [B] 1–2 hari, analog sayuran hijau. Ruang [E]. Freezer [N]. CO2e [P] Other Vegetables 0.53. Kode di database/SUMBER_DATA.md",
+      "is_popular": true
+    },
+    {
+      "id": 3,
+      "category_id": 1,
+      "name": "Sawi Hijau",
+      "icon": "🥬",
+      "default_storage": "fridge",
+      "shelf_life_fridge_days": 2,
+      "shelf_life_freezer_days": 240,
+      "shelf_life_pantry_days": 1,
+      "standard_weight_kg": null,
+      "avg_price_per_kg_idr": null,
+      "emission_factor_kgco2e_per_kg": 0.53,
+      "source_note": "Kulkas [B] 2–3 hari, analog bok choy. Ruang [E]. Freezer [N]. CO2e [P] Other Vegetables 0.53. Kode di database/SUMBER_DATA.md",
+      "is_popular": true
+    },
+    {
+      "id": 4,
+      "category_id": 1,
+      "name": "Wortel",
+      "icon": "🥕",
+      "default_storage": "fridge",
+      "shelf_life_fridge_days": 14,
+      "shelf_life_freezer_days": 240,
+      "shelf_life_pantry_days": 5,
+      "standard_weight_kg": null,
+      "avg_price_per_kg_idr": null,
+      "emission_factor_kgco2e_per_kg": 0.43,
+      "source_note": "Kulkas [B] 2–3 minggu. Ruang [E]. Freezer [N]. CO2e [P] Root Vegetables 0.43. Kode di database/SUMBER_DATA.md",
+      "is_popular": true
+    },
+    {
+      "id": 5,
+      "category_id": 1,
+      "name": "Tomat",
+      "icon": "🍅",
+      "default_storage": "fridge",
+      "shelf_life_fridge_days": 2,
+      "shelf_life_freezer_days": 240,
+      "shelf_life_pantry_days": 4,
+      "standard_weight_kg": null,
+      "avg_price_per_kg_idr": null,
+      "emission_factor_kgco2e_per_kg": 2.09,
+      "source_note": "Kulkas [B] 2–3 hari. Ruang [E]. Freezer [N]. CO2e [P] Tomatoes 2.09. Kode di database/SUMBER_DATA.md",
+      "is_popular": true
+    },
+    {
+      "id": 6,
+      "category_id": 1,
+      "name": "Cabai Merah",
+      "icon": "🌶️",
+      "default_storage": "fridge",
+      "shelf_life_fridge_days": 7,
+      "shelf_life_freezer_days": 240,
+      "shelf_life_pantry_days": 4,
+      "standard_weight_kg": null,
+      "avg_price_per_kg_idr": null,
+      "emission_factor_kgco2e_per_kg": 0.53,
+      "source_note": "Kulkas [D]. Ruang [E]. Freezer [N]. CO2e [P] Other Vegetables 0.53 (analog). Kode di database/SUMBER_DATA.md",
+      "is_popular": true
+    },
+    {
+      "id": 7,
+      "category_id": 1,
+      "name": "Buncis",
+      "icon": "🌿",
+      "default_storage": "fridge",
+      "shelf_life_fridge_days": 7,
+      "shelf_life_freezer_days": 240,
+      "shelf_life_pantry_days": 2,
+      "standard_weight_kg": null,
+      "avg_price_per_kg_idr": null,
+      "emission_factor_kgco2e_per_kg": 0.53,
+      "source_note": "Kulkas [B] 1 minggu. Ruang [E]. Freezer [N]. CO2e [P] Other Vegetables 0.53 (analog). Kode di database/SUMBER_DATA.md",
+      "is_popular": false
+    },
+    {
+      "id": 8,
+      "category_id": 1,
+      "name": "Kol",
+      "icon": "🥬",
+      "default_storage": "fridge",
+      "shelf_life_fridge_days": 7,
+      "shelf_life_freezer_days": 240,
+      "shelf_life_pantry_days": 3,
+      "standard_weight_kg": null,
+      "avg_price_per_kg_idr": null,
+      "emission_factor_kgco2e_per_kg": 0.51,
+      "source_note": "Kulkas [B] 1–2 minggu. Ruang [E]. Freezer [N]. CO2e [P] Brassicas 0.51. Kode di database/SUMBER_DATA.md",
+      "is_popular": false
+    },
+    {
+      "id": 9,
+      "category_id": 1,
+      "name": "Jamur Tiram",
+      "icon": "🍄",
+      "default_storage": "fridge",
+      "shelf_life_fridge_days": 2,
+      "shelf_life_freezer_days": 240,
+      "shelf_life_pantry_days": 1,
+      "standard_weight_kg": null,
+      "avg_price_per_kg_idr": null,
+      "emission_factor_kgco2e_per_kg": 0.53,
+      "source_note": "Kulkas [B] 2–3 hari. Ruang [E]. Freezer [N]. CO2e [P] Other Vegetables 0.53 (analog). Kode di database/SUMBER_DATA.md",
+      "is_popular": false
+    },
+    {
+      "id": 10,
+      "category_id": 2,
+      "name": "Dada Ayam",
+      "icon": "🍗",
+      "default_storage": "fridge",
+      "shelf_life_fridge_days": 2,
+      "shelf_life_freezer_days": 180,
+      "shelf_life_pantry_days": 0,
+      "standard_weight_kg": null,
+      "avg_price_per_kg_idr": null,
+      "emission_factor_kgco2e_per_kg": 9.87,
+      "source_note": "Kulkas [A] 2 hari. Ruang [F]. Freezer [N]. CO2e [P] Poultry Meat 9.87. Kode di database/SUMBER_DATA.md",
+      "is_popular": true
+    },
+    {
+      "id": 11,
+      "category_id": 2,
+      "name": "Paha Ayam",
+      "icon": "🍗",
+      "default_storage": "fridge",
+      "shelf_life_fridge_days": 2,
+      "shelf_life_freezer_days": 180,
+      "shelf_life_pantry_days": 0,
+      "standard_weight_kg": null,
+      "avg_price_per_kg_idr": null,
+      "emission_factor_kgco2e_per_kg": 9.87,
+      "source_note": "Kulkas [A] 2 hari. Ruang [F]. Freezer [N]. CO2e [P] Poultry Meat 9.87. Kode di database/SUMBER_DATA.md",
+      "is_popular": true
+    },
+    {
+      "id": 12,
+      "category_id": 2,
+      "name": "Daging Sapi",
+      "icon": "🥩",
+      "default_storage": "fridge",
+      "shelf_life_fridge_days": 3,
+      "shelf_life_freezer_days": 365,
+      "shelf_life_pantry_days": 0,
+      "standard_weight_kg": null,
+      "avg_price_per_kg_idr": null,
+      "emission_factor_kgco2e_per_kg": 99.48,
+      "source_note": "Kulkas [A] 3–5 hari, dipakai 3. Ruang [F]. Freezer [A]. CO2e [P] Beef (beef herd) 99.48. Kode di database/SUMBER_DATA.md",
+      "is_popular": true
+    },
+    {
+      "id": 13,
+      "category_id": 2,
+      "name": "Daging Giling",
+      "icon": "🥩",
+      "default_storage": "fridge",
+      "shelf_life_fridge_days": 2,
+      "shelf_life_freezer_days": 90,
+      "shelf_life_pantry_days": 0,
+      "standard_weight_kg": null,
+      "avg_price_per_kg_idr": null,
+      "emission_factor_kgco2e_per_kg": 99.48,
+      "source_note": "Kulkas [A] 2 hari. Ruang [F]. Freezer [N]. CO2e [P] Beef (beef herd) 99.48. Kode di database/SUMBER_DATA.md",
+      "is_popular": false
+    },
+    {
+      "id": 14,
+      "category_id": 3,
+      "name": "Ikan Kembung",
+      "icon": "🐟",
+      "default_storage": "fridge",
+      "shelf_life_fridge_days": 2,
+      "shelf_life_freezer_days": 90,
+      "shelf_life_pantry_days": 0,
+      "standard_weight_kg": null,
+      "avg_price_per_kg_idr": null,
+      "emission_factor_kgco2e_per_kg": 13.63,
+      "source_note": "Kulkas [A] 2 hari. Ruang [F]. Freezer [N]. CO2e [P] Fish (farmed) 13.63 (analog). Kode di database/SUMBER_DATA.md",
+      "is_popular": true
+    },
+    {
+      "id": 15,
+      "category_id": 3,
+      "name": "Ikan Nila",
+      "icon": "🐟",
+      "default_storage": "fridge",
+      "shelf_life_fridge_days": 2,
+      "shelf_life_freezer_days": 90,
+      "shelf_life_pantry_days": 0,
+      "standard_weight_kg": null,
+      "avg_price_per_kg_idr": null,
+      "emission_factor_kgco2e_per_kg": 13.63,
+      "source_note": "Kulkas [A] 2 hari, analog ikan tanpa lemak. Ruang [F]. Freezer [N]. CO2e [P] Fish (farmed) 13.63. Kode di database/SUMBER_DATA.md",
+      "is_popular": false
+    },
+    {
+      "id": 16,
+      "category_id": 3,
+      "name": "Udang",
+      "icon": "🦐",
+      "default_storage": "fridge",
+      "shelf_life_fridge_days": 2,
+      "shelf_life_freezer_days": 270,
+      "shelf_life_pantry_days": 0,
+      "standard_weight_kg": null,
+      "avg_price_per_kg_idr": null,
+      "emission_factor_kgco2e_per_kg": 26.87,
+      "source_note": "Kulkas [A] 2 hari. Ruang [F]. Freezer [A]. CO2e [P] Prawns (farmed) 26.87. Kode di database/SUMBER_DATA.md",
+      "is_popular": true
+    },
+    {
+      "id": 17,
+      "category_id": 3,
+      "name": "Cumi",
+      "icon": "🦑",
+      "default_storage": "fridge",
+      "shelf_life_fridge_days": 2,
+      "shelf_life_freezer_days": 90,
+      "shelf_life_pantry_days": 0,
+      "standard_weight_kg": null,
+      "avg_price_per_kg_idr": null,
+      "emission_factor_kgco2e_per_kg": 8.18,
+      "source_note": "Kulkas [D]. Ruang [F]. Freezer [E]. CO2e [G] Squid (wild) 8.18. Kode di database/SUMBER_DATA.md",
+      "is_popular": false
+    },
+    {
+      "id": 18,
+      "category_id": 4,
+      "name": "Telur Ayam",
+      "icon": "🥚",
+      "default_storage": "fridge",
+      "shelf_life_fridge_days": 21,
+      "shelf_life_freezer_days": 0,
+      "shelf_life_pantry_days": 7,
+      "standard_weight_kg": null,
+      "avg_price_per_kg_idr": null,
+      "emission_factor_kgco2e_per_kg": 4.67,
+      "source_note": "Kulkas [A] 4–5 minggu, dipakai 21. Ruang [E]. Freezer [E] tidak dibekukan. CO2e [P] Eggs 4.67. Kode di database/SUMBER_DATA.md",
+      "is_popular": true
+    },
+    {
+      "id": 19,
+      "category_id": 4,
+      "name": "Tahu Putih",
+      "icon": "⬜",
+      "default_storage": "fridge",
+      "shelf_life_fridge_days": 4,
+      "shelf_life_freezer_days": 90,
+      "shelf_life_pantry_days": 1,
+      "standard_weight_kg": null,
+      "avg_price_per_kg_idr": null,
+      "emission_factor_kgco2e_per_kg": 3.16,
+      "source_note": "Kulkas [D]. Ruang [E]. Freezer [E]. CO2e [P] Tofu 3.16. Kode di database/SUMBER_DATA.md",
+      "is_popular": true
+    },
+    {
+      "id": 20,
+      "category_id": 4,
+      "name": "Tempe",
+      "icon": "🟫",
+      "default_storage": "fridge",
+      "shelf_life_fridge_days": 3,
+      "shelf_life_freezer_days": 90,
+      "shelf_life_pantry_days": 2,
+      "standard_weight_kg": null,
+      "avg_price_per_kg_idr": null,
+      "emission_factor_kgco2e_per_kg": 3.16,
+      "source_note": "Kulkas [D]. Ruang [E]. Freezer [E]. CO2e [P] Tofu 3.16 (analog). Kode di database/SUMBER_DATA.md",
+      "is_popular": true
+    },
+    {
+      "id": 21,
+      "category_id": 5,
+      "name": "Pisang",
+      "icon": "🍌",
+      "default_storage": "pantry",
+      "shelf_life_fridge_days": 5,
+      "shelf_life_freezer_days": 240,
+      "shelf_life_pantry_days": 2,
+      "standard_weight_kg": null,
+      "avg_price_per_kg_idr": null,
+      "emission_factor_kgco2e_per_kg": 0.86,
+      "source_note": "Kulkas [E]. Ruang [B] 2–4 hari. Freezer [N]. CO2e [P] Bananas 0.86. Kode di database/SUMBER_DATA.md",
+      "is_popular": true
+    },
+    {
+      "id": 22,
+      "category_id": 5,
+      "name": "Jeruk",
+      "icon": "🍊",
+      "default_storage": "fridge",
+      "shelf_life_fridge_days": 7,
+      "shelf_life_freezer_days": 120,
+      "shelf_life_pantry_days": 7,
+      "standard_weight_kg": null,
+      "avg_price_per_kg_idr": null,
+      "emission_factor_kgco2e_per_kg": 0.39,
+      "source_note": "Kulkas [B] 1–2 minggu. Ruang [E]. Freezer [C]. CO2e [P] Citrus Fruit 0.39. Kode di database/SUMBER_DATA.md",
+      "is_popular": true
+    },
+    {
+      "id": 23,
+      "category_id": 5,
+      "name": "Apel",
+      "icon": "🍎",
+      "default_storage": "fridge",
+      "shelf_life_fridge_days": 21,
+      "shelf_life_freezer_days": 240,
+      "shelf_life_pantry_days": 7,
+      "standard_weight_kg": null,
+      "avg_price_per_kg_idr": null,
+      "emission_factor_kgco2e_per_kg": 0.43,
+      "source_note": "Kulkas [B] 3 minggu. Ruang [E]. Freezer [N]. CO2e [P] Apples 0.43. Kode di database/SUMBER_DATA.md",
+      "is_popular": false
+    },
+    {
+      "id": 24,
+      "category_id": 5,
+      "name": "Pepaya",
+      "icon": "🍈",
+      "default_storage": "fridge",
+      "shelf_life_fridge_days": 4,
+      "shelf_life_freezer_days": 240,
+      "shelf_life_pantry_days": 3,
+      "standard_weight_kg": null,
+      "avg_price_per_kg_idr": null,
+      "emission_factor_kgco2e_per_kg": 1.05,
+      "source_note": "Kulkas [D]. Ruang [E]. Freezer [N]. CO2e [P] Other Fruit 1.05. Kode di database/SUMBER_DATA.md",
+      "is_popular": false
+    },
+    {
+      "id": 25,
+      "category_id": 5,
+      "name": "Mangga",
+      "icon": "🥭",
+      "default_storage": "fridge",
+      "shelf_life_fridge_days": 5,
+      "shelf_life_freezer_days": 240,
+      "shelf_life_pantry_days": 3,
+      "standard_weight_kg": null,
+      "avg_price_per_kg_idr": null,
+      "emission_factor_kgco2e_per_kg": 1.05,
+      "source_note": "Kulkas [D]. Ruang [E]. Freezer [N]. CO2e [P] Other Fruit 1.05. Kode di database/SUMBER_DATA.md",
+      "is_popular": false
+    }
+  ],
+  "ingredient_units": [
+    {
+      "id": 1,
+      "ingredient_id": 1,
+      "unit": "ikat",
+      "kg_per_unit": 0.25,
+      "source_note": "[E] ESTIMASI_AWAL, ganti dengan rata-rata timbangan sampel"
+    },
+    {
+      "id": 2,
+      "ingredient_id": 2,
+      "unit": "ikat",
+      "kg_per_unit": 0.25,
+      "source_note": "[E] ESTIMASI_AWAL, ganti dengan rata-rata timbangan sampel"
+    },
+    {
+      "id": 3,
+      "ingredient_id": 3,
+      "unit": "ikat",
+      "kg_per_unit": 0.25,
+      "source_note": "[E] ESTIMASI_AWAL, ganti dengan rata-rata timbangan sampel"
+    },
+    {
+      "id": 4,
+      "ingredient_id": 4,
+      "unit": "pcs",
+      "kg_per_unit": 0.1,
+      "source_note": "[E] ESTIMASI_AWAL, ganti dengan rata-rata timbangan sampel"
+    },
+    {
+      "id": 5,
+      "ingredient_id": 5,
+      "unit": "pcs",
+      "kg_per_unit": 0.1,
+      "source_note": "[E] ESTIMASI_AWAL, ganti dengan rata-rata timbangan sampel"
+    },
+    {
+      "id": 6,
+      "ingredient_id": 6,
+      "unit": "bungkus",
+      "kg_per_unit": 0.25,
+      "source_note": "[E] ESTIMASI_AWAL, ganti dengan rata-rata timbangan sampel"
+    },
+    {
+      "id": 7,
+      "ingredient_id": 7,
+      "unit": "bungkus",
+      "kg_per_unit": 0.25,
+      "source_note": "[E] ESTIMASI_AWAL, ganti dengan rata-rata timbangan sampel"
+    },
+    {
+      "id": 8,
+      "ingredient_id": 8,
+      "unit": "pcs",
+      "kg_per_unit": 1.0,
+      "source_note": "[E] ESTIMASI_AWAL, ganti dengan rata-rata timbangan sampel"
+    },
+    {
+      "id": 9,
+      "ingredient_id": 9,
+      "unit": "bungkus",
+      "kg_per_unit": 0.2,
+      "source_note": "[E] ESTIMASI_AWAL, ganti dengan rata-rata timbangan sampel"
+    },
+    {
+      "id": 10,
+      "ingredient_id": 10,
+      "unit": "pcs",
+      "kg_per_unit": 0.25,
+      "source_note": "[E] ESTIMASI_AWAL, ganti dengan rata-rata timbangan sampel"
+    },
+    {
+      "id": 11,
+      "ingredient_id": 11,
+      "unit": "pcs",
+      "kg_per_unit": 0.2,
+      "source_note": "[E] ESTIMASI_AWAL, ganti dengan rata-rata timbangan sampel"
+    },
+    {
+      "id": 12,
+      "ingredient_id": 12,
+      "unit": "bungkus",
+      "kg_per_unit": 0.25,
+      "source_note": "[E] ESTIMASI_AWAL, ganti dengan rata-rata timbangan sampel"
+    },
+    {
+      "id": 13,
+      "ingredient_id": 13,
+      "unit": "bungkus",
+      "kg_per_unit": 0.25,
+      "source_note": "[E] ESTIMASI_AWAL, ganti dengan rata-rata timbangan sampel"
+    },
+    {
+      "id": 14,
+      "ingredient_id": 14,
+      "unit": "pcs",
+      "kg_per_unit": 0.1,
+      "source_note": "[E] ESTIMASI_AWAL, ganti dengan rata-rata timbangan sampel"
+    },
+    {
+      "id": 15,
+      "ingredient_id": 15,
+      "unit": "pcs",
+      "kg_per_unit": 0.3,
+      "source_note": "[E] ESTIMASI_AWAL, ganti dengan rata-rata timbangan sampel"
+    },
+    {
+      "id": 16,
+      "ingredient_id": 16,
+      "unit": "bungkus",
+      "kg_per_unit": 0.25,
+      "source_note": "[E] ESTIMASI_AWAL, ganti dengan rata-rata timbangan sampel"
+    },
+    {
+      "id": 17,
+      "ingredient_id": 17,
+      "unit": "pcs",
+      "kg_per_unit": 0.045,
+      "source_note": "[U] URT 1 ekor kecil 45 g"
+    },
+    {
+      "id": 18,
+      "ingredient_id": 18,
+      "unit": "pcs",
+      "kg_per_unit": 0.06,
+      "source_note": "[U] URT 1 butir 55–60 g"
+    },
+    {
+      "id": 19,
+      "ingredient_id": 19,
+      "unit": "pcs",
+      "kg_per_unit": 0.1,
+      "source_note": "[E] ESTIMASI_AWAL, ganti dengan rata-rata timbangan sampel"
+    },
+    {
+      "id": 20,
+      "ingredient_id": 20,
+      "unit": "pcs",
+      "kg_per_unit": 0.25,
+      "source_note": "[E] ESTIMASI_AWAL, ganti dengan rata-rata timbangan sampel"
+    },
+    {
+      "id": 21,
+      "ingredient_id": 21,
+      "unit": "pcs",
+      "kg_per_unit": 0.1,
+      "source_note": "[E] ESTIMASI_AWAL, ganti dengan rata-rata timbangan sampel"
+    },
+    {
+      "id": 22,
+      "ingredient_id": 22,
+      "unit": "pcs",
+      "kg_per_unit": 0.15,
+      "source_note": "[E] ESTIMASI_AWAL, ganti dengan rata-rata timbangan sampel"
+    },
+    {
+      "id": 23,
+      "ingredient_id": 23,
+      "unit": "pcs",
+      "kg_per_unit": 0.15,
+      "source_note": "[E] ESTIMASI_AWAL, ganti dengan rata-rata timbangan sampel"
+    },
+    {
+      "id": 24,
+      "ingredient_id": 24,
+      "unit": "pcs",
+      "kg_per_unit": 1.0,
+      "source_note": "[E] ESTIMASI_AWAL, ganti dengan rata-rata timbangan sampel"
+    },
+    {
+      "id": 25,
+      "ingredient_id": 25,
+      "unit": "pcs",
+      "kg_per_unit": 0.3,
+      "source_note": "[E] ESTIMASI_AWAL, ganti dengan rata-rata timbangan sampel"
+    }
+  ],
+  "recipes": [
+    {
+      "id": 1,
+      "category_id": 1,
+      "title": "Tumis Kangkung Bawang Putih",
+      "summary": "Tumisan cepat untuk kangkung yang mulai layu.",
+      "image": "tumis-kangkung-bawang-putih.jpg",
+      "steps_text": "Siangi kangkung, cuci, potong.\nTumis bawang putih dan cabai hingga harum.\nMasukkan kangkung, beri garam, aduk cepat 2–3 menit.\nAngkat saat masih hijau.",
+      "cook_time_minutes": 10,
+      "source_note": "Resep umum yang disusun sendiri, bukan salinan satu sumber. Jumlah bahan belum diisi."
+    },
+    {
+      "id": 2,
+      "category_id": 1,
+      "title": "Sayur Bening Bayam",
+      "summary": "Sup bening ringan dari bayam.",
+      "image": "sayur-bening-bayam.jpg",
+      "steps_text": "Rebus air dengan irisan bawang putih dan bawang merah.\nMasukkan bayam, beri garam.\nMasak sebentar hingga layu, lalu angkat.",
+      "cook_time_minutes": 10,
+      "source_note": "Resep umum yang disusun sendiri, bukan salinan satu sumber. Jumlah bahan belum diisi."
+    },
+    {
+      "id": 3,
+      "category_id": 1,
+      "title": "Capcay Sederhana",
+      "summary": "Menghabiskan aneka sayur sisa dalam satu masakan.",
+      "image": "capcay-sederhana.jpg",
+      "steps_text": "Iris semua sayur.\nTumis bawang putih hingga harum.\nMasukkan wortel dan buncis, lalu kol dan sawi.\nTambahkan sedikit air dan garam, masak hingga sayur matang namun tetap renyah.",
+      "cook_time_minutes": 20,
+      "source_note": "Resep umum yang disusun sendiri, bukan salinan satu sumber. Jumlah bahan belum diisi."
+    },
+    {
+      "id": 4,
+      "category_id": 2,
+      "title": "Ayam Tumis Kecap",
+      "summary": "Ayam dengan bumbu kecap manis.",
+      "image": "ayam-tumis-kecap.jpg",
+      "steps_text": "Potong ayam kecil-kecil.\nTumis bawang hingga harum, masukkan ayam.\nAduk hingga berubah warna, tambahkan kecap dan sedikit air.\nMasak hingga ayam matang dan bumbu meresap.",
+      "cook_time_minutes": 25,
+      "source_note": "Resep umum yang disusun sendiri, bukan salinan satu sumber. Jumlah bahan belum diisi."
+    },
+    {
+      "id": 5,
+      "category_id": 2,
+      "title": "Tumis Daging Giling Buncis",
+      "summary": "Tumisan praktis dengan daging giling.",
+      "image": "tumis-daging-giling-buncis.jpg",
+      "steps_text": "Tumis bawang hingga harum.\nMasukkan daging giling, aduk hingga matang.\nTambahkan buncis iris, kecap, dan garam.\nMasak hingga buncis empuk.",
+      "cook_time_minutes": 20,
+      "source_note": "Resep umum yang disusun sendiri, bukan salinan satu sumber. Jumlah bahan belum diisi."
+    },
+    {
+      "id": 6,
+      "category_id": 3,
+      "title": "Ikan Goreng Bumbu Kunyit",
+      "summary": "Ikan goreng dengan bumbu kunyit sederhana.",
+      "image": "ikan-goreng-bumbu-kunyit.jpg",
+      "steps_text": "Bersihkan ikan, lumuri campuran kunyit, bawang putih halus, dan garam.\nDiamkan 10 menit.\nGoreng hingga kedua sisi kecokelatan.",
+      "cook_time_minutes": 25,
+      "source_note": "Resep umum yang disusun sendiri, bukan salinan satu sumber. Jumlah bahan belum diisi."
+    },
+    {
+      "id": 7,
+      "category_id": 3,
+      "title": "Tumis Udang Saus Tomat",
+      "summary": "Udang dengan saus tomat segar.",
+      "image": "tumis-udang-saus-tomat.jpg",
+      "steps_text": "Tumis bawang dan cabai hingga harum.\nMasukkan tomat cincang, masak hingga lunak.\nMasukkan udang, beri garam dan sedikit gula.\nMasak hingga udang berubah warna.",
+      "cook_time_minutes": 20,
+      "source_note": "Resep umum yang disusun sendiri, bukan salinan satu sumber. Jumlah bahan belum diisi."
+    },
+    {
+      "id": 8,
+      "category_id": 4,
+      "title": "Telur Dadar Sayur",
+      "summary": "Dadar yang menghabiskan sayur sisa.",
+      "image": "telur-dadar-sayur.jpg",
+      "steps_text": "Iris halus sayur.\nKocok telur dengan sayur dan garam.\nGoreng di wajan dengan sedikit minyak hingga matang kedua sisi.",
+      "cook_time_minutes": 15,
+      "source_note": "Resep umum yang disusun sendiri, bukan salinan satu sumber. Jumlah bahan belum diisi."
+    },
+    {
+      "id": 9,
+      "category_id": 4,
+      "title": "Tempe Orek Kecap",
+      "summary": "Tempe manis gurih tahan beberapa hari.",
+      "image": "tempe-orek-kecap.jpg",
+      "steps_text": "Potong tempe tipis atau dadu kecil.\nGoreng setengah matang, tiriskan.\nTumis bumbu, masukkan tempe dan kecap.\nAduk hingga bumbu meresap.",
+      "cook_time_minutes": 20,
+      "source_note": "Resep umum yang disusun sendiri, bukan salinan satu sumber. Jumlah bahan belum diisi."
+    },
+    {
+      "id": 10,
+      "category_id": 4,
+      "title": "Tumis Tahu Cabai",
+      "summary": "Tahu dengan bumbu pedas sederhana.",
+      "image": "tumis-tahu-cabai.jpg",
+      "steps_text": "Potong tahu dadu, goreng sebentar.\nTumis bumbu halus hingga harum.\nMasukkan tahu, beri garam, aduk hingga rata.",
+      "cook_time_minutes": 15,
+      "source_note": "Resep umum yang disusun sendiri, bukan salinan satu sumber. Jumlah bahan belum diisi."
+    },
+    {
+      "id": 11,
+      "category_id": 5,
+      "title": "Smoothie Pisang",
+      "summary": "Minuman cepat untuk pisang yang terlalu matang.",
+      "image": "smoothie-pisang.jpg",
+      "steps_text": "Kupas pisang dan potong.\nBlender dengan susu atau air dan es batu.\nTambahkan pemanis bila perlu, sajikan.",
+      "cook_time_minutes": 5,
+      "source_note": "Resep umum yang disusun sendiri, bukan salinan satu sumber. Jumlah bahan belum diisi."
+    },
+    {
+      "id": 12,
+      "category_id": 5,
+      "title": "Salad Buah Sederhana",
+      "summary": "Menghabiskan aneka buah sebelum layu.",
+      "image": "salad-buah-sederhana.jpg",
+      "steps_text": "Kupas dan potong buah.\nCampur dalam wadah.\nTambahkan yoghurt atau pemanis bila suka, dinginkan sebelum disajikan.",
+      "cook_time_minutes": 10,
+      "source_note": "Resep umum yang disusun sendiri, bukan salinan satu sumber. Jumlah bahan belum diisi."
+    }
+  ],
+  "recipe_ingredients": [
+    {
+      "id": 1,
+      "recipe_id": 1,
+      "ingredient_id": 2,
+      "name": "Kangkung",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 1
+    },
+    {
+      "id": 2,
+      "recipe_id": 1,
+      "ingredient_id": null,
+      "name": "Bawang putih",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 2
+    },
+    {
+      "id": 3,
+      "recipe_id": 1,
+      "ingredient_id": null,
+      "name": "Cabai (opsional)",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 3
+    },
+    {
+      "id": 4,
+      "recipe_id": 1,
+      "ingredient_id": null,
+      "name": "Garam",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 4
+    },
+    {
+      "id": 5,
+      "recipe_id": 1,
+      "ingredient_id": null,
+      "name": "Minyak",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 5
+    },
+    {
+      "id": 6,
+      "recipe_id": 2,
+      "ingredient_id": 1,
+      "name": "Bayam",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 1
+    },
+    {
+      "id": 7,
+      "recipe_id": 2,
+      "ingredient_id": null,
+      "name": "Bawang putih",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 2
+    },
+    {
+      "id": 8,
+      "recipe_id": 2,
+      "ingredient_id": null,
+      "name": "Bawang merah",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 3
+    },
+    {
+      "id": 9,
+      "recipe_id": 2,
+      "ingredient_id": null,
+      "name": "Garam",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 4
+    },
+    {
+      "id": 10,
+      "recipe_id": 2,
+      "ingredient_id": null,
+      "name": "Air",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 5
+    },
+    {
+      "id": 11,
+      "recipe_id": 3,
+      "ingredient_id": 4,
+      "name": "Wortel",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 1
+    },
+    {
+      "id": 12,
+      "recipe_id": 3,
+      "ingredient_id": 8,
+      "name": "Kol",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 2
+    },
+    {
+      "id": 13,
+      "recipe_id": 3,
+      "ingredient_id": null,
+      "name": "Sawi hijau atau buncis (pilih yang ada)",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 3
+    },
+    {
+      "id": 14,
+      "recipe_id": 3,
+      "ingredient_id": null,
+      "name": "Bawang putih",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 4
+    },
+    {
+      "id": 15,
+      "recipe_id": 3,
+      "ingredient_id": null,
+      "name": "Garam",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 5
+    },
+    {
+      "id": 16,
+      "recipe_id": 3,
+      "ingredient_id": null,
+      "name": "Air",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 6
+    },
+    {
+      "id": 17,
+      "recipe_id": 4,
+      "ingredient_id": 10,
+      "name": "Dada ayam (boleh paha ayam)",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 1
+    },
+    {
+      "id": 18,
+      "recipe_id": 4,
+      "ingredient_id": null,
+      "name": "Bawang putih",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 2
+    },
+    {
+      "id": 19,
+      "recipe_id": 4,
+      "ingredient_id": null,
+      "name": "Bawang merah",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 3
+    },
+    {
+      "id": 20,
+      "recipe_id": 4,
+      "ingredient_id": null,
+      "name": "Kecap manis",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 4
+    },
+    {
+      "id": 21,
+      "recipe_id": 4,
+      "ingredient_id": null,
+      "name": "Garam",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 5
+    },
+    {
+      "id": 22,
+      "recipe_id": 4,
+      "ingredient_id": null,
+      "name": "Minyak",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 6
+    },
+    {
+      "id": 23,
+      "recipe_id": 5,
+      "ingredient_id": 13,
+      "name": "Daging giling",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 1
+    },
+    {
+      "id": 24,
+      "recipe_id": 5,
+      "ingredient_id": 7,
+      "name": "Buncis",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 2
+    },
+    {
+      "id": 25,
+      "recipe_id": 5,
+      "ingredient_id": null,
+      "name": "Bawang putih",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 3
+    },
+    {
+      "id": 26,
+      "recipe_id": 5,
+      "ingredient_id": null,
+      "name": "Bawang merah",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 4
+    },
+    {
+      "id": 27,
+      "recipe_id": 5,
+      "ingredient_id": null,
+      "name": "Kecap",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 5
+    },
+    {
+      "id": 28,
+      "recipe_id": 5,
+      "ingredient_id": null,
+      "name": "Garam",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 6
+    },
+    {
+      "id": 29,
+      "recipe_id": 6,
+      "ingredient_id": 14,
+      "name": "Ikan kembung (boleh nila)",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 1
+    },
+    {
+      "id": 30,
+      "recipe_id": 6,
+      "ingredient_id": null,
+      "name": "Kunyit bubuk",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 2
+    },
+    {
+      "id": 31,
+      "recipe_id": 6,
+      "ingredient_id": null,
+      "name": "Bawang putih",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 3
+    },
+    {
+      "id": 32,
+      "recipe_id": 6,
+      "ingredient_id": null,
+      "name": "Garam",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 4
+    },
+    {
+      "id": 33,
+      "recipe_id": 6,
+      "ingredient_id": null,
+      "name": "Minyak",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 5
+    },
+    {
+      "id": 34,
+      "recipe_id": 7,
+      "ingredient_id": 16,
+      "name": "Udang",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 1
+    },
+    {
+      "id": 35,
+      "recipe_id": 7,
+      "ingredient_id": 5,
+      "name": "Tomat",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 2
+    },
+    {
+      "id": 36,
+      "recipe_id": 7,
+      "ingredient_id": null,
+      "name": "Bawang putih",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 3
+    },
+    {
+      "id": 37,
+      "recipe_id": 7,
+      "ingredient_id": null,
+      "name": "Bawang merah",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 4
+    },
+    {
+      "id": 38,
+      "recipe_id": 7,
+      "ingredient_id": null,
+      "name": "Cabai (opsional)",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 5
+    },
+    {
+      "id": 39,
+      "recipe_id": 7,
+      "ingredient_id": null,
+      "name": "Garam",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 6
+    },
+    {
+      "id": 40,
+      "recipe_id": 7,
+      "ingredient_id": null,
+      "name": "Gula",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 7
+    },
+    {
+      "id": 41,
+      "recipe_id": 8,
+      "ingredient_id": 18,
+      "name": "Telur ayam",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 1
+    },
+    {
+      "id": 42,
+      "recipe_id": 8,
+      "ingredient_id": 4,
+      "name": "Wortel",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 2
+    },
+    {
+      "id": 43,
+      "recipe_id": 8,
+      "ingredient_id": null,
+      "name": "Sawi atau kol",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 3
+    },
+    {
+      "id": 44,
+      "recipe_id": 8,
+      "ingredient_id": null,
+      "name": "Daun bawang (opsional)",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 4
+    },
+    {
+      "id": 45,
+      "recipe_id": 8,
+      "ingredient_id": null,
+      "name": "Garam",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 5
+    },
+    {
+      "id": 46,
+      "recipe_id": 8,
+      "ingredient_id": null,
+      "name": "Minyak",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 6
+    },
+    {
+      "id": 47,
+      "recipe_id": 9,
+      "ingredient_id": 20,
+      "name": "Tempe",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 1
+    },
+    {
+      "id": 48,
+      "recipe_id": 9,
+      "ingredient_id": null,
+      "name": "Bawang putih",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 2
+    },
+    {
+      "id": 49,
+      "recipe_id": 9,
+      "ingredient_id": null,
+      "name": "Bawang merah",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 3
+    },
+    {
+      "id": 50,
+      "recipe_id": 9,
+      "ingredient_id": null,
+      "name": "Cabai (opsional)",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 4
+    },
+    {
+      "id": 51,
+      "recipe_id": 9,
+      "ingredient_id": null,
+      "name": "Kecap manis",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 5
+    },
+    {
+      "id": 52,
+      "recipe_id": 9,
+      "ingredient_id": null,
+      "name": "Garam",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 6
+    },
+    {
+      "id": 53,
+      "recipe_id": 10,
+      "ingredient_id": 19,
+      "name": "Tahu putih",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 1
+    },
+    {
+      "id": 54,
+      "recipe_id": 10,
+      "ingredient_id": 6,
+      "name": "Cabai merah",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 2
+    },
+    {
+      "id": 55,
+      "recipe_id": 10,
+      "ingredient_id": null,
+      "name": "Bawang putih",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 3
+    },
+    {
+      "id": 56,
+      "recipe_id": 10,
+      "ingredient_id": null,
+      "name": "Bawang merah",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 4
+    },
+    {
+      "id": 57,
+      "recipe_id": 10,
+      "ingredient_id": null,
+      "name": "Garam",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 5
+    },
+    {
+      "id": 58,
+      "recipe_id": 10,
+      "ingredient_id": null,
+      "name": "Minyak",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 6
+    },
+    {
+      "id": 59,
+      "recipe_id": 11,
+      "ingredient_id": 21,
+      "name": "Pisang",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 1
+    },
+    {
+      "id": 60,
+      "recipe_id": 11,
+      "ingredient_id": null,
+      "name": "Susu atau air",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 2
+    },
+    {
+      "id": 61,
+      "recipe_id": 11,
+      "ingredient_id": null,
+      "name": "Es batu (opsional)",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 3
+    },
+    {
+      "id": 62,
+      "recipe_id": 11,
+      "ingredient_id": null,
+      "name": "Madu atau gula (opsional)",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 4
+    },
+    {
+      "id": 63,
+      "recipe_id": 12,
+      "ingredient_id": 23,
+      "name": "Apel",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 1
+    },
+    {
+      "id": 64,
+      "recipe_id": 12,
+      "ingredient_id": 22,
+      "name": "Jeruk",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 2
+    },
+    {
+      "id": 65,
+      "recipe_id": 12,
+      "ingredient_id": null,
+      "name": "Pepaya atau mangga (pilih yang ada)",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 3
+    },
+    {
+      "id": 66,
+      "recipe_id": 12,
+      "ingredient_id": null,
+      "name": "Yoghurt atau susu kental manis (opsional)",
+      "quantity": null,
+      "unit": null,
+      "sort_order": 4
+    }
+  ],
+  "articles": [
+    {
+      "id": 1,
+      "title": "Seperlima makanan dunia berakhir di tempat sampah",
+      "summary": "Laporan UNEP 2024: pada 2022 dunia membuang sekitar 1,05 miliar ton makanan, dan rumah tangga menyumbang bagian terbesar.",
+      "body": "Pada 2022, dunia membuang sekitar 1,05 miliar ton makanan di tingkat ritel, jasa boga, dan rumah tangga. Jumlah itu setara 132 kg per orang dan hampir seperlima dari seluruh makanan yang tersedia bagi konsumen, menurut Food Waste Index Report 2024 dari UNEP. Angka ini mencakup juga bagian yang tidak bisa dimakan, seperti kulit dan tulang.\n\nRumah tangga menyumbang bagian terbesar, sekitar 631 juta ton atau 60 persen. Jasa boga menyumbang 290 juta ton dan ritel 131 juta ton. Laporan itu memperkirakan rumah tangga di seluruh dunia membuang lebih dari satu miliar porsi makanan setiap hari.\n\nUNEP juga menekankan bahwa ini bukan masalah negara kaya saja. Tingkat sampah makanan rumah tangga di negara berpendapatan tinggi, menengah atas, dan menengah bawah ternyata mirip.\n\nArtinya kebiasaan di dapur ikut menentukan. Mencatat bahan yang baru dibeli dan memasaknya sebelum kedaluwarsa adalah langkah kecil yang langsung berdampak di rumah sendiri.",
+      "image": "artikel-1.jpg",
+      "source_name": "UNEP, Food Waste Index Report 2024 (siaran pers)",
+      "source_url": "https://www.unep.org/index.php/news-and-stories/press-release/world-squanders-over-1-billion-meals-day-un-report",
+      "published_at": "2026-11-12",
+      "sort_order": 1
+    },
+    {
+      "id": 2,
+      "title": "Berapa banyak makanan yang terbuang di Indonesia?",
+      "summary": "Kajian Bappenas 2021 memperkirakan Indonesia menghasilkan 23–48 juta ton food loss and waste per tahun dengan kerugian ratusan triliun rupiah.",
+      "body": "Kajian Kementerian PPN/Bappenas bersama mitranya (2021) memperkirakan Indonesia menghasilkan 23–48 juta ton food loss and waste per tahun pada periode 2000–2019, setara 115–184 kg per orang per tahun. Angka ini mencakup seluruh rantai pasok, dari produksi sampai konsumsi, bukan hanya dapur rumah tangga.\n\nKajian itu membedakan dua hal. Food loss atau susut pangan terjadi dari tahap produksi sampai pemrosesan dan pengemasan. Food waste terjadi pada tahap distribusi, pemasaran, dan sisa konsumsi. Menurut Bappenas, sekitar 80 persen sisa konsumsi berasal dari rumah tangga.\n\nKerugian ekonominya diperkirakan Rp213–551 triliun per tahun, sekitar 4–5 persen PDB. Dampak pemanasan globalnya mencapai sekitar 1.702,9 juta ton CO₂e selama 20 tahun, setara rata-rata 7,29 persen emisi gas rumah kaca Indonesia.\n\nBappenas juga mencatat adanya anggapan di sebagian masyarakat bahwa membeli dan menyiapkan makanan lebih banyak itu lebih baik. Kebiasaan ini membuat bahan dan masakan mudah tersisa.",
+      "image": "artikel-2.jpg",
+      "source_name": "Kementerian PPN/Bappenas, Kajian Food Loss and Waste di Indonesia (2021)",
+      "source_url": "https://lcdi-indonesia.id/wp-content/uploads/2021/06/Report-Kajian-FLW-FINAL-4.pdf",
+      "published_at": "2026-11-12",
+      "sort_order": 2
+    },
+    {
+      "id": 3,
+      "title": "Kenapa makanan terbuang ikut memanaskan bumi",
+      "summary": "Makanan yang terbuang membawa jejak karbon dari seluruh proses produksinya. Pelajari apa itu CO₂e dan bagaimana Habisin memperkirakannya.",
+      "body": "Setiap makanan membutuhkan energi, air, pupuk, dan transportasi sebelum sampai di dapur. Ketika makanan itu terbuang, emisi yang sudah dihasilkan sepanjang proses tersebut ikut terbuang, dan makanan yang membusuk di tempat sampah menambah emisi lagi.\n\nUNEP memperkirakan sekitar 8–10 persen emisi gas rumah kaca global berkaitan dengan makanan yang hilang dan terbuang. Di Indonesia, kajian Bappenas menaksir sekitar 7,29 persen rata-rata emisi gas rumah kaca nasional selama 2000–2019 berasal dari food loss and waste.\n\nEmisi dinyatakan dalam CO₂e (karbon dioksida ekuivalen), satuan yang menyamakan berbagai gas rumah kaca ke dalam satu ukuran. Di Habisin, estimasi karbon sebuah bahan dihitung dari berat bahan dikalikan faktor emisi per kilogram bahan itu.\n\nHasilnya hanya perkiraan, karena faktor emisi berbeda menurut sumber data, cara produksi, dan asal bahan. Baca angkanya sebagai gambaran besarnya dampak, bukan hitungan yang presisi.",
+      "image": "artikel-3.jpg",
+      "source_name": "UNEP, Food Waste Index Report 2024; Kementerian PPN/Bappenas (2021)",
+      "source_url": "https://www.unep.org/index.php/news-and-stories/press-release/world-squanders-over-1-billion-meals-day-un-report",
+      "published_at": "2026-11-12",
+      "sort_order": 3
+    },
+    {
+      "id": 4,
+      "title": "Menyimpan bahan di kulkas dengan benar",
+      "summary": "Panduan keamanan pangan USDA: suhu kulkas dan freezer, batas 2 jam di luar kulkas, dan lama simpan ayam, ikan, serta daging.",
+      "body": "Penyimpanan yang tepat memperlambat bahan rusak. Pedoman keamanan pangan USDA (lembaga pertanian Amerika Serikat) menyarankan kulkas bersuhu 4 °C (40 °F) atau lebih dingin dan freezer -18 °C (0 °F) atau lebih dingin, serta memeriksa suhunya dengan termometer khusus kulkas.\n\nBahan yang mudah rusak, seperti daging, ayam, ikan, dan masakan matang, sebaiknya masuk kulkas dalam 2 jam. Bila suhu udara di atas 32 °C, batasnya hanya 1 jam. Ini relevan di iklim tropis, jadi jangan menaruh belanjaan terlalu lama di atas meja dapur atau di motor.\n\nMenurut USDA, ayam, ikan, dan daging giling segar sebaiknya dimasak atau dibekukan dalam 2 hari. Daging sapi, domba, atau babi potongan lain dalam 3–5 hari.\n\nPedoman ini berasal dari Amerika Serikat dan disusun untuk keamanan dan kualitas secara umum. Di dapur tropis dengan kulkas yang sering dibuka, daya tahan bahan bisa lebih pendek. Tanggal kedaluwarsa di Habisin adalah perkiraan, bukan jaminan, jadi tetap periksa bau, warna, dan tekstur sebelum memasak.",
+      "image": "artikel-4.jpg",
+      "source_name": "USDA FSIS, Basics for Safe Food Handling",
+      "source_url": "https://www.govinfo.gov/content/pkg/GOVPUB-A110-PURL-gpo26772/pdf/GOVPUB-A110-PURL-gpo26772.pdf",
+      "published_at": "2026-11-12",
+      "sort_order": 4
+    },
+    {
+      "id": 5,
+      "title": "Menyelamatkan sisa masakan dengan aman",
+      "summary": "Cara mendinginkan, menyimpan, dan memanaskan kembali sisa masakan menurut USDA, plus ide mengolah sayur dan buah sisa.",
+      "body": "Sisa masakan bisa terselamatkan bila ditangani dengan benar. Menurut USDA, pendinginan yang kurang cepat adalah salah satu penyebab keracunan makanan yang paling sering, karena bakteri bisa berkembang lagi pada makanan yang sudah matang.\n\nTaruh sisa masakan di wadah yang dangkal supaya cepat dingin, lalu masukkan ke kulkas dalam 2 jam (1 jam bila suhu di atas 32 °C). Sebagian besar sisa masakan matang aman disimpan 3–4 hari di kulkas. Bila tidak habis dalam waktu itu, bekukan.\n\nSaat dimakan lagi, panaskan sampai benar-benar panas dan mengepul, dengan suhu bagian dalam 74 °C (165 °F). Sisa masakan beku yang sudah dipanaskan sampai suhu aman itu boleh dibekukan kembali.\n\nDi Habisin, sayur sisa bisa menjadi capcay atau telur dadar sayur, dan buah yang mulai lembek cocok untuk smoothie atau salad buah. Buka tab Resep untuk ide lainnya.",
+      "image": "artikel-5.jpg",
+      "source_name": "USDA FSIS, Leftovers and Food Safety",
+      "source_url": "https://webarchive.library.unt.edu/web/20120915114427/http:/www.fsis.usda.gov/PDF/Leftovers_and_Food_Safety.pdf",
+      "published_at": "2026-11-12",
+      "sort_order": 5
+    }
+  ]
+}

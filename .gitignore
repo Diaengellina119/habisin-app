@@ -1,0 +1,45 @@
+# OS dan editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+.idea/
+.vscode/
+
+# Rahasia dan konfigurasi lokal
+.env
+.env.*
+!.env.example
+back-end/.env
+back-end/.env.*
+!back-end/.env.example
+front-end/android/key.properties
+front-end/android/app/*.jks
+front-end/android/app/*.keystore
+
+# PHP / Laravel
+back-end/vendor/
+back-end/storage/*.key
+back-end/storage/pail/
+back-end/public/storage
+back-end/public/hot
+back-end/public/build
+back-end/node_modules/
+back-end/.phpunit.cache/
+back-end/.phpunit.result.cache
+back-end/_ide_helper.php
+back-end/auth.json
+
+# Flutter / Dart
+front-end/.dart_tool/
+front-end/.flutter-plugins-dependencies
+front-end/.packages
+front-end/build/
+front-end/coverage/
+front-end/android/.gradle/
+front-end/android/local.properties
+front-end/ios/Flutter/.last_build_id
+
+# Log dan berkas sementara
+*.log
+*.tmp

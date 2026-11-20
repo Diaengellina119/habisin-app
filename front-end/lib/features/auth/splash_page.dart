@@ -9,6 +9,7 @@ import '../../core/constants.dart';
 import '../../core/dimens.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
+import '../../shared/widgets/app_logo.dart';
 
 /// S0 Splash dengan pemuatan nyata (PRD 10.3).
 class SplashPage extends ConsumerStatefulWidget {
@@ -140,7 +141,7 @@ class _SplashPageState extends ConsumerState<SplashPage> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  _Logo(
+                  const AppLogo(
                     background: AppColors.primary100,
                     foreground: AppColors.primary700,
                     size: AppSizes.logoLarge,
@@ -211,7 +212,7 @@ class _SplashPageState extends ConsumerState<SplashPage> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _Logo(
+              const AppLogo(
                 background: AppColors.primary500,
                 foreground: AppColors.surface100,
                 size: AppSizes.logo,
@@ -247,32 +248,6 @@ class _SplashPageState extends ConsumerState<SplashPage> {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _Logo extends StatelessWidget {
-  const _Logo({
-    required this.background,
-    required this.foreground,
-    required this.size,
-  });
-
-  final Color background;
-  final Color foreground;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(color: background, shape: BoxShape.circle),
-      child: Text(
-        'H',
-        style: AppTextStyles.heading2Bold.copyWith(color: foreground),
       ),
     );
   }

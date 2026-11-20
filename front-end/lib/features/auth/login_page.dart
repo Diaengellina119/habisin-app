@@ -12,6 +12,7 @@ import '../../data/models/app_session.dart';
 import '../../data/remote/api_client.dart';
 import '../../shared/widgets/app_banner.dart';
 import '../../shared/widgets/app_dialog.dart';
+import '../../shared/widgets/app_logo.dart';
 import '../../shared/widgets/app_text_field.dart';
 
 /// S8 Masuk (PRD 10.4).
@@ -108,21 +109,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const SizedBox(height: AppSpacing.xxl),
-              Center(
-                child: Container(
-                  width: AppSizes.logo,
-                  height: AppSizes.logo,
-                  alignment: Alignment.center,
-                  decoration: const BoxDecoration(
-                    color: AppColors.primary100,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Text(
-                    'H',
-                    style: AppTextStyles.heading2Bold.copyWith(
-                      color: AppColors.primary700,
-                    ),
-                  ),
+              const Center(
+                child: AppLogo(
+                  background: AppColors.primary100,
+                  foreground: AppColors.primary700,
+                  size: AppSizes.logo,
                 ),
               ),
               const SizedBox(height: AppSpacing.md),

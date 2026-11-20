@@ -51,4 +51,7 @@ abstract final class AppTextStyles {
 
   /// Emoji pada penampung gambar; ukuran dihitung dari token ukuran penampung.
   static TextStyle emoji(double size) => TextStyle(fontSize: size);
+
+  /// Emoji pada keadaan kosong (design.md 6.13).
+  static const emptyStateEmoji = TextStyle(fontSize: 30);
 }

@@ -40,7 +40,7 @@ class EmptyState extends StatelessWidget {
                 shape: BoxShape.circle,
               ),
               child: emoji != null
-                  ? Text(emoji!, style: const TextStyle(fontSize: 30))
+                  ? Text(emoji!, style: AppTextStyles.emptyStateEmoji)
                   : Icon(
                       icon ?? Icons.inbox_outlined,
                       size: AppSizes.iconLarge,

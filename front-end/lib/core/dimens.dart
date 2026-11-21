@@ -115,4 +115,8 @@ abstract final class AppSizes {
   static const iconInfo = 14.0;
   static const buttonMediumV2 = 46.0;
   static const recipeImageAspectV2 = 16 / 10;
+  /// `Align(heightFactor: 0.82)` membuat pusat blok logo berada di 41% tinggi.
+  static const splashContentHeightFactor = 0.82;
+  /// Posisi bilah pemuatan sekitar 90% tinggi layar (13.10).
+  static const splashProgressTop = 0.9;
 }

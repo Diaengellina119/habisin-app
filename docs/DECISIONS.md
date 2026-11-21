@@ -201,6 +201,17 @@ acuan untuk WP berikutnya.
   `240 - 24`). `EdgeInsets` negatif tidak dipakai karena Flutter menolaknya;
   pendekatan ini menghasilkan foto tampak 216 dp dengan sudut lembar tetap
   menimpa gambar, sesuai 13.9.
+- Nilai **[~]** yang dipakai untuk S0: logo 101 (`AppSizes.splashLogo`), halo
+  146 dan 128 (`AppSizes.splashHaloOuter/Inner`), pusat blok logo 41% tinggi
+  (`AppSizes.splashContentHeightFactor = 0.82` pada `Align(heightFactor: ...)`),
+  bilah pemuatan di 90% (`AppSizes.splashProgressTop`), dan ukuran bilah 120×6.
+- Pemeriksaan piksel `assets/images/logo.png` (451×372, ARGB): huruf **H** berwarna
+  hijau tua `#13783E` (sama dengan Primary 500) di atas latar transparan; tidak
+  ada latar lingkaran di dalam berkas. Karena berkasnya bukan persegi, dipakai
+  `Image.asset(width: 101, height: 101, fit: BoxFit.contain)` agar tidak
+  terdistorsi dan tidak terklip. Hanya dua halo yang digambar kode di belakangnya.
+- Frame hijau S0 sengaja tidak diubah, sesuai catatan 13.10 "Bila ada frame hijau,
+  biarkan". Perilaku splash (waktu, bootstrap, navigasi) tidak berubah.
 
 ## Deviasi pencatatan
 

@@ -107,4 +107,8 @@ abstract final class AppColors {
   /// `badgeYellow` alfa 15% untuk banner S6 (13.8). Nama tidak tertulis di
   /// 13.1, dicatat di DECISIONS.md.
   static final bannerYellow = badgeYellow.withValues(alpha: 0.15);
+
+  /// Dua halo Splash putih (13.10): Primary 100 alfa 25% dan 60%.
+  static final haloOuter = primary100.withValues(alpha: 0.25);
+  static final haloInner = primary100.withValues(alpha: 0.60);
 }

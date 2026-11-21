@@ -93,4 +93,10 @@ abstract final class AppTextStyles {
       _style(size: 13, weight: FontWeight.w400).copyWith(color: AppColors.textSecondary);
   static final summaryLink =
       _style(size: 14, weight: FontWeight.w700).copyWith(color: AppColors.primary500);
+  static final splashTitle =
+      _style(size: 36, weight: FontWeight.w700).copyWith(color: AppColors.text500);
+  static final splashTagline =
+      paragraph1SemiBold.copyWith(color: AppColors.primary500);
+  static final splashLoading =
+      paragraph2SemiBold.copyWith(color: AppColors.textSecondary);
 }

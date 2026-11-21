@@ -10,12 +10,12 @@ import '../../core/theme/app_text_styles.dart';
 import '../../data/models/app_session.dart';
 import '../../shared/widgets/app_banner.dart';
 import '../../shared/widgets/article_card.dart';
-import '../../shared/widgets/choice_chip.dart';
 import '../../shared/widgets/empty_state.dart';
-import '../../shared/widgets/pantry_card.dart';
 import '../../shared/widgets/section_header.dart';
 import '../../shared/widgets/user_avatar.dart';
+import '../../shared/widgets/kartu_bahan_v2.dart';
 import 'home_hero_card_v2.dart';
+import 'home_list_v2.dart';
 
 /// S1 Beranda (PRD 10.5).
 class HomePage extends ConsumerStatefulWidget {
@@ -89,23 +89,21 @@ class _HomePageState extends ConsumerState<HomePage> {
               ),
             ],
             const SizedBox(height: AppSpacing.xxl),
-            SectionHeader(
+            S1SectionHeaderV2(
               title: 'Bahan Hampir Kedaluwarsa',
               actionLabel: 'Lihat Semua',
               onAction: () => context.push('/pantry'),
             ),
-            const SizedBox(height: AppSpacing.sm),
-            AppChipRow(
-              children: [
-                for (final filter in HomeFilter.values)
-                  AppChoiceChip(
-                    label: _filterLabel(filter),
-                    selected: _filter == filter,
-                    onTap: () => setState(() => _filter = filter),
-                  ),
+            const SizedBox(height: AppSpacing.sectionGap),
+            S1FilterChipRowV2(
+              labels: [
+                for (final filter in HomeFilter.values) _filterLabel(filter),
               ],
+              selectedIndex: HomeFilter.values.indexOf(_filter),
+              onSelected: (index) =>
+                  setState(() => _filter = HomeFilter.values[index]),
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.sectionCards),
             if (pantry.isLoading && pantry.value == null)
               const Padding(
                 padding: EdgeInsets.all(AppSpacing.xxl),
@@ -127,7 +125,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                 children: [
                   for (var i = 0; i < filtered.length; i++) ...[
                     if (i > 0) const SizedBox(height: AppSpacing.md),
-                    PantryCard(
+                    KartuBahanV2.fromItem(
                       item: filtered[i],
                       categories: categories,
                       now: now,

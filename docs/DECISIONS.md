@@ -166,6 +166,9 @@ acuan untuk WP berikutnya.
   (`AppSizes.heroHalo`), padding horizontal bagian bawah hero 25
   (`AppSpacing.headerPad`), dan jarak antar kartu 12 (`AppSpacing.md`). Nilai ini
   perlu diperiksa pemilik lewat tangkapan layar HP.
+- Chip filter S1 memakai padding visual 9/24 sesuai 13.4, tetapi tetap dibungkus
+  `SizedBox(height: AppSizes.touch)` agar area sentuh 48 dp tetap terpenuhi.
+  Perilaku filter, label, dan urutan tidak berubah.
 
 ## Deviasi pencatatan
 

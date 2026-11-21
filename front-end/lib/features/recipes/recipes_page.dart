@@ -5,13 +5,13 @@ import 'package:go_router/go_router.dart';
 import '../../app/providers.dart';
 import '../../core/calc.dart';
 import '../../core/dimens.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../data/models/category.dart';
-import '../../shared/widgets/app_banner.dart';
 import '../../shared/widgets/app_loading.dart';
 import '../../shared/widgets/choice_chip.dart';
 import '../../shared/widgets/empty_state.dart';
-import '../../shared/widgets/recipe_card.dart';
+import '../../shared/widgets/kartu_resep_v2.dart';
 
 /// S6 Resep (PRD 10.7).
 class RecipesPage extends ConsumerStatefulWidget {
@@ -41,6 +41,29 @@ class _RecipesPageState extends ConsumerState<RecipesPage> {
         _search.clear();
       }
     });
+  }
+
+  /// Tinggi kartu mengikuti isi (design.md 13.8).
+  double _gridExtent(BuildContext context) {
+    final scale = MediaQuery.textScalerOf(context).scale(1);
+    final width = MediaQuery.sizeOf(context).width;
+    final cardWidth = (width -
+            (AppSpacing.screen * 2) -
+            (AppSpacing.xs * 2) -
+            AppSpacing.md) /
+        2;
+    final imageHeight =
+        (cardWidth - (AppSpacing.sm * 2)) / AppSizes.recipeImageAspectV2;
+    final titleHeight = AppTextStyles.recipeTitle.fontSize! *
+        (AppTextStyles.recipeTitle.height ?? 1) *
+        2;
+    final infoHeight = AppTextStyles.recipeInfo.fontSize! *
+        (AppTextStyles.recipeInfo.height ?? 1) *
+        2;
+    final gaps = AppSpacing.xs * 2;
+    return imageHeight +
+        (titleHeight + infoHeight + gaps) * scale +
+        (AppSpacing.sm * 2);
   }
 
   @override
@@ -116,9 +139,8 @@ class _RecipesPageState extends ConsumerState<RecipesPage> {
             ),
             if (matches > 0) ...[
               const SizedBox(height: AppSpacing.md),
-              AppBanner(
+              _BannerResepV2(
                 message: 'Wah, ada $matches resep cocok untuk stokmu!',
-                icon: Icons.auto_awesome_outlined,
               ),
             ],
             const SizedBox(height: AppSpacing.lg),
@@ -141,26 +163,67 @@ class _RecipesPageState extends ConsumerState<RecipesPage> {
                         : 'Coba kata kunci atau kategori lain.',
                   );
                 }
-                return GridView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: items.length,
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    mainAxisExtent: AppSizes.recipeCardHeight,
-                    crossAxisSpacing: AppSpacing.md,
-                    mainAxisSpacing: AppSpacing.md,
+                return Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.xs,
                   ),
-                  itemBuilder: (context, index) => RecipeCard(
-                    data: items[index],
-                    onTap: () =>
-                        context.push('/recipe/${items[index].recipe.id}'),
+                  child: GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: items.length,
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      mainAxisExtent: _gridExtent(context),
+                      crossAxisSpacing: AppSpacing.md,
+                      mainAxisSpacing: AppSpacing.md,
+                    ),
+                    itemBuilder: (context, index) => KartuResepV2(
+                      data: items[index],
+                      aspectRatio: AppSizes.recipeImageAspectV2,
+                      padding: AppSpacing.sm,
+                      onTap: () =>
+                          context.push('/recipe/${items[index].recipe.id}'),
+                    ),
                   ),
                 );
               },
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Banner resep S6 (design.md 13.8), menggantikan AppBanner biru hanya di sini.
+class _BannerResepV2 extends StatelessWidget {
+  const _BannerResepV2({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.bannerYellow,
+        borderRadius: AppRadius.fieldBorder,
+      ),
+      padding: const EdgeInsets.symmetric(
+        vertical: AppSpacing.bannerVertical,
+        horizontal: AppSpacing.md,
+      ),
+      child: Row(
+        children: [
+          const Icon(
+            Icons.auto_awesome_outlined,
+            color: AppColors.amber,
+            size: AppSizes.iconMedium,
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Text(message, style: AppTextStyles.bannerText),
+          ),
+        ],
       ),
     );
   }

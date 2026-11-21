@@ -85,4 +85,6 @@ abstract final class AppTextStyles {
       _style(size: 14, weight: FontWeight.w700).copyWith(color: AppColors.ink);
   static final recipeInfo =
       _style(size: 12, weight: FontWeight.w400).copyWith(color: AppColors.textSecondary);
+  static final bannerText =
+      _style(size: 13, weight: FontWeight.w500).copyWith(color: AppColors.ink);
 }

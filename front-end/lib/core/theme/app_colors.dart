@@ -103,4 +103,8 @@ abstract final class AppColors {
   /// #6AA3A6 dengan alfa 10% (0x1A), untuk bayangan chip aktif S1 (13.4).
   /// Nama token ini tidak tertulis di 13.1, dicatat di DECISIONS.md.
   static const chipActiveShadow = Color(0x1A6AA3A6);
+
+  /// `badgeYellow` alfa 15% untuk banner S6 (13.8). Nama tidak tertulis di
+  /// 13.1, dicatat di DECISIONS.md.
+  static final bannerYellow = badgeYellow.withValues(alpha: 0.15);
 }

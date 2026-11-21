@@ -27,6 +27,7 @@ abstract final class AppSpacing {
   static const heroButtonVertical = 8.0;
   static const heroButtonHorizontal = 12.0;
   static const sheetOverlap = 24.0;
+  static const bannerVertical = 10.0;
 }
 
 abstract final class AppRadius {
@@ -113,4 +114,5 @@ abstract final class AppSizes {
   static const backCircle = 40.0;
   static const iconInfo = 14.0;
   static const buttonMediumV2 = 46.0;
+  static const recipeImageAspectV2 = 16 / 10;
 }

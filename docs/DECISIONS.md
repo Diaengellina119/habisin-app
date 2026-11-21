@@ -180,6 +180,11 @@ acuan untuk WP berikutnya.
 - "Lihat Semua" pada seksi Inspirasi Masak S3 hanya tampil sebagai teks tautan,
   tanpa navigasi baru, karena PRD 1233 tidak menentukan tujuan dan perilaku lama
   tidak diubah.
+- Token `AppColors.bannerYellow` (`badgeYellow` alfa 15%) ditambahkan untuk
+  banner S6 (13.8). Nama ini tidak tercantum di tabel 13.1.
+- Padding horizontal grid S6 menjadi 20 dp dengan menambah 4 dp (`AppSpacing.xs`)
+  di dalam grid. Judul, ikon cari, dan chip filter tetap memakai padding 16 dp
+  karena 13.8 menyebut grid, bukan seluruh halaman.
 
 ## Deviasi pencatatan
 

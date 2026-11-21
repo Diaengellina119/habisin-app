@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../app/providers.dart';
 import '../../core/calc.dart';
 import '../../core/dimens.dart';
-import '../../core/format.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../data/models/app_session.dart';
@@ -16,6 +15,7 @@ import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/pantry_card.dart';
 import '../../shared/widgets/section_header.dart';
 import '../../shared/widgets/user_avatar.dart';
+import 'home_hero_card_v2.dart';
 
 /// S1 Beranda (PRD 10.5).
 class HomePage extends ConsumerStatefulWidget {
@@ -69,7 +69,7 @@ class _HomePageState extends ConsumerState<HomePage> {
               onAvatar: () => context.push('/profile'),
             ),
             const SizedBox(height: AppSpacing.xl),
-            _HeroCard(
+            HomeHeroCardV2(
               totals: ref.watch(homeTotalsProvider).value,
               onDetail: () => context.go('/impact'),
             ),
@@ -243,104 +243,6 @@ class _Header extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _HeroCard extends StatelessWidget {
-  const _HeroCard({required this.totals, required this.onDetail});
-
-  final Map<String, num>? totals;
-  final VoidCallback onDetail;
-
-  @override
-  Widget build(BuildContext context) {
-    final co2 = totals?['co2e'] ?? 0;
-    final idr = totals?['idr'] ?? 0;
-
-    return ClipRRect(
-      borderRadius: AppRadius.cardBorder,
-      child: Container(
-        color: AppColors.primary500,
-        child: Stack(
-          children: [
-            Positioned(
-              right: -AppSpacing.xxl,
-              top: -AppSpacing.xxl,
-              child: Container(
-                width: AppSizes.successIcon * 1.6,
-                height: AppSizes.successIcon * 1.6,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: AppColors.primary400.withValues(alpha: 0.3),
-                    width: AppSpacing.sm,
-                  ),
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(AppSpacing.xl),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          'Total Emisi Karbon Berhasil Dihemat',
-                          style: AppTextStyles.label1Medium.copyWith(
-                            color: AppColors.primary100,
-                          ),
-                        ),
-                      ),
-                      Container(
-                        width: AppSizes.avatar,
-                        height: AppSizes.avatar,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: AppColors.primary400.withValues(alpha: 0.25),
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          Icons.eco_outlined,
-                          color: AppColors.primary100,
-                          size: AppSizes.icon,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    '${AppFormat.carbonValue(co2)} kg CO₂e',
-                    style: AppTextStyles.heading4Bold.copyWith(
-                      color: AppColors.surface100,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    'Hemat ${AppFormat.rupiah(idr)}',
-                    style: AppTextStyles.paragraph1SemiBold.copyWith(
-                      color: AppColors.primary100,
-                    ),
-                  ),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: TextButton(
-                      onPressed: onDetail,
-                      style: TextButton.styleFrom(
-                        foregroundColor: AppColors.surface100,
-                        padding: EdgeInsets.zero,
-                      ),
-                      child: const Text('Lihat Detail'),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

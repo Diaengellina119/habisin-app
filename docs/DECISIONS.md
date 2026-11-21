@@ -161,10 +161,11 @@ acuan untuk WP berikutnya.
 - Ukuran, jarak, dan radius turunan bagian 13 ditempatkan di `core/dimens.dart`
   (`AppSizes`, `AppSpacing`, `AppRadius`) memakai nama baru; token lama tetap
   dipertahankan.
-- Nilai **[~]** yang dipakai untuk S1: padding kartu hero 12, hiasan lingkaran
-  hero mengikuti token `AppSizes.heroIcon`, jarak dan padding memakai token
-  `AppSpacing` yang sudah ada. Nilai ini perlu diperiksa pemilik lewat
-  tangkapan layar HP.
+- Nilai **[~]** yang dipakai untuk S1: padding kartu hero 12
+  (`AppSpacing.heroPad`), diameter hiasan lingkaran hero 154
+  (`AppSizes.heroHalo`), padding horizontal bagian bawah hero 25
+  (`AppSpacing.headerPad`), dan jarak antar kartu 12 (`AppSpacing.md`). Nilai ini
+  perlu diperiksa pemilik lewat tangkapan layar HP.
 
 ## Deviasi pencatatan
 

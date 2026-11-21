@@ -101,6 +101,7 @@ abstract final class AppSizes {
   static const tile = 48.0;
   static const tileLarge = 76.0;
   static const heroIcon = 36.0;
+  static const heroHalo = 154.0;
   static const statusDot = 24.0;
   static const recipeCardV2Width = 200.0;
   static const recipeHeroHeight = 240.0;

@@ -54,4 +54,27 @@ abstract final class AppTextStyles {
 
   /// Emoji pada keadaan kosong (design.md 6.13).
   static const emptyStateEmoji = TextStyle(fontSize: 30);
+
+  // Penyelarasan Figma v1.2 (design.md 13.1). Token lama tidak diubah.
+  static final screenTitle = _style(size: 18, weight: FontWeight.w700);
+  static final sectionTitle = _style(size: 16, weight: FontWeight.w700);
+  static final sectionLink =
+      _style(size: 13, weight: FontWeight.w700).copyWith(color: AppColors.primary500);
+  static final cardTitle =
+      _style(size: 15, weight: FontWeight.w700).copyWith(color: AppColors.ink);
+  static final cardMeta =
+      _style(size: 13, weight: FontWeight.w400).copyWith(color: AppColors.ink);
+  static final badgeText = _style(size: 12, weight: FontWeight.w600);
+  static final chipText = _style(size: 14, weight: FontWeight.w400);
+  static final heroLabel =
+      _style(size: 12, weight: FontWeight.w400).copyWith(color: AppColors.text200);
+  static final heroValue =
+      _style(size: 20, weight: FontWeight.w700).copyWith(color: AppColors.text100);
+  static final heroSave =
+      _style(size: 16, weight: FontWeight.w500).copyWith(color: AppColors.amber);
+  static final detailName =
+      _style(size: 16, weight: FontWeight.w700).copyWith(color: AppColors.ink);
+  static final detailLabel = paragraph2Regular.copyWith(color: AppColors.textSecondary);
+  static final detailValue =
+      _style(size: 16, weight: FontWeight.w700).copyWith(color: AppColors.ink);
 }

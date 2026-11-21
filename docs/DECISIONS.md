@@ -148,6 +148,24 @@ acuan untuk WP berikutnya.
   ulang. Penanda hanya hidup selama form S2 terbuka dan menjadi `true` bila
   pengguna memilih tanggal lewat kalender.
 
+## UI-1 — Penyelarasan Figma v1.2
+
+- Token `AppColors.chipActiveShadow` (`#6AA3A6` alfa 10%) ditambahkan untuk
+  bayangan chip aktif S1 (design.md 13.4). Nama ini tidak tercantum di tabel
+  13.1, nhưng warnanya disebut eksplisit di 13.4. Token lama tidak diubah.
+- Alfa ditulis dalam hex: 20% = `0x33`, 10% = `0x1A` (`chipIdleBorder`,
+  `shadowTint`, `chipActiveShadow`).
+- Bayangan kartu dan chip ditempatkan di `core/theme/app_shadows.dart`
+  (`AppShadows.card`, `AppShadows.chipActive`) agar tidak ada angka literal di
+  widget.
+- Ukuran, jarak, dan radius turunan bagian 13 ditempatkan di `core/dimens.dart`
+  (`AppSizes`, `AppSpacing`, `AppRadius`) memakai nama baru; token lama tetap
+  dipertahankan.
+- Nilai **[~]** yang dipakai untuk S1: padding kartu hero 12, hiasan lingkaran
+  hero mengikuti token `AppSizes.heroIcon`, jarak dan padding memakai token
+  `AppSpacing` yang sudah ada. Nilai ini perlu diperiksa pemilik lewat
+  tangkapan layar HP.
+
 ## Deviasi pencatatan
 
 - `README` mencatat perintah `php artisan test`; bila basis data uji belum

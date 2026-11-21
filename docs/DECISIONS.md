@@ -185,6 +185,22 @@ acuan untuk WP berikutnya.
 - Padding horizontal grid S6 menjadi 20 dp dengan menambah 4 dp (`AppSpacing.xs`)
   di dalam grid. Judul, ikon cari, dan chip filter tetap memakai padding 16 dp
   karena 13.8 menyebut grid, bukan seluruh halaman.
+- Nilai **[~]** yang dipakai untuk S6b: foto 240 (`AppSizes.recipeHeroHeight`),
+  tumpang tindih dan radius atas lembar 24 (`AppSpacing.sheetOverlap`,
+  `AppRadius.sheetBorder`), padding horizontal lembar 20 (`AppSpacing.xl`),
+  tinggi segmen 48 (`AppSizes.touch`), dan teks segmen 14 / 600
+  (`AppTextStyles.paragraph2SemiBold`). Perlu diperiksa lewat tangkapan layar HP.
+- Sesuai 13.9, bumbu (`ingredient_id` null) tidak dibuat kartu. Bumbu tetap tampil
+  di blok teks "Bahan dan takaran" yang muncul saat ringkasan dibuka, mengikuti
+  urutan `detail.rows`. Tombol "Sembunyikan" menutup blok itu.
+- Gambar tiap kartu bahan S6b diambil dari kategori **bahan itu sendiri** lewat
+  `ingredientsProvider(null)` (`_IngredientRowV2._categoryId`). Bila bahan tidak
+  ada di katalog, dipakai kategori stok; bila stok juga tidak ada, jatuh ke
+  kategori 1 yang menampilkan penampung emoji tanpa crash.
+- Lembar putih menimpa foto 24 dp memakai `Stack` (foto 240 dp, lembar mulai pada
+  `240 - 24`). `EdgeInsets` negatif tidak dipakai karena Flutter menolaknya;
+  pendekatan ini menghasilkan foto tampak 216 dp dengan sudut lembar tetap
+  menimpa gambar, sesuai 13.9.
 
 ## Deviasi pencatatan
 

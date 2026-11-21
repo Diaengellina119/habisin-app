@@ -87,4 +87,10 @@ abstract final class AppTextStyles {
       _style(size: 12, weight: FontWeight.w400).copyWith(color: AppColors.textSecondary);
   static final bannerText =
       _style(size: 13, weight: FontWeight.w500).copyWith(color: AppColors.ink);
+  static final detailScreenTitle =
+      _style(size: 20, weight: FontWeight.w700).copyWith(color: AppColors.ink);
+  static final detailTime =
+      _style(size: 13, weight: FontWeight.w400).copyWith(color: AppColors.textSecondary);
+  static final summaryLink =
+      _style(size: 14, weight: FontWeight.w700).copyWith(color: AppColors.primary500);
 }

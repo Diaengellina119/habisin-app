@@ -169,6 +169,17 @@ acuan untuk WP berikutnya.
 - Chip filter S1 memakai padding visual 9/24 sesuai 13.4, tetapi tetap dibungkus
   `SizedBox(height: AppSizes.touch)` agar area sentuh 48 dp tetap terpenuhi.
   Perilaku filter, label, dan urutan tidak berubah.
+- Nilai **[~]** yang dipakai untuk S3: padding halaman 16 (`AppSpacing.screen`),
+  garis kotak gambar atas 1 dp (`AppSizes.hairline`), warna Potensi Emisi
+  Danger 600, dan lebar kartu resep 200 (`AppSizes.recipeCardV2Width`). Perlu
+  diperiksa lewat tangkapan layar HP.
+- Label "Perkiraan" pada tanggal kedaluwarsa S3 ditampilkan bila
+  `ingredient_id != null`. Model `PantryItem` tidak menyimpan penanda eksplisit;
+  aturan ini mengikuti PRD 978 bahwa semua bahan katalog memakai tanggal
+  kedaluwarsa estimasi. Bahan manual tidak diberi label.
+- "Lihat Semua" pada seksi Inspirasi Masak S3 hanya tampil sebagai teks tautan,
+  tanpa navigasi baru, karena PRD 1233 tidak menentukan tujuan dan perilaku lama
+  tidak diubah.
 
 ## Deviasi pencatatan
 

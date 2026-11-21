@@ -111,4 +111,6 @@ abstract final class AppSizes {
   static const splashHaloOuter = 146.0;
   static const splashHaloInner = 128.0;
   static const backCircle = 40.0;
+  static const iconInfo = 14.0;
+  static const buttonMediumV2 = 46.0;
 }

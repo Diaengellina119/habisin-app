@@ -77,4 +77,12 @@ abstract final class AppTextStyles {
   static final detailLabel = paragraph2Regular.copyWith(color: AppColors.textSecondary);
   static final detailValue =
       _style(size: 16, weight: FontWeight.w700).copyWith(color: AppColors.ink);
+  static final detailMeta =
+      _style(size: 14, weight: FontWeight.w400).copyWith(color: AppColors.textSecondary);
+  static final detailCaption =
+      _style(size: 12, weight: FontWeight.w400).copyWith(color: AppColors.textSecondary);
+  static final recipeTitle =
+      _style(size: 14, weight: FontWeight.w700).copyWith(color: AppColors.ink);
+  static final recipeInfo =
+      _style(size: 12, weight: FontWeight.w400).copyWith(color: AppColors.textSecondary);
 }

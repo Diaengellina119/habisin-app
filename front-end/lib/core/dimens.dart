@@ -11,6 +11,23 @@ abstract final class AppSpacing {
   static const xxxl = 32.0;
   static const huge = 40.0;
   static const screen = 16.0;
+
+  // Penyelarasan Figma v1.2 (design.md bagian 13).
+  static const xs2 = 6.0;
+  static const sectionGap = 7.0;
+  static const sectionCards = 15.0;
+  static const cardHorizontal = 15.0;
+  static const metaGap = 16.0;
+  static const headerPad = 25.0;
+  static const badgeVertical = 4.0;
+  static const badgeHorizontal = 12.0;
+  static const chipVertical = 9.0;
+  static const chipHorizontal = 24.0;
+  static const heroPad = 12.0;
+  static const heroButtonVertical = 8.0;
+  static const heroButtonHorizontal = 12.0;
+  static const sheetOverlap = 24.0;
+  static const bannerVertical = 10.0;
 }
 
 abstract final class AppRadius {
@@ -24,6 +41,14 @@ abstract final class AppRadius {
   static const fieldBorder = BorderRadius.all(Radius.circular(field));
   static const cardBorder = BorderRadius.all(Radius.circular(card));
   static const dialogBorder = BorderRadius.all(Radius.circular(dialog));
+
+  // Penyelarasan Figma v1.2 (design.md 13.1).
+  static const tile = 8.0;
+  static const chipPill = 40.0;
+  static const sheet = 24.0;
+  static const tileBorder = BorderRadius.all(Radius.circular(tile));
+  static const chipPillBorder = BorderRadius.all(Radius.circular(chipPill));
+  static const sheetBorder = BorderRadius.vertical(top: Radius.circular(sheet));
 }
 
 abstract final class AppSizes {
@@ -72,4 +97,28 @@ abstract final class AppSizes {
   static const photoThumb = 56.0;
   static const barValueGap = 4.0;
   static const chartHeight = 180.0;
+
+  // Penyelarasan Figma v1.2 (design.md bagian 13).
+  static const tile = 48.0;
+  static const tileLarge = 76.0;
+  static const heroIcon = 36.0;
+  static const heroHalo = 154.0;
+  static const statusDot = 24.0;
+  static const recipeCardV2Width = 200.0;
+  static const recipeHeroHeight = 240.0;
+  static const progressWidth = 120.0;
+  static const progressHeight = 6.0;
+  static const splashLogo = 101.0;
+  static const splashHaloOuter = 146.0;
+  static const splashHaloInner = 128.0;
+  static const backCircle = 40.0;
+  static const iconInfo = 14.0;
+  static const buttonMediumV2 = 46.0;
+  static const recipeImageAspectV2 = 16 / 10;
+  /// Ruang cadangan kecil di bawah baris info kartu grid S6 (13.8).
+  static const recipeCardInfoReserve = 8.0;
+  /// `Align(heightFactor: 0.82)` membuat pusat blok logo berada di 41% tinggi.
+  static const splashContentHeightFactor = 0.82;
+  /// Posisi bilah pemuatan sekitar 90% tinggi layar (13.10).
+  static const splashProgressTop = 0.9;
 }

@@ -86,4 +86,29 @@ abstract final class AppColors {
 
   /// Satu-satunya warna di luar palet; kontras 5,74:1 di atas putih.
   static const textSecondary = Color(0xFF666666);
+
+  // Penyelarasan Figma v1.2 (design.md 13.1). Token lama tidak diubah.
+  static const ink = Color(0xFF0A2533);
+  static const tileBg = Color(0xFFE6EBF2);
+  static const badgeYellow = Color(0xFFF1C40F);
+  static const amber = Color(0xFFF39C12);
+  static const chipIdleBg = Color(0xFFF1F5F5);
+
+  /// #8A94A6 dengan alfa 20% (0x33).
+  static const chipIdleBorder = Color(0x338A94A6);
+
+  /// #053336 dengan alfa 10% (0x1A).
+  static const shadowTint = Color(0x1A053336);
+
+  /// #6AA3A6 dengan alfa 10% (0x1A), untuk bayangan chip aktif S1 (13.4).
+  /// Nama token ini tidak tertulis di 13.1, dicatat di DECISIONS.md.
+  static const chipActiveShadow = Color(0x1A6AA3A6);
+
+  /// `badgeYellow` alfa 15% untuk banner S6 (13.8). Nama tidak tertulis di
+  /// 13.1, dicatat di DECISIONS.md.
+  static final bannerYellow = badgeYellow.withValues(alpha: 0.15);
+
+  /// Dua halo Splash putih (13.10): Primary 100 alfa 25% dan 60%.
+  static final haloOuter = primary100.withValues(alpha: 0.25);
+  static final haloInner = primary100.withValues(alpha: 0.60);
 }

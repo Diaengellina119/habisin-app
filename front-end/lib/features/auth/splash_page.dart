@@ -9,6 +9,8 @@ import '../../core/constants.dart';
 import '../../core/dimens.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
+import '../../shared/widgets/app_logo.dart';
+import 'splash_white_v2.dart';
 
 /// S0 Splash dengan pemuatan nyata (PRD 10.3).
 class SplashPage extends ConsumerStatefulWidget {
@@ -140,7 +142,7 @@ class _SplashPageState extends ConsumerState<SplashPage> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  _Logo(
+                  const AppLogo(
                     background: AppColors.primary100,
                     foreground: AppColors.primary700,
                     size: AppSizes.logoLarge,
@@ -203,77 +205,6 @@ class _SplashPageState extends ConsumerState<SplashPage> {
   }
 
   Widget _buildWhite() {
-    return Container(
-      key: const ValueKey('white'),
-      color: AppColors.surface100,
-      child: SafeArea(
-        child: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _Logo(
-                background: AppColors.primary500,
-                foreground: AppColors.surface100,
-                size: AppSizes.logo,
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              Text('Habisin', style: AppTextStyles.heading3Bold),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                AppConstants.tagline,
-                style: AppTextStyles.subheading2SemiBold.copyWith(
-                  color: AppColors.primary500,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                AppConstants.taglineLong,
-                textAlign: TextAlign.center,
-                style: AppTextStyles.paragraph2Secondary,
-              ),
-              const SizedBox(height: AppSpacing.xxxl),
-              const SizedBox(
-                width: AppSizes.iconLarge,
-                height: AppSizes.iconLarge,
-                child: CircularProgressIndicator(
-                  strokeWidth: AppSizes.progressStrokeSmall,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              Text(
-                'Memuat data bahan dapur...',
-                style: AppTextStyles.paragraph2Secondary,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Logo extends StatelessWidget {
-  const _Logo({
-    required this.background,
-    required this.foreground,
-    required this.size,
-  });
-
-  final Color background;
-  final Color foreground;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(color: background, shape: BoxShape.circle),
-      child: Text(
-        'H',
-        style: AppTextStyles.heading2Bold.copyWith(color: foreground),
-      ),
-    );
+    return const SplashWhiteFrameV2(key: ValueKey('white'));
   }
 }

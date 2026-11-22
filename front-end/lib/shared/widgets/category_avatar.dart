@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../core/dimens.dart';
-import '../../core/theme/app_colors.dart';
 import '../../data/models/category.dart';
+import 'app_image.dart';
 
 /// Emoji kategori di dalam lingkaran Primary 100 (design.md 5).
 class CategoryAvatar extends StatelessWidget {
@@ -19,18 +19,20 @@ class CategoryAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return SizedBox(
       width: size,
       height: size,
-      alignment: Alignment.center,
-      decoration: const BoxDecoration(
-        color: AppColors.primary100,
-        shape: BoxShape.circle,
-      ),
-      child: Text(
-        _emoji(),
-        style: TextStyle(fontSize: size * 0.5),
-        semanticsLabel: 'Kategori',
+      child: ClipOval(
+        child: AppImage(
+          asset: 'categories/$categoryId.png',
+          width: size,
+          height: size,
+          placeholder: AppImagePlaceholder(
+            emoji: _emoji(),
+            size: size,
+            semanticLabel: 'Kategori',
+          ),
+        ),
       ),
     );
   }

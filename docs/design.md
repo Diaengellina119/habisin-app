@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Versi | 1.1 (6 November 2026) |
+| Versi | 1.2.2 (22 November 2026): bagian 13 ditambahkan untuk penyelarasan Figma S0, S1, S12, S3, S6, S6b, dan direvisi setelah pemeriksaan di HP. Bagian 1 sampai 12 tidak berubah selain catatan penunjuk |
 | Pasangan | `PRD_Teknis_Habisin.md` v2.2 dan ekspor Figma di `figma/` |
 | Platform | Android (Flutter, Material 3), mode terang saja |
 | Sumber | Kit UI referensi "Wastless" (komponen, palet, tipografi, ikon). Dipakai sebagai acuan gaya. **Nama, logo, dan ilustrasi merek referensi tidak boleh dipakai** |
@@ -10,7 +10,7 @@
 ## 0. Cara memakai dokumen ini
 
 - **Untuk perilaku dan alur, PRD menang. Untuk tampilan, dokumen ini menang.**
-- **Tata letak mengikuti ekspor Figma pemilik produk (`figma/`).** Warna latar krem di Figma adalah efek tone layar, abaikan: latar tetap putih. Bila Figma dan dokumen ini berbeda soal warna, font, atau ukuran, dokumen ini menang. Teks Inggris dan foto makanan di Figma hanyalah penampung.
+- **Tata letak mengikuti ekspor Figma pemilik produk (`figma/`).** Warna latar krem di Figma adalah efek tone layar, abaikan: latar tetap putih. Bila Figma dan dokumen ini berbeda soal warna, font, atau ukuran, dokumen ini menang, **kecuali** untuk S0, S1 (hero dan daftar bahan), S12, S3, S6 (banner dan grid), dan S6b: di sana bagian 13 berlaku dan tampilan mengikuti Figma. Teks Inggris dan foto makanan di Figma hanyalah penampung.
 - Nilai tanpa tanda adalah nilai persis dari referensi (hex warna, ukuran dan tinggi baris font). Nilai bertanda **~** adalah perkiraan dari gambar komponen. Sesuaikan dengan Figma bila sudah dicek.
 - Agen **tidak boleh** menulis warna, ukuran font, radius, atau jarak langsung di widget. Semuanya lewat token di bawah dan `ThemeData` (bagian 8).
 - Kata "harus" berarti syarat.
@@ -55,6 +55,7 @@ Buat `lib/core/theme/app_colors.dart` berisi seluruh nilai ini sebagai `const Co
 | Sumbu dan label grafik | `textSecondary`, Label 1 | |
 
 ### 2.3 Status bahan (menggantikan token status di PRD v2.0)
+*Catatan v1.2: badge di S1, S12, S3, dan S6b memakai 13.3, bukan tabel ini.*
 Ambang dari PRD bagian 10.2: **Segar** bila sisa lebih dari 2 hari, **Segera** bila 1–2 hari, **Kritis** bila 0 hari atau lewat.
 
 | Status | Latar chip | Teks dan ikon | Penanda (garis kiri kartu) | Ikon |
@@ -109,7 +110,7 @@ Di Flutter, `fontSize` = ukuran px di atas (piksel logis) dan `height` = tinggi 
 
 - **Skala jarak (dp):** 4, 8, 12, 16, 20, 24, 32, 40. Padding horizontal layar 16. Jarak antar kartu 12. Padding dalam kartu 16.
 - **Radius:** tombol, chip, lencana, pemilih segmen, kolom pencarian: pil (radius penuh). Kartu: 16. Kolom isian: 12. Dialog dan bottom sheet (sudut atas): 20.
-- **Elevasi:** datar. Kartu dibedakan lewat warna isi (Background 300), bukan bayangan. Satu-satunya bayangan ringan hanya pada bilah navigasi bawah dan tombol tengahnya.
+- **Elevasi:** datar (kecuali kartu di layar bagian 13, yang memakai bayangan Figma). Kartu dibedakan lewat warna isi (Background 300), bukan bayangan. Satu-satunya bayangan ringan hanya pada bilah navigasi bawah dan tombol tengahnya.
 - **Target sentuh minimal 48 × 48 dp** (PRD). Tombol kecil yang tampak lebih kecil harus memiliki area sentuh 48 dp.
 
 ## 5. Ikon
@@ -179,6 +180,7 @@ Empat tab di bilah putih, dengan **tombol bulat di tengah** (diameter **~**56, P
 Tinggi **~**56. Tombol kembali (`arrow_back`) di kiri, judul di tengah (Subheading 2 SemiBold), latar putih tanpa garis. Layar tab utama tidak memakai tombol kembali.
 
 ### 6.4 Kartu bahan (S1 Beranda dan S12 Daftar Bahan)
+*Catatan v1.2: untuk S1, S12, dan S6b kartu bahan mengikuti 13.2. Bagian ini tetap berlaku untuk pemakaian lain (mis. baris notifikasi 6.18).*
 Kartu radius 16, isi Background 300, padding 16, garis penanda kiri tebal **~**4 dp dengan warna status (bagian 2.3). Isi: lingkaran emoji bahan (Primary 100), nama bahan (Paragraph 1 SemiBold), baris info (lokasi simpan dan jumlah, Paragraph 2, `textSecondary`), dan **chip status di kanan atas** (ikon + teks sisa hari). Seluruh kartu dapat diketuk menuju S3.
 
 ### 6.5 Kartu pilihan kategori (opsional, dropdown S2)
@@ -191,6 +193,7 @@ Pil, tinggi **~**24, padding horizontal 8, Label 1 SemiBold, ikon 14–16. Warna
 Wadah pil berlatar Background 300 berisi dua atau tiga opsi. Opsi aktif: pil putih dengan teks Text 500 SemiBold. Opsi tidak aktif: teks `textSecondary`.
 
 ### 6.8 Kartu hero (Beranda S1)
+*Catatan v1.2: kartu hero S1 mengikuti 13.5.*
 Satu-satunya elemen dekoratif. Kartu radius 16, isi Primary 500, dengan lingkaran garis besar samar di pojok kanan atas (garis Primary 400 transparansi ~30%, hanya hiasan dan tidak boleh mengganggu teks). Isi: label kecil "Total dihemat bulan ini" (Label 1, Primary 100), angka rupiah (Heading 4 SemiBold, putih), ikon di lingkaran kiri. Karbon tampil di kartu kedua dengan gaya sama atau sebagai baris di dalam kartu yang sama. Teks pendamping di atas Primary 500 memakai Primary 100 (4,74:1) atau putih, **tidak boleh lebih terang dari Primary 200** (4,14:1).
 
 ### 6.9 Baris riwayat
@@ -212,6 +215,7 @@ Latar Text 500 `#1E1E1E`, teks putih (Paragraph 2), radius 12, melayang 16 dp di
 - **Indikator memuat:** `CircularProgressIndicator` Primary 500.
 
 ### 6.14 Chip filter
+*Catatan v1.2: chip filter di S1 mengikuti 13.4. Chip filter S6 tidak berubah.*
 Pil tinggi **~**36, Label 1 SemiBold. Aktif: isi Primary 500, teks putih. Tidak aktif: isi putih, garis Background 600, teks `textSecondary`. Deret dapat digulir ke samping. Dipakai di Beranda (Hari Ini, Besok, Lusa, Minggu Ini) dan Resep (kategori).
 
 ### 6.15 Pilihan penyimpanan dan satuan
@@ -227,12 +231,15 @@ Kartu radius 16, isi Background 300, padding 16. Judul (Subheading 2 SemiBold) d
 Lonceng 24 di title bar kanan beranda, area sentuh 48, titik Danger 600 **~**8 di pojok bila ada yang belum dibaca. Baris notifikasi: kartu 6.4 tanpa penanda kiri, judul Paragraph 2 SemiBold (belum dibaca) atau Medium (sudah dibaca), isi Label 1 `textSecondary`, waktu di kanan. Tombol Primer besar "Tandai Sudah Dibaca" tertambat di bawah.
 
 ### 6.19 Splash
+*Catatan v1.2: frame putih S0 mengikuti 13.10.*
 Frame 1: latar Primary 500, lingkaran garis besar samar (Primary 400, transparansi ~30%), logo di lingkaran Primary 100, nama "habisin" putih, pil tagline (isi Primary 600, teks putih), teks bawah Primary 100. Frame 2: latar putih, logo di lingkaran Primary 500, nama Heading 3 Bold, tagline Primary 500 SemiBold, indikator kemajuan Primary 500. Transisi memudar 250 ms.
 
 ### 6.20 Kartu resep dan kartu artikel
+*Catatan v1.2: grid kartu resep di S6 mengikuti 13.8 dan kartu resep di S3 mengikuti 13.7. Kartu artikel tidak berubah.*
 **Resep:** kartu radius 16, isi Background 300, foto atas (rasio **~**4:3, sudut atas 16), judul Paragraph 2 SemiBold maksimal 2 baris, baris info Label 1 `textSecondary` dengan ikon (bahan tersedia, durasi). Tanpa foto: penampung lingkaran Primary 100 berisi 🍽️. **Resep di S3** memakai kartu ini lebih kecil (lebar **~**160) dalam daftar tergulir. **Artikel:** baris kartu dengan gambar kiri (**~**88 × 88, radius 12), judul Paragraph 2 SemiBold (2 baris), ringkasan Label 1 `textSecondary` (2 baris), tanggal Label 1. Tanpa gambar: penampung Primary 100 berisi 📰.
 
 ### 6.21 Detail resep
+*Catatan v1.2: S6b mengikuti 13.9. Bagian ini tetap sebagai acuan umum untuk hal yang tidak diatur di 13.9.*
 Foto penuh lebar di atas, lembar putih naik dengan sudut atas 20 menutupi bagian bawah foto. Judul (Subheading 1 SemiBold), durasi (ikon jam + Label 1), ringkasan (Paragraph 2, tiga baris dengan "Selengkapnya"), pemilih segmen 6.7. **Baris bahan:** kartu 6.4 tanpa penanda kiri: ikon kategori, nama (Paragraph 2 SemiBold), info stok atau kebutuhan (Label 1 `textSecondary`), ikon di kanan: `check_circle` Primary 500 (tersedia) atau `cancel` Danger 600 (belum dimiliki). Ikon dan bentuknya berbeda, jadi status tidak hanya warna. Cara masak: daftar bernomor Paragraph 2, jarak antar langkah 12. Tombol Primer besar "Sudah Dimasak" tertambat di bawah.
 
 ### 6.22 Layar sukses (S4 Masak Sukses, S10 Login Sukses)
@@ -269,6 +276,8 @@ Kartu radius 16 berisi baris 56 dp: ikon (24, Text 500), judul Paragraph 2 Mediu
 | S15 Ubah Kata Sandi | Tiga kolom isian dengan tombol tampilkan, tombol Primer |
 | S17 Kebijakan Privasi | Title bar kembali, teks bergulir |
 
+*Catatan v1.2: untuk S0, S1, S12, S3, S6, dan S6b komponen yang berlaku ada di bagian 13, bukan di kolom "Komponen utama" di atas.*
+
 ## 8. Implementasi tema Flutter
 
 - `useMaterial3: true`, **`ColorScheme` dibuat eksplisit dari token** (bukan `ColorScheme.fromSeed`): `primary` = Primary 500, `onPrimary` = putih, `primaryContainer` = Primary 100, `onPrimaryContainer` = Primary 700, `surface` = putih, `onSurface` = Text 500, `error` = Danger 600, `outline` = Background 600.
@@ -292,7 +301,7 @@ Kartu radius 16 berisi baris 56 dp: ikon (24, Text 500), judul Paragraph 2 Mediu
 ## 11. Aturan untuk agen AI
 
 1. Jangan menulis hex, ukuran font, radius, atau jarak langsung di widget. Pakai token dan tema.
-2. Jangan menambah warna di luar palet kecuali `textSecondary` (`#666666`).
+2. Jangan menambah warna di luar palet kecuali `textSecondary` (`#666666`) dan token di 13.1.
 3. Jangan memakai gaya Display, Heading 1, Label 2, atau ukuran di bawah 12 px.
 4. Jangan memakai nama, logo, atau ilustrasi "Wastless". Logo Habisin diekspor dari Figma ke `assets/images/logo.png`.
 5. Jangan mengunduh font saat runtime. Jangan menambah paket ikon tanpa mencatatnya di `DECISIONS.md`.
@@ -303,9 +312,125 @@ Kartu radius 16 berisi baris 56 dp: ikon (24, Text 500), judul Paragraph 2 Mediu
 
 | Hal | Catatan |
 |---|---|
-| Radius, padding, dan ukuran bertanda **~** | Cek di Figma lalu perbarui bagian 4 dan 6 |
+| Radius, padding, dan ukuran bertanda **~** | Cek di Figma lalu perbarui bagian 4 dan 6. Nilai [~] di bagian 13 diperiksa pemilik lewat tangkapan layar HP |
 | Ikon peluncur Android (launcher icon) | Buat dari logo Figma. Sampai tersedia, gunakan lingkaran Primary 500 dengan huruf "H" putih |
 | Berkas font Poppins | Unduh dari sumber resmi (lisensi OFL) dan taruh di `assets/fonts/` |
 | Ekspor ikon SVG (opsional) | Hanya bila ingin ikon sama persis dengan referensi |
 | Ilustrasi bahan makanan | Sementara emoji. Ganti bila ada aset sendiri |
 | Lisensi kit referensi | Pastikan kit boleh dijadikan acuan. Cantumkan sumbernya di laporan |
+
+## 13. Penyelarasan Figma v1.2 (S0, S1, S12, S3, S6, S6b)
+
+### 13.0 Lingkup dan prioritas
+- Bagian ini berlaku **hanya** untuk: S0 Splash (frame putih), S1 Beranda (kartu hero dan daftar "Bahan Hampir Kedaluwarsa"), S12 Daftar Bahan, S3 Detail Bahan, S6 Resep (banner dan grid), S6b Detail Resep. Untuk layar dan komponen ini, **bagian 13 mengalahkan bagian lain dokumen ini dan Figma-PNG**. Untuk semua yang lain, bagian 1 sampai 12 tetap berlaku dan tidak boleh diubah.
+- Untuk layar-layar ini tampilan **mengikuti Figma**: kartu putih dengan bayangan, bukan abu datar (menyimpang dari bagian 1 dan 4 hanya di sini).
+- Tanda **[F]** = nilai persis dari ekspor kode Figma. Tanda **[~]** = perkiraan dari gambar Figma (ukuran dp = piksel gambar dibagi 2), boleh disetel setelah pemilik memeriksa tangkapan layar HP; catat nilai akhir di `DECISIONS.md`.
+- Keputusan pemilik: (1) teks 10 dan 11 px di Figma dinaikkan menjadi 12; (2) badge kuning memakai teks gelap; (3) teks sekunder di kartu memakai warna `ink` seperti Figma; (4) warna status mengikuti ambang PRD 10.2, bukan warna di Figma.
+- Larangan tetap: tidak ada hex, `fontSize`, radius, atau jarak literal di widget. Semua lewat token di `core/theme`. `check_tokens.ps1` harus tetap 0 temuan.
+- **Tidak boleh berubah** (selain yang tertulis di bagian 13): header Beranda, seksi Artikel (kartu dan detail), navigasi bawah dan tombol tengah, title bar dan chip filter S6, S5, S13, S7, S14, S15, S8, S9, S16, S2, S11, S4, dialog, snackbar, serta semua logika, data, API, dan skema.
+
+### 13.1 Token baru (tambahkan, jangan mengganti yang lama)
+Warna [F]:
+
+| Token | Nilai | Dipakai untuk |
+|---|---|---|
+| `ink` | `#0A2533` | Judul dan info kartu, nilai di kartu informasi |
+| `tileBg` | `#E6EBF2` | Latar kotak gambar bahan |
+| `badgeYellow` | `#F1C40F` | Badge status "Segera" |
+| `amber` | `#F39C12` | Teks "Hemat Rp" dan ikon banner Resep |
+| `chipIdleBg` | `#F1F5F5` | Chip filter tidak aktif |
+| `chipIdleBorder` | `#8A94A6` alfa 20% | Garis chip filter |
+| `shadowTint` | `#053336` alfa 10% | Bayangan kartu |
+
+Warna palet yang dipakai ulang: Primary 500, Danger 600, Success 600 `#229B29` (chip aktif Beranda), Background 200, Text 200, Text 100, `textSecondary`. Pengecualian untuk aturan 11.2: token di tabel ini sah dipakai.
+
+Gaya teks (Poppins):
+
+| Token | Ukuran / bobot | Dipakai untuk |
+|---|---|---|
+| `screenTitle` | 18 / 700 | Judul title bar |
+| `sectionTitle` | 16 / 700 | Judul seksi |
+| `sectionLink` | 13 / 700, Primary 500 | "Lihat Semua" |
+| `cardTitle` | 15 / 700, `ink` | Nama bahan di kartu |
+| `cardMeta` | 13 / 400, `ink` | Lokasi dan jumlah di kartu |
+| `badgeText` | 12 / 600 | Badge status |
+| `chipText` | 14 / 400 | Chip filter |
+| `heroLabel` | 12 / 400, Text 200 | Label kartu emisi |
+| `heroValue` | 20 / 700, Text 100 | Angka emisi |
+| `heroSave` | 16 / 500, `amber` | "+Hemat Rp ..." |
+| `detailName` | 16 / 700, `ink` | Nama di kartu atas S3 |
+| `detailLabel` | 14 / 400, `textSecondary` | Label kartu informasi S3 |
+| `detailValue` | 16 / 700, `ink` | Nilai kartu informasi S3 |
+
+Bentuk dan bayangan [F]: radius kartu 16, kotak gambar 8, chip 40, badge pil penuh. Bayangan kartu: warna `shadowTint`, blur 16, offset (0, 2), tanpa spread.
+
+### 13.2 Kartu bahan (S1, S12, S6b)
+Sebelum mengubah widget kartu bahan yang ada, cari semua pemakaiannya. Bila dipakai di layar lain (mis. Notifikasi), **buat widget baru** (`KartuBahanV2`) dan biarkan yang lama.
+
+[F] Kartu putih, radius 16, bayangan token, padding vertikal 16 dan horizontal 15, jarak antar kartu 12. **Tanpa garis penanda kiri dan tanpa isi abu.**
+- Kiri: kotak gambar 48 × 48, radius 8, isi `tileBg`. Gambar **kategori** (`assets/images/categories/<id>.png`) dengan `BoxFit.cover`, diklip radius 8. Bukan lingkaran.
+- Tengah (jarak 16 dari kotak): baris 1 nama (`cardTitle`, satu baris, elipsis), jarak 6, baris 2 lokasi simpan dan jumlah (`cardMeta`). **Lokasi dan jumlah berdampingan, rata kiri, dengan jarak tetap 16** (`Row` dengan `mainAxisSize.min`; tidak boleh ada `Spacer`, `Expanded`, atau `spaceBetween` di antara keduanya). Contoh: `Suhu Ruang    150 gr`. Teks satuan mengikuti yang sudah tampil di aplikasi (mis. "gram"), jangan diubah. **Satu baris dan jumlah tidak boleh terpotong**; bila sempit, lokasi yang boleh terpotong.
+- Kanan: badge status (13.3) **di tengah vertikal kartu**, rata kanan (permintaan pemilik v1.2.1; Figma menaruhnya rata atas). Seluruh isi baris (kotak gambar, kolom teks, badge) disejajarkan ke tengah vertikal. Seluruh kartu dapat diketuk menuju S3 (perilaku lama).
+- Beranda memakai susunan baris kedua yang sama dengan Daftar Bahan, supaya tidak terpotong seperti "250 gra…".
+
+### 13.3 Badge status
+[F] Pil penuh, isi solid, padding vertikal 4 dan horizontal 12, tanpa ikon, teks `badgeText`. Status dibedakan oleh teks, bukan hanya warna. Warna mengikuti ambang PRD 10.2:
+
+| Sisa hari | Teks | Isi | Warna teks |
+|---|---|---|---|
+| lewat | "Lewat N hari" | Danger 600 | putih |
+| 0 | "Hari ini" | Danger 600 | putih |
+| 1 | "Besok" | `badgeYellow` | `ink` |
+| 2 | "Lusa" | `badgeYellow` | `ink` |
+| lebih dari 2 | "N Hari Lagi" | Primary 500 | putih |
+
+Di Figma "Lusa" hijau. Di sini kuning karena ambang PRD (1 sampai 2 hari = Segera) disetujui pemilik. Tabel 2.3 tetap berlaku di layar lain.
+
+### 13.4 Chip filter Beranda (S1)
+[F] Pil radius 40, padding vertikal 9 dan horizontal 24, `chipText`, jarak antar chip 8, deret **dapat digulir ke samping** (chip terakhir boleh terpotong di tepi layar, itu disengaja). Aktif: isi Success 600, teks putih, bayangan blur 8 warna `#6AA3A6` alfa 10%. Tidak aktif: isi `chipIdleBg`, garis 1 dp `chipIdleBorder`, teks hitam. Label tetap dari PRD: Hari Ini, Besok, Lusa, Minggu Ini. Perilaku filter tidak berubah.
+
+### 13.5 S1 Beranda
+Yang diubah: kartu hero dan seksi "Bahan Hampir Kedaluwarsa". Padding horizontal halaman tidak berubah.
+
+**Kartu hero** (emisi dan rupiah **dipisah**, satu kartu dua bagian, lebar penuh halaman):
+- Bagian atas [F]: isi Primary 500, sudut atas radius 16, padding sekitar 12 [~]. Kiri lingkaran ikon 36 (isi Primary 100 alfa 30%, ikon `eco_outlined` putih). Di sebelahnya label "Total Emisi Karbon Berhasil Dicegah" (`heroLabel`) dan angka (`heroValue`), contoh "14,2 kg CO₂e". Hiasan lingkaran garis besar samar di kanan [~], tidak boleh menimpa teks.
+- Bagian bawah [F]: sudut bawah radius 16, isi `badgeYellow` alfa 10% di atas putih, padding 12 vertikal dan 25 horizontal. Kiri "+Hemat Rp 120.000" (`heroSave`). Kanan tombol pil "Lihat Detail": isi Background 200, garis 1 dp Text 200, padding 8 vertikal dan 12 horizontal, teks 12 `ink`.
+- Data dan tujuan "Lihat Detail" tidak berubah (total bulan berjalan dari bahan `cooked`, tujuan S5).
+
+**Seksi "Bahan Hampir Kedaluwarsa":** baris judul "Bahan Hampir Kedaluwarsa" (`sectionTitle`, **satu baris**, `Expanded`, elipsis bila terpaksa) dengan "Lihat Semua" (`sectionLink`) di kanan, jarak ke chip 7. Lalu chip filter (13.4), jarak 15 ke kartu pertama, lalu kartu bahan (13.2). Aturan daftar lama (urutan, jumlah) dipertahankan.
+
+### 13.6 S12 Daftar Bahan
+Title bar: tombol kembali kiri (ikon 16), judul "Daftar Bahan Makanan" (`screenTitle`, tengah). Kartu bahan (13.2) dengan margin horizontal 24 [F], jarak 12, ruang bawah cukup agar kartu terakhir tidak tertutup tombol. Tombol "Tambah Item +", keadaan kosong, dan perilaku lain **tidak diubah**.
+
+### 13.7 S3 Detail Bahan
+Padding horizontal halaman 16 [~]. Urutan:
+1. **Kartu atas:** kartu putih radius 16 dengan bayangan, padding 16. Kiri kotak gambar 76 × 76 radius 12, isi `tileBg`, garis 1 dp `chipIdleBorder` [~]. Kanan: nama (`detailName`) dan badge status (13.3) di kanan atas; di bawah nama, baris "280 gr    Rp17.000" (14, `textSecondary`, jarak 12). Format rupiah titik ribuan benar (Figma menulis "17.0000", salah ketik).
+2. **Kartu "Informasi Penyimpanan":** kartu putih radius 16 dengan bayangan, padding 20, judul `sectionTitle`. **Grid 2 kolom lebar sama**, jarak baris 16 dan kolom 16: baris 1 "Lokasi Simpan" dan "Tanggal Beli", baris 2 "Kedaluwarsa" dan "Potensi Emisi Karbon". Tiap sel: label (`detailLabel`) di atas, nilai (`detailValue`) di bawah, jarak 4, **rata kiri dan sejajar atas**, tinggi baris sama; nilai boleh membungkus di skala 1,3x tanpa merusak sejajar.
+   - Kedaluwarsa: "01 Nov 2026 (1 hari)" atau "(Lewat N hari)", warna menurut status (Danger 600, Warning 700 `#B78B02`, Primary 500). Bila tanggal perkiraan, tambah teks 12 "Perkiraan" di bawah nilai.
+   - Potensi Emisi: "~2,47 kg CO₂e" (awalan tilde, **tanpa** baris "Estimasi" terpisah), warna Danger 600 [~]. Bila tidak ada: "-".
+3. **"Inspirasi Masak Dari {nama}"** (`sectionTitle`) dengan "Lihat Semua" (`sectionLink`). Daftar tergulir ke samping, jarak 12. Kartu resep: lebar 200 [~], putih radius 16 dengan bayangan, padding 12; gambar rasio 4:3 radius 12; judul 14 / 700 `ink` maksimal 2 baris; baris info 12 `textSecondary` ikon 14: "N Bahan Tersedia" dan "20 mnt". Aturan pencocokan tidak berubah.
+4. **Tombol** (di dalam konten yang di-scroll, urutan lama): "Sudah Dimasak" Primer lebar penuh, tinggi 52, pil, ikon centang, teks 16 / 700 putih. Di bawahnya dua tombol sejajar sama lebar, jarak 12, tinggi 46: "Edit Detail" (putih, garis Primary 500, teks Primary 500) dan "Buang Bahan" (isi Danger 600, teks putih). Perilaku tombol tidak berubah. Menggantikan ukuran di 6.1a untuk layar ini.
+
+### 13.8 S6 Resep
+Yang diubah: banner dan grid. Title bar, ikon cari, chip filter kategori, dan navigasi bawah tidak berubah.
+- **Banner** "Wah, ada {n} resep cocok untuk stokmu!": isi `badgeYellow` alfa 15%, radius 12, padding 10 vertikal dan 12 horizontal, ikon yang sudah ada diwarnai `amber`, teks 13 / 500 `ink`. Menggantikan banner biru.
+- **Grid** dua kolom, padding horizontal halaman 20, jarak kolom dan baris 12. Kartu putih, radius 16, bayangan token, padding 8. Gambar rasio 16:10 radius 12 (penampung bila tak ada foto, seperti sekarang). Di bawahnya, padding 8: judul 14 / 700 `ink` maksimal 2 baris dan **selalu menyediakan tinggi dua baris** (judul satu baris tetap memakai tinggi dua baris), jarak 4, lalu "N Bahan Tersedia" (ikon `menu_book_outlined` 14) dan durasi "20 mnt" (ikon jam 14), 12 `textSecondary`, masing-masing satu baris.
+- **Tinggi kartu mengikuti isi.** Pakai `SliverGridDelegateWithFixedCrossAxisCount` dengan `mainAxisExtent` terhitung: tinggi gambar ((lebar kartu − 16) ÷ 1,6) + blok teks (dua baris judul + dua baris info + jarak, dikali `MediaQuery.textScalerOf(context).scale(1)`) + padding 16. **Tidak boleh ada overflow** (tanda kuning-hitam "BOTTOM OVERFLOWED") pada judul satu maupun dua baris, di skala font 1,0 dan 1,3; bila ada, itu berarti gagal. Beri sedikit ruang cadangan (sekitar 8 dp) di bawah baris info, tetapi **tidak boleh ada ruang kosong besar**.
+
+### 13.9 S6b Detail Resep
+- **Foto atas:** penuh lebar, tinggi 240 [~], `BoxFit.cover`, naik sampai di bawah status bar (app bar transparan, **tanpa teks "Detail Resep"**). Tombol kembali: lingkaran putih 40 berisi panah, kiri atas dalam area aman. Penampung bila tak ada foto.
+- **Lembar putih** menimpa bagian bawah foto 24 dp, sudut atas radius 24 [~], padding horizontal 20, ikut di-scroll bersama foto.
+- **Judul** (20 / 700 `ink`, membungkus) dan di kanan ikon jam dengan durasi (13, `textSecondary`). **Ringkasan** (14, `textSecondary`, maksimal 3 baris) diakhiri "Selengkapnya" (14 / 700, Primary 500). Saat dibuka: ringkasan penuh lalu blok **"Bahan dan takaran"**, daftar teks semua bahan resep (bahan katalog **dan** bumbu), satu baris per bahan: "nama" bila jumlah belum ada, atau "nama, jumlah satuan" bila ada. "Sembunyikan" menutupnya.
+- **Pemilih segmen** Bahan | Cara Masak: tinggi 48, pil, isi putih, garis 1 dp Primary 500. Aktif: isi Primary 500, teks putih 14 / 600. Tidak aktif: teks Primary 500 14 / 600 [~]. Dua segmen sama lebar di dalam wadah berpadding 4; segmen aktif adalah pil penuh (radius penuh) di dalam wadah. **Tidak boleh ada bagian yang terpotong**: tepi kiri dan kanan wadah maupun segmen tampak membulat penuh, juga di skala font 1,3 dan saat tab Cara Masak aktif. Menggantikan 6.7 untuk layar ini.
+- **Tab Bahan:** hanya bahan dengan `ingredient_id` (bahan katalog). **Bumbu (id null) tidak tampil sebagai kartu**, hanya di teks "Bahan dan takaran". Tiap bahan memakai kartu bahan (13.2) tanpa badge: gambar **kategori bahan itu sendiri** (bukan satu gambar untuk semua baris), nama (`cardTitle`), baris kedua: bila ada stok, lokasi dan jumlah stok dengan kedaluwarsa terdekat ("Chiller    800 gr"); bila tidak ada, "Belum Tersedia". Di kanan, **di tengah vertikal baris** (bukan rata atas), tiga kondisi: **cukup** = lingkaran 24 berisi centang putih (isi Primary 500); **stok kurang** = label pil kecil "Stok kurang" (isi `badgeYellow`, teks `ink`, `badgeText`) yang menggantikan lingkaran; **belum tersedia** = lingkaran 24 berisi silang putih (isi Danger 600) dengan baris kedua kartu "Belum Tersedia". Takaran resep tidak ditulis di kartu (lihat PRD 10.7). Urutan sesuai PRD 10.7.
+- **Tab Cara Masak:** tidak berubah.
+- **Tombol bawah** "Sudah Dimasak": Primer lebar penuh, tinggi 52, pil, ikon centang, teks 16 / 700, margin horizontal 20, melekat di bawah dengan latar putih dan padding area aman. Nonaktif: isi Background 600, teks Text 300 (logika aktif atau nonaktif tidak berubah).
+
+### 13.10 S0 Splash (frame putih)
+Hanya frame putih. Bila ada frame hijau, biarkan.
+- **Logo:** tampilkan `assets/images/logo.png` **apa adanya** (`Image.asset`), **tanpa** lingkaran atau latar yang digambar kode di belakangnya dan tanpa klip, diameter 101 dp [~]. Di belakangnya dua lingkaran halo digambar kode: diameter 146 (Primary 100 alfa 25%) dan 128 (Primary 100 alfa 60%) [~], sepusat. **Seluruh kelompok (halo, logo, tiga baris teks) berada di tengah vertikal layar**, di area di atas blok pemuatan, bukan menempel di atas layar atau di bawah status bar.
+- **Teks:** "Habisin" 36 / 700 `#1E1E1E`, tagline "Dapur Hemat, Bumi Selamat" 16 / 600 Primary 500, kalimat "Habisin sebelum basi, masak tanpa sisa." 14 / 400 `textSecondary`, rata tengah, jarak antar teks 8.
+- **Pemuatan:** ganti indikator lingkaran dengan **bilah linear** di sekitar 90% tinggi layar: lebar 120, tinggi 6, ujung membulat, trek `chipIdleBg`, isian Primary 500 (indeterminate). Di bawahnya "Memuat data bahan dapur..." 14 / 600 `textSecondary`. Logika splash tidak berubah.
+
+### 13.11 Catatan kontras (untuk pemilik)
+Mengikuti Figma menghasilkan pasangan warna di bawah 4,5:1: putih di atas Success 600 (chip aktif, sekitar 3,9:1) dan `amber` di atas krem (sekitar 2,3:1). Warna Figma dipertahankan atas permintaan pemilik. Bila sulit dibaca di HP, ganti `amber` ke Warning 800 `#936D01` dan chip aktif ke Primary 500.

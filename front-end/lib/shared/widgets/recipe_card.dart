@@ -4,7 +4,8 @@ import '../../core/dimens.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../data/repositories/recipe_repository.dart';
-import '../widgets/app_card.dart';
+import 'app_card.dart';
+import 'app_image.dart';
 
 /// Kartu resep 4:3 (design.md 6.20).
 class RecipeCard extends StatelessWidget {
@@ -33,15 +34,17 @@ class RecipeCard extends StatelessWidget {
             child: Container(
               color: AppColors.background400,
               alignment: Alignment.center,
-              child: Container(
-                width: AppSizes.touch,
-                height: AppSizes.touch,
-                alignment: Alignment.center,
-                decoration: const BoxDecoration(
-                  color: AppColors.primary100,
-                  shape: BoxShape.circle,
+              child: AppImage(
+                asset: recipe.image == null || recipe.image!.trim().isEmpty
+                    ? null
+                    : 'recipes/${recipe.image}',
+                width: double.infinity,
+                height: double.infinity,
+                placeholder: const AppImagePlaceholder(
+                  emoji: '🍽️',
+                  size: AppSizes.touch,
+                  semanticLabel: 'Resep',
                 ),
-                child: const Text('🍽️', style: TextStyle(fontSize: 24)),
               ),
             ),
           ),

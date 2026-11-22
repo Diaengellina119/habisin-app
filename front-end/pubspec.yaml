@@ -38,6 +38,10 @@ flutter:
 
   assets:
     - assets/seed/catalog.json
+    - assets/images/
+    - assets/images/categories/
+    - assets/images/recipes/
+    - assets/images/articles/
 
   fonts:
     - family: Poppins

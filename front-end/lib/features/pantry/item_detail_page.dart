@@ -3,8 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/providers.dart';
-import '../../core/calc.dart';
-import '../../core/constants.dart';
 import '../../core/dimens.dart';
 import '../../core/format.dart';
 import '../../core/theme/app_colors.dart';
@@ -15,11 +13,9 @@ import '../../shared/widgets/app_dialog.dart';
 import '../../shared/widgets/app_loading.dart';
 import '../../shared/widgets/app_page.dart';
 import '../../shared/widgets/app_snackbar.dart';
-import '../../shared/widgets/category_avatar.dart';
-import '../../shared/widgets/recipe_card.dart';
-import '../../shared/widgets/section_header.dart';
-import '../../shared/widgets/status_chip.dart';
+import '../../shared/widgets/kartu_resep_v2.dart';
 import '../recipes/cook_success_page.dart';
+import 'item_detail_v2.dart';
 
 /// S3 Detail Bahan (PRD 10.6).
 class ItemDetailPage extends ConsumerStatefulWidget {
@@ -102,45 +98,23 @@ class _ItemDetailPageState extends ConsumerState<ItemDetailPage> {
               AppSpacing.xxxl,
             ),
             children: [
-              _TopCard(item: value, categories: categories),
-              const SizedBox(height: AppSpacing.xxl),
-              const SectionHeader(title: 'Informasi Penyimpanan'),
-              const SizedBox(height: AppSpacing.md),
-              AppCard(
-                child: Column(
-                  children: [
-                    _InfoRow(
-                      label: 'Lokasi Simpan',
-                      value:
-                          AppConstants.storageLabels[value.storage] ?? value.storage,
-                    ),
-                    _Divider(),
-                    _InfoRow(
-                      label: 'Tanggal Beli',
-                      value: AppFormat.date(value.boughtAt),
-                    ),
-                    _Divider(),
-                    _InfoRow(
-                      label: 'Tanggal Kedaluwarsa',
-                      value:
-                          '${AppFormat.date(value.expiresAt)} (${daysLeftLabel(daysLeft(value.expiresAt, DateTime.now()))})',
-                    ),
-                    _Divider(),
-                    _InfoRow(
-                      label: 'Potensi Emisi Karbon',
-                      value: AppFormat.carbon(value.co2eKg),
-                      description: 'Estimasi',
-                    ),
-                  ],
-                ),
+              TopCardV2(
+                item: value,
+                categories: categories,
+                now: DateTime.now(),
               ),
+              const SizedBox(height: AppSpacing.xl),
+              StorageInfoCardV2(item: value, now: DateTime.now()),
               if (value.ingredientId != null) ...[
                 const SizedBox(height: AppSpacing.xxl),
-                _RecipeInspiration(ingredientId: value.ingredientId!),
+                _RecipeInspiration(
+                  ingredientId: value.ingredientId!,
+                  name: value.name,
+                ),
               ],
               if (value.isActive) ...[
                 const SizedBox(height: AppSpacing.xxl),
-                DetailActions(
+                DetailActionsV2(
                   busy: _busy,
                   onCooked: () => _markCooked(value),
                   onEdit: () => context.push('/edit/${value.id}'),
@@ -222,133 +196,11 @@ class DetailActions extends StatelessWidget {
   }
 }
 
-class _TopCard extends StatelessWidget {
-  const _TopCard({required this.item, required this.categories});
-
-  final PantryItem item;
-  final List<dynamic> categories;
-
-  @override
-  Widget build(BuildContext context) {
-    return AppCard(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          CategoryAvatar(
-            categoryId: item.categoryId,
-            categories: categories.cast(),
-            size: AppSizes.avatarMedium,
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(item.name, style: AppTextStyles.subheading1SemiBold),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  '${AppFormat.decimal(item.quantity)} ${item.unit}',
-                  style: AppTextStyles.paragraph2Secondary,
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  AppFormat.rupiah(item.priceIdr),
-                  style: AppTextStyles.paragraph2Medium,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          item.isActive
-              ? StatusChip(days: daysLeft(item.expiresAt, DateTime.now()))
-              : _StatusBadge(status: item.status),
-        ],
-      ),
-    );
-  }
-}
-
-class _StatusBadge extends StatelessWidget {
-  const _StatusBadge({required this.status});
-
-  final String status;
-
-  @override
-  Widget build(BuildContext context) {
-    final cooked = status == 'cooked';
-    final color = cooked ? AppColors.success800 : AppColors.danger700;
-    final background = cooked ? AppColors.success100 : AppColors.danger100;
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: AppSpacing.xs,
-      ),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(AppRadius.full),
-      ),
-      child: Text(
-        cooked ? 'Sudah Dimasak' : 'Terbuang',
-        style: AppTextStyles.label1SemiBold.copyWith(color: color),
-      ),
-    );
-  }
-}
-
-class _InfoRow extends StatelessWidget {
-  const _InfoRow({
-    required this.label,
-    required this.value,
-    this.description,
-  });
-
-  final String label;
-  final String value;
-  final String? description;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Text(label, style: AppTextStyles.paragraph2Secondary),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Flexible(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  value,
-                  textAlign: TextAlign.right,
-                  style: AppTextStyles.paragraph2SemiBold,
-                ),
-                if (description != null)
-                  Text(
-                    description!,
-                    style: AppTextStyles.label1Secondary,
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Divider extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) => const Divider(height: AppSpacing.md);
-}
-
 class _RecipeInspiration extends ConsumerWidget {
-  const _RecipeInspiration({required this.ingredientId});
+  const _RecipeInspiration({required this.ingredientId, required this.name});
 
   final int ingredientId;
+  final String name;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -368,22 +220,38 @@ class _RecipeInspiration extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SectionHeader(
-          title: 'Inspirasi Masak',
-        ),
-        const SizedBox(height: AppSpacing.md),
-        SizedBox(
-          height: AppSizes.recipeCardHeight,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            itemCount: matches.length,
-            separatorBuilder: (context, index) =>
-                const SizedBox(width: AppSpacing.md),
-            itemBuilder: (context, index) => RecipeCard(
-              data: matches[index],
-              width: AppSizes.recipeCardWidth,
-              onTap: () => context.push('/recipe/${matches[index].recipe.id}'),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Inspirasi Masak Dari $name',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.sectionTitle,
+              ),
             ),
+            const SizedBox(width: AppSpacing.sm),
+            Text('Lihat Semua', style: AppTextStyles.sectionLink),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.sectionCards),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (var i = 0; i < matches.length; i++) ...[
+                if (i > 0) const SizedBox(width: AppSpacing.md),
+                KartuResepV2(
+                  data: matches[i],
+                  width: AppSizes.recipeCardV2Width,
+                  padding: AppSpacing.md,
+                  aspectRatio: AppSizes.recipeImageAspect,
+                  onTap: () =>
+                      context.push('/recipe/${matches[i].recipe.id}'),
+                ),
+              ],
+            ],
           ),
         ),
       ],

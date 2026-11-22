@@ -148,6 +148,106 @@ acuan untuk WP berikutnya.
   ulang. Penanda hanya hidup selama form S2 terbuka dan menjadi `true` bila
   pengguna memilih tanggal lewat kalender.
 
+## UI-1 — Penyelarasan Figma v1.2
+
+- Token `AppColors.chipActiveShadow` (`#6AA3A6` alfa 10%) ditambahkan untuk
+  bayangan chip aktif S1 (design.md 13.4). Nama ini tidak tercantum di tabel
+  13.1, nhưng warnanya disebut eksplisit di 13.4. Token lama tidak diubah.
+- Alfa ditulis dalam hex: 20% = `0x33`, 10% = `0x1A` (`chipIdleBorder`,
+  `shadowTint`, `chipActiveShadow`).
+- Bayangan kartu dan chip ditempatkan di `core/theme/app_shadows.dart`
+  (`AppShadows.card`, `AppShadows.chipActive`) agar tidak ada angka literal di
+  widget.
+- Ukuran, jarak, dan radius turunan bagian 13 ditempatkan di `core/dimens.dart`
+  (`AppSizes`, `AppSpacing`, `AppRadius`) memakai nama baru; token lama tetap
+  dipertahankan.
+- Nilai **[~]** yang dipakai untuk S1: padding kartu hero 12
+  (`AppSpacing.heroPad`), diameter hiasan lingkaran hero 154
+  (`AppSizes.heroHalo`), padding horizontal bagian bawah hero 25
+  (`AppSpacing.headerPad`), dan jarak antar kartu 12 (`AppSpacing.md`). Nilai ini
+  perlu diperiksa pemilik lewat tangkapan layar HP.
+- Chip filter S1 memakai padding visual 9/24 sesuai 13.4, tetapi tetap dibungkus
+  `SizedBox(height: AppSizes.touch)` agar area sentuh 48 dp tetap terpenuhi.
+  Perilaku filter, label, dan urutan tidak berubah.
+- Nilai **[~]** yang dipakai untuk S3: padding halaman 16 (`AppSpacing.screen`),
+  garis kotak gambar atas 1 dp (`AppSizes.hairline`), warna Potensi Emisi
+  Danger 600, dan lebar kartu resep 200 (`AppSizes.recipeCardV2Width`). Perlu
+  diperiksa lewat tangkapan layar HP.
+- Label "Perkiraan" pada tanggal kedaluwarsa S3 ditampilkan bila
+  `ingredient_id != null`. Model `PantryItem` tidak menyimpan penanda eksplisit;
+  aturan ini mengikuti PRD 978 bahwa semua bahan katalog memakai tanggal
+  kedaluwarsa estimasi. Bahan manual tidak diberi label.
+- "Lihat Semua" pada seksi Inspirasi Masak S3 hanya tampil sebagai teks tautan,
+  tanpa navigasi baru, karena PRD 1233 tidak menentukan tujuan dan perilaku lama
+  tidak diubah.
+- Token `AppColors.bannerYellow` (`badgeYellow` alfa 15%) ditambahkan untuk
+  banner S6 (13.8). Nama ini tidak tercantum di tabel 13.1.
+- Padding horizontal grid S6 menjadi 20 dp dengan menambah 4 dp (`AppSpacing.xs`)
+  di dalam grid. Judul, ikon cari, dan chip filter tetap memakai padding 16 dp
+  karena 13.8 menyebut grid, bukan seluruh halaman.
+- Nilai **[~]** yang dipakai untuk S6b: foto 240 (`AppSizes.recipeHeroHeight`),
+  tumpang tindih dan radius atas lembar 24 (`AppSpacing.sheetOverlap`,
+  `AppRadius.sheetBorder`), padding horizontal lembar 20 (`AppSpacing.xl`),
+  tinggi segmen 48 (`AppSizes.touch`), dan teks segmen 14 / 600
+  (`AppTextStyles.paragraph2SemiBold`). Perlu diperiksa lewat tangkapan layar HP.
+- Sesuai 13.9, bumbu (`ingredient_id` null) tidak dibuat kartu. Bumbu tetap tampil
+  di blok teks "Bahan dan takaran" yang muncul saat ringkasan dibuka, mengikuti
+  urutan `detail.rows`. Tombol "Sembunyikan" menutup blok itu.
+- Gambar tiap kartu bahan S6b diambil dari kategori **bahan itu sendiri** lewat
+  `ingredientsProvider(null)` (`_IngredientRowV2._categoryId`). Bila bahan tidak
+  ada di katalog, dipakai kategori stok; bila stok juga tidak ada, jatuh ke
+  kategori 1 yang menampilkan penampung emoji tanpa crash.
+- Lembar putih menimpa foto 24 dp memakai `Stack` (foto 240 dp, lembar mulai pada
+  `240 - 24`). `EdgeInsets` negatif tidak dipakai karena Flutter menolaknya;
+  pendekatan ini menghasilkan foto tampak 216 dp dengan sudut lembar tetap
+  menimpa gambar, sesuai 13.9.
+- Nilai **[~]** yang dipakai untuk S0: logo 101 (`AppSizes.splashLogo`), halo
+  146 dan 128 (`AppSizes.splashHaloOuter/Inner`), pusat blok logo 41% tinggi
+  (`AppSizes.splashContentHeightFactor = 0.82` pada `Align(heightFactor: ...)`),
+  bilah pemuatan di 90% (`AppSizes.splashProgressTop`), dan ukuran bilah 120×6.
+- Pemeriksaan piksel `assets/images/logo.png` (451×372, ARGB): huruf **H** berwarna
+  hijau tua `#13783E` (sama dengan Primary 500) di atas latar transparan; tidak
+  ada latar lingkaran di dalam berkas. Karena berkasnya bukan persegi, dipakai
+  `Image.asset(width: 101, height: 101, fit: BoxFit.contain)` agar tidak
+  terdistorsi dan tidak terklip. Hanya dua halo yang digambar kode di belakangnya.
+- Frame hijau S0 sengaja tidak diubah, sesuai catatan 13.10 "Bila ada frame hijau,
+  biarkan". Perilaku splash (waktu, bootstrap, navigasi) tidak berubah.
+
+## UI-2 — Perbaikan tampilan setelah pemeriksaan HP
+
+- Nilai **[~]** yang disetel di UI-2: ruang cadangan di bawah baris info kartu
+  grid S6 = 8 dp (`AppSizes.recipeCardInfoReserve`, design.md 13.8 "sekitar 8
+  dp"). Perlu diperiksa pemilik lewat tangkapan layar HP.
+- S0 kini menengahkan kelompok logo di area di atas blok pemuatan memakai
+  `Spacer`/`_LogoBlock`/`Spacer`/`SizedBox(loadingArea)`; blok bilah tetap di
+  90% tinggi lewat `AppSizes.splashProgressTop`. Token lama
+  `AppSizes.splashContentHeightFactor = 0.82` tidak dipakai lagi tetapi sengaja
+  dibiarkan agar token lama tidak dihapus.
+- Kartu bahan S1/S12 memakai `Row(mainAxisSize: MainAxisSize.min)` dengan
+  `Flexible` hanya pada lokasi, jarak tetap 16 (`AppSpacing.metaGap`); jumlah
+  tidak menyusut. `KartuBahanV2` juga dipakai S6b, sehingga perubahan
+  `crossAxisAlignment` ke tengah sekaligus menengahkan lingkaran centang/silang
+  sesuai 13.9.
+- Judul grid S6 selalu menyediakan dua baris lewat `recipeTitleBlockHeight()`
+  dan `reserveTwoLineTitle` (default `false`, dinyalakan hanya di S6 agar kartu
+  S3 tidak berubah). Tinggi ini sudah mengikuti `textScaler`, jadi tidak
+  dikalikan ulang.
+- `design.md` yang berlaku adalah v1.2.2 dan menambahkan kondisi "Stok kurang"
+  pada 13.9, sedangkan `PROMPT_UI-2.md` merujuk v1.2.1 dan tidak memintanya.
+  Aturan penentuan "stok kurang" belum ada di model/data (hanya `isAvailable`),
+  sehingga membutuhkan perubahan logika. Atas pilihan pemilik, kondisi ini
+  **tidak dikerjakan** di UI-2 dan dilaporkan sebagai belum selesai.
+- Pemeriksaan aset: pada awal UI-2 `assets/images/recipes/ayam-tumis-kecap.jpg`
+  **tidak ada** (yang ada `ayam-kecap.jpg`). Seed menulis
+  `"image": "ayam-tumis-kecap.jpg"`, jalur kode `recipes/${recipe.image}` sudah
+  sesuai, dan folder `assets/images/recipes/` terdaftar di `pubspec.yaml`.
+  Sesuai instruksi, berkas tidak saya buat atau ganti nama; kartu memakai
+  penampung. Pemilik kemudian menambahkan `ayam-tumis-kecap.jpg` (736×736) dan
+  `salad-buah-sederhana.jpg` (736×1098). Setelah full restart, dump semantik HP
+  menunjukkan kartu dan foto S6b tanpa awalan penampung "Resep", jadi kedua
+  aset terbaca. Perubahan nama berkas lama (`ayam-kecap.jpg`, `rujak-buah.jpg`)
+  adalah milik pemilik dan tidak saya commit di UI-2.
+
 ## Deviasi pencatatan
 
 - `README` mencatat perintah `php artisan test`; bila basis data uji belum

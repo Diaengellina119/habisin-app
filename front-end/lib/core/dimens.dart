@@ -115,6 +115,8 @@ abstract final class AppSizes {
   static const iconInfo = 14.0;
   static const buttonMediumV2 = 46.0;
   static const recipeImageAspectV2 = 16 / 10;
+  /// Ruang cadangan kecil di bawah baris info kartu grid S6 (13.8).
+  static const recipeCardInfoReserve = 8.0;
   /// `Align(heightFactor: 0.82)` membuat pusat blok logo berada di 41% tinggi.
   static const splashContentHeightFactor = 0.82;
   /// Posisi bilah pemuatan sekitar 90% tinggi layar (13.10).

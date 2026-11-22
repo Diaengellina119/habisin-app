@@ -161,6 +161,7 @@ class _RecipesPageState extends ConsumerState<RecipesPage> {
                       data: items[index],
                       aspectRatio: AppSizes.recipeImageAspectV2,
                       padding: AppSpacing.sm,
+                      reserveTwoLineTitle: true,
                       onTap: () =>
                           context.push('/recipe/${items[index].recipe.id}'),
                     ),
@@ -187,19 +188,17 @@ double recipeGridExtent(BuildContext context) {
       2;
   final imageHeight =
       (cardWidth - (AppSpacing.sm * 2)) / AppSizes.recipeImageAspectV2;
-  // Tinggi baris alami font lebih besar dari fontSize. Memakai 1 menyebabkan
-  // RenderFlex overflow di HP (teramati 9,7 px pada skala teks 1,24).
-  // Faktor 1,35 juga memberi perkiraan ~190 dp pada skala 1,0 (design.md 13.8).
-  final titleHeight = AppTextStyles.recipeTitle.fontSize! *
-      (AppTextStyles.recipeTitle.height ?? 1.35) *
-      2;
-  final infoHeight = AppTextStyles.recipeInfo.fontSize! *
-      (AppTextStyles.recipeInfo.height ?? 1.35) *
-      2;
-  final gaps = AppSpacing.xs * 2;
+  // Judul selalu menyediakan dua baris (13.8); tinggi ini sudah mengikuti
+  // textScaler, jadi tidak dikalikan `scale` lagi.
+  final titleHeight = recipeTitleBlockHeight(context);
+  final infoStyle = AppTextStyles.recipeInfo;
+  final infoLine = infoStyle.fontSize! * (infoStyle.height ?? 1.4);
+  final infoBlock = (infoLine * 2 + AppSpacing.xs * 2) * scale;
   return imageHeight +
-      (titleHeight + infoHeight + gaps) * scale +
-      (AppSpacing.sm * 2);
+      titleHeight +
+      infoBlock +
+      (AppSpacing.sm * 2) +
+      AppSizes.recipeCardInfoReserve;
 }
 
 /// Banner resep S6 (design.md 13.8), menggantikan AppBanner biru hanya di sini.

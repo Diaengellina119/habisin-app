@@ -7,6 +7,15 @@ import '../../core/theme/app_text_styles.dart';
 import '../../data/repositories/recipe_repository.dart';
 import 'app_image.dart';
 
+/// Tinggi dua baris judul kartu resep S6, sudah mengikuti textScaler (13.8).
+double recipeTitleBlockHeight(BuildContext context) {
+  final style = AppTextStyles.recipeTitle;
+  return style.fontSize! *
+      (style.height ?? 1.4) *
+      2 *
+      MediaQuery.textScalerOf(context).scale(1);
+}
+
 /// Kartu resep untuk S3 (design.md 13.7) dan S6 (13.8).
 /// Widget lama `RecipeCard` tetap dipakai di luar kedua layar itu.
 class KartuResepV2 extends StatelessWidget {
@@ -17,6 +26,7 @@ class KartuResepV2 extends StatelessWidget {
     this.width,
     this.aspectRatio = AppSizes.recipeImageAspect,
     this.padding = AppSpacing.md,
+    this.reserveTwoLineTitle = false,
   });
 
   final RecipeWithMatch data;
@@ -24,10 +34,19 @@ class KartuResepV2 extends StatelessWidget {
   final double? width;
   final double aspectRatio;
   final double padding;
+  /// Grid S6 menyediakan tinggi dua baris judul agar satu dan dua baris
+  /// memakai ruang sama (design.md 13.8). Kartu S3 tidak memakainya.
+  final bool reserveTwoLineTitle;
 
   @override
   Widget build(BuildContext context) {
     final recipe = data.recipe;
+    final title = Text(
+      recipe.title,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: AppTextStyles.recipeTitle,
+    );
     final card = Material(
       color: AppColors.surface100,
       borderRadius: AppRadius.cardBorder,
@@ -74,12 +93,13 @@ class KartuResepV2 extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      recipe.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.recipeTitle,
-                    ),
+                    if (reserveTwoLineTitle)
+                      SizedBox(
+                        height: recipeTitleBlockHeight(context),
+                        child: title,
+                      )
+                    else
+                      title,
                     const SizedBox(height: AppSpacing.xs),
                     _InfoLine(
                       icon: Icons.menu_book_outlined,

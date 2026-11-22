@@ -43,6 +43,9 @@ front-end/ios/Flutter/.last_build_id
 # Arsip lama: front-end dulu bernama mobile/, berisi APK debug (disimpan, tidak di-track)
 mobile/
 
+# Cadangan database lokal (jangan di-commit)
+database/backup/
+
 # Log dan berkas sementara
 *.log
 *.tmp

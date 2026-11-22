@@ -44,22 +44,26 @@ class KartuResepV2 extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              AspectRatio(
-                aspectRatio: aspectRatio,
-                child: ClipRRect(
-                  borderRadius: AppRadius.fieldBorder,
-                  child: Container(
-                    color: AppColors.tileBg,
-                    child: AppImage(
-                      asset: recipe.image == null || recipe.image!.trim().isEmpty
-                          ? null
-                          : 'recipes/${recipe.image}',
-                      width: double.infinity,
-                      height: double.infinity,
-                      placeholder: const AppImagePlaceholder(
-                        emoji: '🍽️',
-                        size: AppSizes.touch,
-                        semanticLabel: 'Resep',
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: padding),
+                child: AspectRatio(
+                  aspectRatio: aspectRatio,
+                  child: ClipRRect(
+                    borderRadius: AppRadius.fieldBorder,
+                    child: Container(
+                      color: AppColors.tileBg,
+                      child: AppImage(
+                        asset:
+                            recipe.image == null || recipe.image!.trim().isEmpty
+                                ? null
+                                : 'recipes/${recipe.image}',
+                        width: double.infinity,
+                        height: double.infinity,
+                        placeholder: const AppImagePlaceholder(
+                          emoji: '🍽️',
+                          size: AppSizes.touch,
+                          semanticLabel: 'Resep',
+                        ),
                       ),
                     ),
                   ),

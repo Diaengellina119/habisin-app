@@ -44,27 +44,7 @@ class _RecipesPageState extends ConsumerState<RecipesPage> {
   }
 
   /// Tinggi kartu mengikuti isi (design.md 13.8).
-  double _gridExtent(BuildContext context) {
-    final scale = MediaQuery.textScalerOf(context).scale(1);
-    final width = MediaQuery.sizeOf(context).width;
-    final cardWidth = (width -
-            (AppSpacing.screen * 2) -
-            (AppSpacing.xs * 2) -
-            AppSpacing.md) /
-        2;
-    final imageHeight =
-        (cardWidth - (AppSpacing.sm * 2)) / AppSizes.recipeImageAspectV2;
-    final titleHeight = AppTextStyles.recipeTitle.fontSize! *
-        (AppTextStyles.recipeTitle.height ?? 1) *
-        2;
-    final infoHeight = AppTextStyles.recipeInfo.fontSize! *
-        (AppTextStyles.recipeInfo.height ?? 1) *
-        2;
-    final gaps = AppSpacing.xs * 2;
-    return imageHeight +
-        (titleHeight + infoHeight + gaps) * scale +
-        (AppSpacing.sm * 2);
-  }
+  double _gridExtent(BuildContext context) => recipeGridExtent(context);
 
   @override
   Widget build(BuildContext context) {
@@ -193,6 +173,33 @@ class _RecipesPageState extends ConsumerState<RecipesPage> {
       ),
     );
   }
+}
+
+/// Tinggi kartu grid S6 (design.md 13.8). Fungsi ini dipakai pengujian regresi
+/// agar perhitungan tidak terpisah dari widget yang memakainya.
+double recipeGridExtent(BuildContext context) {
+  final scale = MediaQuery.textScalerOf(context).scale(1);
+  final width = MediaQuery.sizeOf(context).width;
+  final cardWidth = (width -
+          (AppSpacing.screen * 2) -
+          (AppSpacing.xs * 2) -
+          AppSpacing.md) /
+      2;
+  final imageHeight =
+      (cardWidth - (AppSpacing.sm * 2)) / AppSizes.recipeImageAspectV2;
+  // Tinggi baris alami font lebih besar dari fontSize. Memakai 1 menyebabkan
+  // RenderFlex overflow di HP (teramati 9,7 px pada skala teks 1,24).
+  // Faktor 1,35 juga memberi perkiraan ~190 dp pada skala 1,0 (design.md 13.8).
+  final titleHeight = AppTextStyles.recipeTitle.fontSize! *
+      (AppTextStyles.recipeTitle.height ?? 1.35) *
+      2;
+  final infoHeight = AppTextStyles.recipeInfo.fontSize! *
+      (AppTextStyles.recipeInfo.height ?? 1.35) *
+      2;
+  final gaps = AppSpacing.xs * 2;
+  return imageHeight +
+      (titleHeight + infoHeight + gaps) * scale +
+      (AppSpacing.sm * 2);
 }
 
 /// Banner resep S6 (design.md 13.8), menggantikan AppBanner biru hanya di sini.

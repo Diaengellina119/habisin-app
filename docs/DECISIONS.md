@@ -275,3 +275,16 @@ acuan untuk WP berikutnya.
 - B2: tes transaksi ditaruh di `app_database_migration_test.dart` (bukan berkas
   baru) karena `sqflite_common_ffi` memakai satu jalur `habisin.db`; dua berkas
   tes yang memakainya bersamaan bisa saling menimpa saat `flutter test` paralel.
+- B3: simbol "½"/"¼" dipakai hanya untuk nilai tepat 0,5/0,25. Nilai lain
+  (mis. 2,5) mengikuti aturan "selain itu" di PRD 10.7, yaitu desimal berkoma
+  maksimal dua angka ("2,5").
+- B3: "{n} bahan" pada dialog dihitung dari jumlah baris stok yang benar-benar
+  dikurangi (`cookConfirmation`), bukan jumlah baris resep. Bila berat tidak
+  diketahui, dialog hanya menampilkan nama tanpa angka gram.
+- B3: design.md 13.9 tidak memuat label "N Bahan Tersedia" di S6b, jadi label
+  itu tidak ditambahkan. Di S6 dan kartu S3 label tersebut sudah berasal dari
+  `matchRecipe`; di S6b nilai `match` dipakai untuk status tombol.
+- B3: kartu S6b menampilkan stok total kandidat dalam `gr` bila ada lebih dari
+  satu kandidat; bila hanya satu, satuan aslinya dipertahankan. Lokasi pada
+  baris kedua mengikuti kandidat yang sama dengan nama yang ditampilkan
+  (terdekat kedaluwarsa).

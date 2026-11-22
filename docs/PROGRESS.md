@@ -12,7 +12,48 @@ Diperbarui: 2026-11-22
   tabel PRD 15.2 di `calc_test.dart`.
 - `PROMPT DATA-1` **Bagian B2 selesai**: transaksi "Sudah Dimasak" memakai
   `planCooking`, pecah baris, rollback, dan uji cadangan–pulihkan.
-- Berikutnya: **B3**, hanya setelah perintah "lanjut B3".
+- `PROMPT DATA-1` **Bagian B3 selesai**: tampilan S6b, takaran, dialog gram, dan
+  apresiasi S4; bukti HP dicatat di bawah.
+- Berikutnya: **tidak ada** dalam paket DATA-1. Menunggu pemeriksaan tangkapan
+  layar pengguna dan perintah berikutnya.
+
+## DATA-1 — Bagian B3 (tampilan Detail Resep)
+
+Selesai:
+
+- `front-end/lib/core/format.dart`: `recipeAmount` dan `recipeIngredientLine`
+  untuk blok "Bahan dan takaran"; tes di `front-end/test/format_test.dart`.
+- `front-end/lib/data/repositories/recipe_repository.dart`: `RecipeIngredientStatus`
+  kini memuat semua kandidat (utama + pengganti), `matchRow`, urutan cukup →
+  kurang → belum tersedia, serta `RecipeDetail.hasCookableStock`.
+- `front-end/lib/features/recipes/recipe_detail_v2.dart`: kartu S6b memakai nama
+  dan kategori kandidat terdekat, stok total kandidat, dan tiga penanda
+  (centang / pil "Stok kurang" / silang).
+- `front-end/lib/data/repositories/catalog_repository.dart`: `recipesContainingIngredient`
+  mencakup `alt_ingredient_ids` untuk "Inspirasi Masak" S3.
+- `front-end/lib/core/calc.dart` + `recipe_detail_page.dart`: dialog "Kurangi
+  stok untuk {n} bahan?" menampilkan nama dan gram (`cookConfirmation`), tombol
+  nonaktif bila tidak ada baris cukup/kurang, apresiasi S4 menjumlahkan semua
+  `saved_*` bagian yang terpakai.
+- Tes: `format_test.dart` (5), `calc_test.dart` (3 kasus dialog),
+  `s6b_detail_v2_test.dart` (2 kasus kartu), `app_database_migration_test.dart`
+  (4 kasus status/alt), `cook_success_test.dart` (2 kasus apresiasi).
+
+Perintah uji:
+
+- `flutter analyze` → `No issues found!`
+- `flutter test` → 119 tes lulus (sebelumnya 103).
+- `php artisan test` (PHP 8.3.33) → 8 tes, 23 assertion lulus.
+- `tool\check_tokens.ps1` → "Tidak ada pelanggaran token."
+- Secret scan → kosong.
+
+Belum selesai / diragukan:
+
+- Saya tidak bisa membaca PNG Figma di sesi ini; S6b dibuat dari teks PRD
+  10.6/10.7 dan design.md 13.9/13.2. Perlu pemeriksaan tangkapan layar pengguna.
+- Uji widget kartu memakai kanvas lebar karena font Ahem di `flutter test`
+  membuat "Stok kurang" artifisial terlalu lebar; potongan segmen tetap diuji
+  pada 360 dp / 1,3x.
 
 ## DATA-1 — Bagian B2 (transaksi Sudah Dimasak)
 

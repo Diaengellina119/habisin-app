@@ -18,6 +18,29 @@ abstract final class AppFormat {
   static String number(num value) => _number.format(value);
   static String decimal(num value) => _decimal.format(value);
 
+  /// Jumlah takaran resep (PRD 10.7): bulat tanpa desimal, 0,5 → "½",
+  /// 0,25 → "¼", selain itu maksimal dua desimal berkoma.
+  static String recipeAmount(num? quantity) {
+    if (quantity == null) return '';
+    final value = quantity.toDouble();
+    for (final (target, glyph) in [
+      (0.5, '½'),
+      (0.25, '¼'),
+    ]) {
+      if ((value - target).abs() < 1e-9) return glyph;
+    }
+    if ((value - value.round()).abs() < 1e-9) return '${value.round()}';
+    return _decimal.format((value * 100).round() / 100);
+  }
+
+  /// Satu baris "Bahan dan takaran": "nama" bila jumlah belum ada.
+  static String recipeIngredientLine(String name, num? quantity, String? unit) {
+    if (quantity == null) return name;
+    final amount = recipeAmount(quantity);
+    final satuan = unit?.trim() ?? '';
+    return satuan.isEmpty ? '$name, $amount' : '$name, $amount $satuan';
+  }
+
   /// Karbon 1–2 desimal dengan koma desimal.
   static String carbon(num? value) =>
       value == null ? '-' : '${_decimal.format(value)} kg CO₂e';

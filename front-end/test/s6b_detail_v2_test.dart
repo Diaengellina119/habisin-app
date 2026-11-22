@@ -104,5 +104,43 @@ void main() {
           .any((image) => image.asset == 'categories/2.png'),
       isTrue,
     );
+
+    // Lingkaran centang berada di tengah vertikal kartu (13.9).
+    final card = tester.getRect(find.byType(KartuBahanV2));
+    final centang = tester.getCenter(find.byIcon(Icons.check));
+    expect((centang.dy - card.center.dy).abs(), lessThan(1));
   });
+
+  for (final aktif in ['bahan', 'cara']) {
+    testWidgets('segmen S6b tab $aktif tidak terpotong pada 1,3x', (
+      tester,
+    ) async {
+      await pumpSempit(
+        tester,
+        Center(
+          child: SizedBox(
+            width: 320,
+            child: SegmentV2(selected: aktif, onChanged: (_) {}),
+          ),
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+      final wadah = tester.getRect(find.byType(SegmentV2));
+      final segmen = tester.widgetList<InkWell>(
+        find.descendant(
+          of: find.byType(SegmentV2),
+          matching: find.byType(InkWell),
+        ),
+      );
+      expect(segmen.length, 2);
+      final kiri = tester.getRect(find.byWidget(segmen.first));
+      final kanan = tester.getRect(find.byWidget(segmen.last));
+      expect((kiri.width - kanan.width).abs(), lessThan(1));
+      expect(kiri.left - wadah.left, greaterThanOrEqualTo(4));
+      expect(wadah.right - kanan.right, greaterThanOrEqualTo(4));
+      expect(kiri.top, greaterThanOrEqualTo(wadah.top));
+      expect(kanan.bottom, lessThanOrEqualTo(wadah.bottom));
+    });
+  }
 }

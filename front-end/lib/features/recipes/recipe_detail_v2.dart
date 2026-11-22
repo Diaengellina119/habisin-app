@@ -220,12 +220,12 @@ class SegmentV2 extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       height: AppSizes.touch,
+      padding: const EdgeInsets.all(AppSpacing.xs),
       decoration: BoxDecoration(
         color: AppColors.surface100,
         borderRadius: AppRadius.chipPillBorder,
         border: Border.all(color: AppColors.primary500, width: AppSizes.hairline),
       ),
-      clipBehavior: Clip.antiAlias,
       child: Row(
         children: [
           for (final option in const ['bahan', 'cara']) ...[
@@ -237,8 +237,10 @@ class SegmentV2 extends StatelessWidget {
                   color: selected == option
                       ? AppColors.primary500
                       : AppColors.surface100,
+                  borderRadius: AppRadius.chipPillBorder,
                   child: InkWell(
                     onTap: () => onChanged(option),
+                    borderRadius: AppRadius.chipPillBorder,
                     child: Center(
                       child: Text(
                         option == 'bahan' ? 'Bahan' : 'Cara Masak',

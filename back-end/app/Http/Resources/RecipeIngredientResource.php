@@ -19,6 +19,7 @@ class RecipeIngredientResource extends JsonResource
             'name' => $this->name,
             'quantity' => $this->quantity,
             'unit' => $this->unit,
+            'alt_ingredient_ids' => $this->alt_ingredient_ids,
             'sort_order' => $this->sort_order,
         ];
     }

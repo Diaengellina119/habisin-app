@@ -73,6 +73,7 @@ erDiagram
         string name
         decimal quantity
         string unit
+        json alt_ingredient_ids
         smallint sort_order
     }
 

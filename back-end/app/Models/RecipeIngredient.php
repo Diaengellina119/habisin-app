@@ -11,7 +11,7 @@ class RecipeIngredient extends Model
 {
     use BumpsCatalogVersion, HasFactory;
 
-    protected $fillable = ['recipe_id', 'ingredient_id', 'name', 'quantity', 'unit', 'sort_order'];
+    protected $fillable = ['recipe_id', 'ingredient_id', 'name', 'quantity', 'unit', 'alt_ingredient_ids', 'sort_order'];
 
     protected function casts(): array
     {
@@ -19,6 +19,7 @@ class RecipeIngredient extends Model
             'recipe_id' => 'integer',
             'ingredient_id' => 'integer',
             'quantity' => 'float',
+            'alt_ingredient_ids' => 'array',
             'sort_order' => 'integer',
         ];
     }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:habisin/core/dimens.dart';
 import 'package:habisin/data/models/category.dart';
 import 'package:habisin/data/models/pantry_item.dart';
 import 'package:habisin/features/home/home_list_v2.dart';
@@ -49,6 +50,30 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('Besok'), findsOneWidget);
     expect(find.text('200 gr'), findsOneWidget);
+  });
+
+  testWidgets('baris kedua rata kiri jarak 16 dan badge di tengah vertikal', (
+    tester,
+  ) async {
+    await pumpSempit(
+      tester,
+      const KartuBahanV2(
+        categoryId: 1,
+        title: 'Bayam',
+        location: 'Chiller',
+        amount: '250 gr',
+        badgeDays: 1,
+      ),
+    );
+
+    final location = tester.getRect(find.text('Chiller'));
+    final amount = tester.getRect(find.text('250 gr'));
+    expect((amount.left - location.right).round(), AppSpacing.metaGap);
+    expect(location.top, amount.top);
+
+    final card = tester.getRect(find.byType(KartuBahanV2));
+    final badge = tester.getCenter(find.text('Besok'));
+    expect((badge.dy - card.center.dy).abs(), lessThan(1));
   });
 
   testWidgets('header seksi dan chip filter V2 tidak overflow pada 1,3x', (

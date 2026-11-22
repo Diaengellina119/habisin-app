@@ -141,7 +141,7 @@ class KartuBahanV2 extends StatelessWidget {
               horizontal: AppSpacing.cardHorizontal,
             ),
             child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Expanded(
                   child: Row(
@@ -185,8 +185,9 @@ class KartuBahanV2 extends StatelessWidget {
                             ),
                             const SizedBox(height: AppSpacing.xs2),
                             Row(
+                              mainAxisSize: MainAxisSize.min,
                               children: [
-                                Expanded(
+                                Flexible(
                                   child: Text(
                                     location,
                                     maxLines: 1,

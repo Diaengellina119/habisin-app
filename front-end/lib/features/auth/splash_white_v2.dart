@@ -14,22 +14,21 @@ class SplashWhiteFrameV2 extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final height = MediaQuery.sizeOf(context).height;
+    // Kelompok logo berada di tengah area di atas blok pemuatan (13.10).
+    final loadingArea = height * (1 - AppSizes.splashProgressTop);
     return ColoredBox(
       color: AppColors.surface100,
-      child: Stack(
+      child: Column(
         children: [
-          Positioned.fill(
-            child: Align(
+          const Spacer(),
+          const _LogoBlock(),
+          const Spacer(),
+          SizedBox(
+            height: loadingArea,
+            child: const Align(
               alignment: Alignment.topCenter,
-              heightFactor: AppSizes.splashContentHeightFactor,
-              child: const _LogoBlock(),
+              child: _LoadingBlock(),
             ),
-          ),
-          Positioned(
-            left: 0,
-            right: 0,
-            top: height * AppSizes.splashProgressTop,
-            child: const _LoadingBlock(),
           ),
         ],
       ),

@@ -53,6 +53,7 @@ CREATE TABLE catalog_recipe_ingredients (
   name TEXT NOT NULL,
   quantity REAL,
   unit TEXT,
+  alt_ingredient_ids TEXT,
   sort_order INTEGER NOT NULL DEFAULT 0
 );
 

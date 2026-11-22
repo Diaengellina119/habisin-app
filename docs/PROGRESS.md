@@ -1,13 +1,58 @@
 # Catatan Perkembangan
 
-Diperbarui: 2026-11-17
+Diperbarui: 2026-11-22
 
 ## Status ringkas
 
-- Cabang kerja: `feat/align-v2.2`.
-- WP-0 (audit dan keputusan awal): **selesai**.
-- WP-1 (struktur repo dan kebersihan): **selesai kecuali uji `flutter run` ke HP**.
-- WP berikutnya: **WP-2** (database dan seed). Belum dimulai.
+- Cabang kerja: `feat/align-v4.1`.
+- WP-0/WP-1: selesai (catatan lama di bawah dipertahankan apa adanya).
+- `PROMPT DATA-1` **Bagian A selesai**: A1–A7, termasuk seeder MySQL yang
+  dijalankan setelah konfirmasi pemilik.
+- Berikutnya: **B1** (hitungan dan tes), hanya setelah perintah "lanjut B1".
+
+## DATA-1 — Bagian A (skema, seed, API, SQLite lokal, model, tes)
+
+Selesai:
+
+- A1: `database/sync-seed.ps1` disalin ke backend dan front-end; hash SHA-256
+  ketiga berkas seed sama; versi 3, 5/25/25/15/88/5.
+- A2: migrasi baru `2026_11_22_000001_add_alt_ingredient_ids_to_recipe_ingredients_table.php`
+  dijalankan di MySQL; cast `array`, resource, dan validasi ditambahkan;
+  `mysql_schema.sql`, `ERD.md`, dan `sqlite_local.sql` diperbarui.
+- A3: `CatalogSeeder` memakai `DB::transaction` + `upsert` berdasarkan `id`;
+  hanya `recipe_ingredients` yang dikosongkan. Seeder dijalankan dua kali
+  setelah konfirmasi; hitungan identik.
+- A4: SQLite naik ke versi skema 3; `onUpgrade` menambah kolom bila belum ada
+  dan memuat ulang katalog dari seed dengan UPSERT `ON CONFLICT(id) DO UPDATE`.
+- A5: `RecipeIngredient` membaca `quantity` dan `altIngredientIds` secara
+  toleran (angka, teks, JSON, nilai rusak → `null`).
+- A6: tes validasi API (6 kasus), tes parse Dart, dan tes migrasi SQLite
+  (upgrade dua kali) ditambahkan. `sqflite_common_ffi` menjadi dev dependency,
+  dicatat di `DECISIONS.md`.
+- A7: MySQL dan SQLite: recipes 15, recipe_ingredients 88 (26 kartu/62 teks),
+  versi katalog 3, bahan tanpa resep 0. `users`/`pantry_items`/stok `active`
+  tetap 4/4/2 di MySQL dan 3 di tes SQLite.
+
+Cadangan dibuat sebelum perubahan DB:
+`database/backup/mysql_before_data1.sql` (49.085 byte) dan
+`database/backup/habisin_before_data1.db` (98.304 byte). Folder ini diabaikan
+git.
+
+Perintah uji:
+
+- `php artisan migrate` → 1 migrasi baru DONE.
+- `php artisan db:seed --class=CatalogSeeder` → DONE, dijalankan dua kali.
+- `php artisan test` (PHP 8.3.33) → 8 tes, 23 assertion lulus.
+- `flutter analyze` → `No issues found!`
+- `flutter test` → 65 tes lulus.
+- `tool\check_tokens.ps1` → "Tidak ada pelanggaran token."
+- Secret scan `git ls-files | Select-String ...` → kosong.
+
+Belum selesai / diragukan:
+
+- Belum ada verifikasi visual di HP untuk perubahan data v3; B3 akan memuat
+  bukti layar.
+- B1/B2/B3 belum dikerjakan.
 
 ## WP-0 — Audit dan baseline
 

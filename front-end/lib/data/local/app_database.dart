@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
@@ -14,9 +15,9 @@ class AppDatabase {
 
   static final AppDatabase instance = AppDatabase._();
 
-  /// Versi 2: kolom pantry_items milik PRD 6.3 dipastikan ada untuk instalasi
-  /// lama. Isi katalog tetap mengikuti versi seed, bukan versi skema.
-  static const int _schemaVersion = 2;
+  /// Versi 3: kolom alt_ingredient_ids ditambahkan dan katalog v3 dimuat ulang.
+  /// Versi 2 memastikan kolom pantry_items milik PRD 6.3 ada untuk instalasi lama.
+  static const int _schemaVersion = 3;
 
   Future<Database>? _database;
   Future<void>? _initializing;
@@ -59,6 +60,9 @@ class AppDatabase {
       onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) {
           await _upgradeToV2(db);
+        }
+        if (oldVersion < 3) {
+          await _upgradeToV3(db);
         }
       },
       onCreate: (db, version) async {
@@ -117,6 +121,7 @@ class AppDatabase {
             name TEXT NOT NULL,
             quantity REAL,
             unit TEXT,
+            alt_ingredient_ids TEXT,
             sort_order INTEGER NOT NULL DEFAULT 0
           )
         ''');
@@ -230,6 +235,83 @@ class AppDatabase {
     );
   }
 
+  Future<Map<String, dynamic>> _loadBundledCatalog() async {
+    final raw = await rootBundle.loadString('assets/seed/catalog.json');
+    return jsonDecode(raw) as Map<String, dynamic>;
+  }
+
+  Future<int?> _getMetaIntOn(Database db, String key) async {
+    final rows = await db.query('app_meta', where: 'key = ?', whereArgs: [key]);
+    if (rows.isEmpty) return null;
+    return int.tryParse(rows.first['value'] as String? ?? '');
+  }
+
+  Future<void> _setMetaOn(Database db, String key, String value) async {
+    await db.insert(
+      'app_meta',
+      {'key': key, 'value': value},
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  /// Menambah kolom baru dan memuat ulang katalog bila versinya lebih rendah.
+  /// Kegagalan tidak menghapus katalog lama dan tidak menaikkan catalog_version.
+  Future<void> _upgradeToV3(Database db) async {
+    final info = await db.rawQuery(
+      'PRAGMA table_info(catalog_recipe_ingredients)',
+    );
+    final columns = info.map((row) => row['name']).whereType<String>().toSet();
+    if (!columns.contains('alt_ingredient_ids')) {
+      await db.execute(
+        'ALTER TABLE catalog_recipe_ingredients '
+        'ADD COLUMN alt_ingredient_ids TEXT',
+      );
+    }
+
+    try {
+      final catalog = await _loadBundledCatalog();
+      final seedVersion = catalog['version'];
+      if (seedVersion is! int) return;
+      final current = await _getMetaIntOn(db, AppConstants.metaCatalogVersion);
+      if (current != null && current >= seedVersion) return;
+
+      await replaceCatalog(catalog, target: db);
+      await _setMetaOn(
+        db,
+        AppConstants.metaBundledSeedVersion,
+        seedVersion.toString(),
+      );
+      await _setMetaOn(
+        db,
+        AppConstants.metaCatalogVersion,
+        seedVersion.toString(),
+      );
+    } catch (error) {
+      debugPrint('Gagal memuat ulang katalog saat upgrade: $error');
+    }
+  }
+
+  /// UPSERT berdasarkan id (PRD pengaman: bukan INSERT OR REPLACE).
+  Future<void> _upsertRows(
+    Transaction txn,
+    String table,
+    List<Map<String, dynamic>> rows,
+  ) async {
+    if (rows.isEmpty) return;
+    final columns = rows.first.keys.toList(growable: false);
+    final values = List.filled(columns.length, '?').join(', ');
+    final updates = columns
+        .where((column) => column != 'id')
+        .map((column) => '$column = excluded.$column')
+        .join(', ');
+    final sql =
+        'INSERT INTO $table (${columns.join(', ')}) VALUES ($values) '
+        'ON CONFLICT(id) DO UPDATE SET $updates';
+    for (final row in rows) {
+      await txn.rawInsert(sql, columns.map((column) => row[column]).toList());
+    }
+  }
+
   Future<String?> getMeta(String key) async {
     final db = await database;
     final rows = await db.query('app_meta', where: 'key = ?', whereArgs: [key]);
@@ -256,8 +338,7 @@ class AppDatabase {
   }
 
   Future<void> seedCatalogIfNeeded() async {
-    final raw = await rootBundle.loadString('assets/seed/catalog.json');
-    final data = jsonDecode(raw) as Map<String, dynamic>;
+    final data = await _loadBundledCatalog();
     final seedVersion = data['version'];
     if (seedVersion is! int) {
       throw const FormatException('Versi seed tidak valid');
@@ -285,7 +366,10 @@ class AppDatabase {
   }
 
   /// Ganti seluruh katalog dalam satu transaksi (PRD 4.2).
-  Future<void> replaceCatalog(Map<String, dynamic> data) async {
+  Future<void> replaceCatalog(
+    Map<String, dynamic> data, {
+    Database? target,
+  }) async {
     final version = data['version'];
     final categories = _list(data['categories']);
     final ingredients = _list(data['ingredients']);
@@ -304,86 +388,91 @@ class AppDatabase {
       throw const FormatException('Bentuk katalog tidak valid');
     }
 
-    final db = await database;
+    final db = target ?? await database;
     await db.transaction((txn) async {
-      await txn.delete('catalog_categories');
-      await txn.delete('catalog_ingredients');
-      await txn.delete('catalog_ingredient_units');
-      await txn.delete('catalog_recipes');
+      // Hanya tabel ini yang dikosongkan; tidak ada tabel lain yang merujuknya.
       await txn.delete('catalog_recipe_ingredients');
-      await txn.delete('catalog_articles');
 
-      for (final row in categories) {
-        await txn.insert('catalog_categories', {
-          'id': row['id'],
-          'name': row['name'],
-          'icon': row['icon'],
-          'sort_order': row['sort_order'] ?? 0,
-        });
-      }
-      for (final row in ingredients) {
-        await txn.insert('catalog_ingredients', {
-          'id': row['id'],
-          'category_id': row['category_id'],
-          'name': row['name'],
-          'icon': row['icon'],
-          'default_storage': row['default_storage'] ?? 'fridge',
-          'shelf_life_fridge_days': row['shelf_life_fridge_days'],
-          'shelf_life_freezer_days': row['shelf_life_freezer_days'],
-          'shelf_life_pantry_days': row['shelf_life_pantry_days'],
-          'standard_weight_kg': row['standard_weight_kg'],
-          'avg_price_per_kg_idr': row['avg_price_per_kg_idr'],
-          'emission_factor_kgco2e_per_kg':
-              row['emission_factor_kgco2e_per_kg'],
-          'source_note': row['source_note'],
-          'is_popular': (row['is_popular'] == true) ? 1 : 0,
-        });
-      }
-      for (final row in units) {
-        await txn.insert('catalog_ingredient_units', {
-          'id': row['id'],
-          'ingredient_id': row['ingredient_id'],
-          'unit': row['unit'],
-          'kg_per_unit': row['kg_per_unit'],
-          'source_note': row['source_note'],
-        });
-      }
-      for (final row in recipes) {
-        await txn.insert('catalog_recipes', {
-          'id': row['id'],
-          'category_id': row['category_id'],
-          'title': row['title'],
-          'summary': row['summary'],
-          'image': row['image'],
-          'steps_text': row['steps_text'],
-          'cook_time_minutes': row['cook_time_minutes'],
-          'source_note': row['source_note'],
-        });
-      }
-      for (final row in recipeIngredients) {
-        await txn.insert('catalog_recipe_ingredients', {
-          'id': row['id'],
-          'recipe_id': row['recipe_id'],
-          'ingredient_id': row['ingredient_id'],
-          'name': row['name'],
-          'quantity': row['quantity'],
-          'unit': row['unit'],
-          'sort_order': row['sort_order'] ?? 0,
-        });
-      }
-      for (final row in articles) {
-        await txn.insert('catalog_articles', {
-          'id': row['id'],
-          'title': row['title'],
-          'summary': row['summary'],
-          'body': row['body'],
-          'image': row['image'],
-          'source_name': row['source_name'],
-          'source_url': row['source_url'],
-          'published_at': row['published_at'],
-          'sort_order': row['sort_order'] ?? 0,
-        });
-      }
+      await _upsertRows(txn, 'catalog_categories', [
+        for (final row in categories)
+          {
+            'id': row['id'],
+            'name': row['name'],
+            'icon': row['icon'],
+            'sort_order': row['sort_order'] ?? 0,
+          },
+      ]);
+      await _upsertRows(txn, 'catalog_ingredients', [
+        for (final row in ingredients)
+          {
+            'id': row['id'],
+            'category_id': row['category_id'],
+            'name': row['name'],
+            'icon': row['icon'],
+            'default_storage': row['default_storage'] ?? 'fridge',
+            'shelf_life_fridge_days': row['shelf_life_fridge_days'],
+            'shelf_life_freezer_days': row['shelf_life_freezer_days'],
+            'shelf_life_pantry_days': row['shelf_life_pantry_days'],
+            'standard_weight_kg': row['standard_weight_kg'],
+            'avg_price_per_kg_idr': row['avg_price_per_kg_idr'],
+            'emission_factor_kgco2e_per_kg':
+                row['emission_factor_kgco2e_per_kg'],
+            'source_note': row['source_note'],
+            'is_popular': (row['is_popular'] == true) ? 1 : 0,
+          },
+      ]);
+      await _upsertRows(txn, 'catalog_ingredient_units', [
+        for (final row in units)
+          {
+            'id': row['id'],
+            'ingredient_id': row['ingredient_id'],
+            'unit': row['unit'],
+            'kg_per_unit': row['kg_per_unit'],
+            'source_note': row['source_note'],
+          },
+      ]);
+      await _upsertRows(txn, 'catalog_recipes', [
+        for (final row in recipes)
+          {
+            'id': row['id'],
+            'category_id': row['category_id'],
+            'title': row['title'],
+            'summary': row['summary'],
+            'image': row['image'],
+            'steps_text': row['steps_text'],
+            'cook_time_minutes': row['cook_time_minutes'],
+            'source_note': row['source_note'],
+          },
+      ]);
+      await _upsertRows(txn, 'catalog_recipe_ingredients', [
+        for (final row in recipeIngredients)
+          {
+            'id': row['id'],
+            'recipe_id': row['recipe_id'],
+            'ingredient_id': row['ingredient_id'],
+            'name': row['name'],
+            'quantity': row['quantity'],
+            'unit': row['unit'],
+            'alt_ingredient_ids': row['alt_ingredient_ids'] == null
+                ? null
+                : jsonEncode(row['alt_ingredient_ids']),
+            'sort_order': row['sort_order'] ?? 0,
+          },
+      ]);
+      await _upsertRows(txn, 'catalog_articles', [
+        for (final row in articles)
+          {
+            'id': row['id'],
+            'title': row['title'],
+            'summary': row['summary'],
+            'body': row['body'],
+            'image': row['image'],
+            'source_name': row['source_name'],
+            'source_url': row['source_url'],
+            'published_at': row['published_at'],
+            'sort_order': row['sort_order'] ?? 0,
+          },
+      ]);
 
       await txn.insert(
         'app_meta',

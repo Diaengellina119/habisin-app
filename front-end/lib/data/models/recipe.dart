@@ -1,3 +1,33 @@
+import 'dart:convert';
+
+double? _tolerantDouble(Object? value) {
+  if (value is num) return value.toDouble();
+  if (value is String) return double.tryParse(value.trim());
+  return null;
+}
+
+int? _tolerantInt(Object? value) {
+  if (value is int) return value;
+  if (value is num) return value.toInt();
+  if (value is String) return int.tryParse(value.trim());
+  return null;
+}
+
+Object? _decodeJsonText(String value) {
+  try {
+    return jsonDecode(value);
+  } catch (_) {
+    return null;
+  }
+}
+
+List<int>? _tolerantIntList(Object? value) {
+  if (value == null) return null;
+  final decoded = value is String ? _decodeJsonText(value) : value;
+  if (decoded is! List) return null;
+  return decoded.map(_tolerantInt).whereType<int>().toList();
+}
+
 class Recipe {
   const Recipe({
     required this.id,
@@ -67,6 +97,7 @@ class RecipeIngredient {
     this.ingredientId,
     this.quantity,
     this.unit,
+    this.altIngredientIds,
     this.sortOrder = 0,
   });
 
@@ -76,6 +107,7 @@ class RecipeIngredient {
   final String name;
   final double? quantity;
   final String? unit;
+  final List<int>? altIngredientIds;
   final int sortOrder;
 
   factory RecipeIngredient.fromMap(Map<String, Object?> map) => RecipeIngredient(
@@ -83,8 +115,9 @@ class RecipeIngredient {
         recipeId: map['recipe_id'] as int,
         ingredientId: map['ingredient_id'] as int?,
         name: map['name'] as String,
-        quantity: (map['quantity'] as num?)?.toDouble(),
+        quantity: _tolerantDouble(map['quantity']),
         unit: map['unit'] as String?,
+        altIngredientIds: _tolerantIntList(map['alt_ingredient_ids']),
         sortOrder: (map['sort_order'] as int?) ?? 0,
       );
 
@@ -93,8 +126,9 @@ class RecipeIngredient {
         recipeId: json['recipe_id'] as int,
         ingredientId: json['ingredient_id'] as int?,
         name: json['name'] as String,
-        quantity: (json['quantity'] as num?)?.toDouble(),
+        quantity: _tolerantDouble(json['quantity']),
         unit: json['unit'] as String?,
+        altIngredientIds: _tolerantIntList(json['alt_ingredient_ids']),
         sortOrder: (json['sort_order'] as int?) ?? 0,
       );
 
@@ -105,6 +139,9 @@ class RecipeIngredient {
         'name': name,
         'quantity': quantity,
         'unit': unit,
+        'alt_ingredient_ids': altIngredientIds == null
+            ? null
+            : jsonEncode(altIngredientIds),
         'sort_order': sortOrder,
       };
 }

@@ -256,3 +256,10 @@ acuan untuk WP berikutnya.
 - Halaman Lupa Sandi, Ubah Kata Sandi, Detail Artikel, dan Kebijakan Privasi
   belum memiliki frame Figma. Tata letaknya mengikuti komponen dan token
   design system yang sama.
+
+## DATA-1
+
+- A6: `sqflite_common_ffi` ditambahkan sebagai **dev dependency** agar tes
+  migrasi SQLite bisa dijalankan di `flutter test` memakai SQLite asli. Paket
+  tidak dipakai di aplikasi (runtime tetap `sqflite`), dan versi Flutter/Dart/
+  sqflite tidak dinaikkan.

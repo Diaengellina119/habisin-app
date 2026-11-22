@@ -263,3 +263,15 @@ acuan untuk WP berikutnya.
   migrasi SQLite bisa dijalankan di `flutter test` memakai SQLite asli. Paket
   tidak dipakai di aplikasi (runtime tetap `sqflite`), dan versi Flutter/Dart/
   sqflite tidak dinaikkan.
+- B2: bila satu baris stok muncul pada beberapa `CookStep` (kandidat pengganti
+  bertumpang tindih), gram yang dipakai dijumlahkan per `id` sebelum ditulis,
+  supaya total pengurangan tidak dobel. Bila salah satu langkah memakai berat
+  yang tidak diketahui, seluruh baris itu mengikuti perilaku lama (utuh
+  `cooked`).
+- B2: `used <= 0` (misalnya stok 0 kg) diabaikan tanpa mengubah baris. Gram
+  terpakai yang melebihi stok lebih dari galat 1e-6 memicu `ArgumentError`
+  di dalam transaksi, sehingga seluruh perubahan di-rollback; ini juga dipakai
+  sebagai uji rollback.
+- B2: tes transaksi ditaruh di `app_database_migration_test.dart` (bukan berkas
+  baru) karena `sqflite_common_ffi` memakai satu jalur `habisin.db`; dua berkas
+  tes yang memakainya bersamaan bisa saling menimpa saat `flutter test` paralel.

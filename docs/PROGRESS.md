@@ -10,7 +10,44 @@ Diperbarui: 2026-11-22
   dijalankan setelah konfirmasi pemilik.
 - `PROMPT DATA-1` **Bagian B1 selesai**: fungsi murni PRD 9.2 dan seluruh kasus
   tabel PRD 15.2 di `calc_test.dart`.
-- Berikutnya: **B2**, hanya setelah perintah "lanjut B2".
+- `PROMPT DATA-1` **Bagian B2 selesai**: transaksi "Sudah Dimasak" memakai
+  `planCooking`, pecah baris, rollback, dan uji cadangan–pulihkan.
+- Berikutnya: **B3**, hanya setelah perintah "lanjut B3".
+
+## DATA-1 — Bagian B2 (transaksi Sudah Dimasak)
+
+Selesai:
+
+- `front-end/lib/data/repositories/pantry_repository.dart`: `cookPlan` menulis
+  semua perubahan dalam satu transaksi SQLite. Stok habis/berat tidak
+  diketahui → `cooked` utuh; stok sebagian → baris asli tetap `active` dengan
+  sisa proporsional dan baris baru `cooked` berisi bagian terpakai. Harga
+  dibulatkan ke rupiah dan tidak negatif; `null` tetap `null`; galat desimal
+  kecil dibulatkan ke 0; tidak ada pembagian dengan nol.
+- Notifikasi: baris habis dibatalkan, baris asli yang tersisa dijadwalkan
+  ulang, baris cooked baru tidak dijadwalkan. Efek notifikasi dijalankan
+  setelah transaksi sukses.
+- `front-end/lib/data/repositories/recipe_repository.dart`: `cookRecipe`
+  sekarang memanggil `planCooking` + `cookPlan` (menggantikan pemilihan satu
+  stok terdekat per bahan yang lama).
+- `front-end/test/app_database_migration_test.dart`: 6 tes baru — habis,
+  sebagian, berat tidak diketahui, rollback saat gram melebihi stok,
+  integrasi `cookRecipe`, dan uji bolak-balik cadangan–pulihkan (PRD 4.5).
+- Tidak ada perubahan tampilan, skema, seed, atau API di B2.
+
+Perintah uji:
+
+- `flutter analyze` → `No issues found!`
+- `flutter test` → 103 tes lulus (sebelumnya 97).
+- `php artisan test` (PHP 8.3.33) → 8 tes, 23 assertion lulus.
+- `tool\check_tokens.ps1` → "Tidak ada pelanggaran token."
+- Secret scan → kosong.
+
+Belum selesai / diragukan:
+
+- B3 belum dikerjakan. Dialog konfirmasi, tombol nonaktif, teks apresiasi S4,
+  dan kondisi "Stok kurang" di detail resep adalah bagian tampilan (B3);
+  B2 hanya menyiapkan transaksi dan nilainya.
 
 ## DATA-1 — Bagian B1 (hitungan/resep/stok murni dan tes)
 

@@ -4,6 +4,14 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:habisin/core/constants.dart';
 import 'package:habisin/data/local/app_database.dart';
+import 'package:habisin/data/models/pantry_item.dart';
+import 'package:habisin/data/remote/api_client.dart';
+import 'package:habisin/data/repositories/backup_repository.dart';
+import 'package:habisin/data/repositories/catalog_repository.dart';
+import 'package:habisin/data/repositories/notification_repository.dart';
+import 'package:habisin/data/repositories/pantry_repository.dart';
+import 'package:habisin/data/repositories/recipe_repository.dart';
+import 'package:habisin/services/notification_service.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 const _oldCatalogTables = <String>[
@@ -41,6 +49,67 @@ Future<int> _count(Database db, String table, [String? where]) async {
       : 'SELECT COUNT(*) AS n FROM $table WHERE $where';
   final rows = await db.rawQuery(sql);
   return rows.first['n'] as int;
+}
+
+/// Notifikasi palsu: tidak memanggil plugin, hanya merekam aksi.
+class _RecordingNotifications extends NotificationService {
+  _RecordingNotifications(super.db);
+
+  final cancelled = <int>[];
+  final scheduled = <int>[];
+
+  void reset() {
+    cancelled.clear();
+    scheduled.clear();
+  }
+
+  @override
+  Future<void> cancelFor(int itemId) async {
+    cancelled.add(itemId);
+  }
+
+  @override
+  Future<void> scheduleFor(PantryItem item, DateTime now) async {
+    if (item.id != null) scheduled.add(item.id!);
+  }
+
+  @override
+  Future<void> cancelAll() async {}
+
+  @override
+  Future<void> rescheduleAll(List<PantryItem> items) async {
+    for (final item in items) {
+      if (item.isActive) await scheduleFor(item, DateTime.now());
+    }
+  }
+}
+
+Future<PantryItem> _seedItem(
+  Database db, {
+  required int ingredientId,
+  required double quantity,
+  required String unit,
+  required double? quantityKg,
+  int? priceIdr,
+  double? co2eKg,
+  DateTime? expiresAt,
+}) async {
+  final item = PantryItem(
+    userId: 1,
+    ingredientId: ingredientId,
+    name: 'Bahan $ingredientId',
+    categoryId: 1,
+    storage: 'fridge',
+    quantity: quantity,
+    unit: unit,
+    quantityKg: quantityKg,
+    priceIdr: priceIdr,
+    co2eKg: co2eKg,
+    boughtAt: DateTime(2026, 11, 1),
+    expiresAt: expiresAt ?? DateTime(2027, 11, 10),
+  );
+  final id = await db.insert('pantry_items', item.toMap());
+  return item.copyWith(id: id);
 }
 
 void main() {
@@ -141,5 +210,292 @@ void main() {
 
       await AppDatabase.instance.close();
     }
+  });
+
+  group('B2 — transaksi Sudah Dimasak', () {
+    final now = DateTime(2026, 11, 7);
+    late AppDatabase appDb;
+    late Database db;
+    late _RecordingNotifications notifications;
+    late NotificationRepository logs;
+    late PantryRepository pantry;
+
+    setUp(() async {
+      appDb = AppDatabase.instance;
+      final path =
+          '${await getDatabasesPath()}${Platform.pathSeparator}habisin.db';
+      final file = File(path);
+      if (file.existsSync()) file.deleteSync();
+      await appDb.initialize();
+      db = await appDb.database;
+      await db.delete('pantry_items');
+      await db.delete('notification_log');
+      notifications = _RecordingNotifications(appDb);
+      logs = NotificationRepository(appDb);
+      pantry = PantryRepository(appDb, notifications, logs);
+    });
+
+    tearDown(() async {
+      await appDb.close();
+    });
+
+    test('stok terpakai habis menjadi cooked utuh', () async {
+      final item = await _seedItem(
+        db,
+        ingredientId: 1,
+        quantity: 1,
+        unit: 'kg',
+        quantityKg: 0.5,
+        priceIdr: 20000,
+        co2eKg: 1.0,
+        expiresAt: DateTime(2026, 11, 10),
+      );
+      notifications.reset();
+
+      final cooked = await pantry.cookPlan(
+        1,
+        [(item: item, usedGrams: 500.0)],
+        now,
+      );
+
+      expect(cooked, hasLength(1));
+      expect(cooked.single.status, 'cooked');
+      expect(cooked.single.savedIdr, 20000);
+      expect(cooked.single.savedCo2eKg, 1.0);
+      final rows = await db.query('pantry_items', where: 'user_id = ?', whereArgs: [1]);
+      expect(rows, hasLength(1));
+      expect(rows.single['status'], 'cooked');
+      expect(rows.single['status_changed_at'], '2026-11-07T00:00:00');
+      expect(notifications.cancelled, [item.id]);
+      expect(notifications.scheduled, isEmpty);
+    });
+
+    test('stok terpakai sebagian dipecah dan total tetap sama', () async {
+      final item = await _seedItem(
+        db,
+        ingredientId: 2,
+        quantity: 2,
+        unit: 'kg',
+        quantityKg: 0.8,
+        priceIdr: 20000,
+        co2eKg: 1.0,
+        expiresAt: DateTime(2027, 11, 10),
+      );
+      notifications.reset();
+
+      final cooked = await pantry.cookPlan(
+        1,
+        [(item: item, usedGrams: 500.0)],
+        now,
+      );
+
+      expect(cooked, hasLength(1));
+      expect(cooked.single.status, 'cooked');
+      expect(cooked.single.savedIdr, 12500);
+      expect(cooked.single.savedCo2eKg, closeTo(0.625, 1e-9));
+      expect(cooked.single.quantityKg, closeTo(0.5, 1e-9));
+
+      final rows = await db.query(
+        'pantry_items',
+        where: 'user_id = ?',
+        whereArgs: [1],
+        orderBy: 'id ASC',
+      );
+      expect(rows, hasLength(2));
+      final remaining = rows.first;
+      expect(remaining['status'], 'active');
+      expect(remaining['quantity_kg'], closeTo(0.3, 1e-9));
+      expect(remaining['quantity'], closeTo(0.75, 1e-9));
+      expect(remaining['price_idr'], 7500);
+      expect(remaining['co2e_kg'], closeTo(0.375, 1e-9));
+
+      final portion = rows.last;
+      expect(portion['status'], 'cooked');
+      expect(portion['quantity_kg'], closeTo(0.5, 1e-9));
+      expect(portion['quantity'], closeTo(1.25, 1e-9));
+      expect(portion['price_idr'], 12500);
+      expect(portion['co2e_kg'], closeTo(0.625, 1e-9));
+      expect(portion['saved_idr'], 12500);
+      expect(portion['expires_at'], '2027-11-10');
+      expect(portion['bought_at'], '2026-11-01');
+      expect(portion['unit'], 'kg');
+
+      final totalKg = rows.fold<double>(
+        0,
+        (sum, row) => sum + (row['quantity_kg'] as num).toDouble(),
+      );
+      expect(totalKg, closeTo(0.8, 1e-9));
+      expect(notifications.scheduled, [item.id]);
+      expect(notifications.cancelled, isEmpty);
+    });
+
+    test('berat tidak diketahui memakai perilaku lama (utuh cooked)', () async {
+      final item = await _seedItem(
+        db,
+        ingredientId: 3,
+        quantity: 2,
+        unit: 'ikat',
+        quantityKg: null,
+      );
+      notifications.reset();
+
+      final cooked = await pantry.cookPlan(
+        1,
+        [(item: item, usedGrams: null)],
+        now,
+      );
+
+      expect(cooked, hasLength(1));
+      expect(cooked.single.savedIdr, 0);
+      expect(cooked.single.savedCo2eKg, 0.0);
+      expect(await _count(db, 'pantry_items'), 1);
+      final row = (await db.query('pantry_items')).single;
+      expect(row['status'], 'cooked');
+      expect(row['quantity_kg'], isNull);
+      expect(notifications.cancelled, [item.id]);
+      expect(notifications.scheduled, isEmpty);
+    });
+
+    test('kegagalan di tengah transaksi di-rollback', () async {
+      final a = await _seedItem(
+        db,
+        ingredientId: 4,
+        quantity: 1,
+        unit: 'kg',
+        quantityKg: 0.5,
+        priceIdr: 10000,
+        co2eKg: 1.0,
+      );
+      final b = await _seedItem(
+        db,
+        ingredientId: 5,
+        quantity: 1,
+        unit: 'kg',
+        quantityKg: 0.2,
+        priceIdr: 5000,
+        co2eKg: 0.5,
+      );
+      notifications.reset();
+
+      expect(
+        pantry.cookPlan(
+          1,
+          [
+            (item: a, usedGrams: 500.0),
+            (item: b, usedGrams: 9999.0),
+          ],
+          now,
+        ),
+        throwsArgumentError,
+      );
+
+      final rows = await db.query('pantry_items', where: 'user_id = ?', whereArgs: [1]);
+      expect(rows, hasLength(2));
+      for (final row in rows) {
+        expect(row['status'], 'active');
+        expect(row['saved_idr'], isNull);
+        expect(row['quantity'], 1.0);
+      }
+      expect(notifications.cancelled, isEmpty);
+      expect(notifications.scheduled, isEmpty);
+    });
+
+    test('cookRecipe memakai planCooking untuk resep dari katalog', () async {
+      await db.insert('catalog_recipes', {
+        'id': 9999,
+        'category_id': 1,
+        'title': 'Resep Uji B2',
+        'steps_text': 'Potong.\nMasak.',
+        'cook_time_minutes': 10,
+      });
+      await db.insert('catalog_recipe_ingredients', {
+        'id': 99990,
+        'recipe_id': 9999,
+        'ingredient_id': 2,
+        'name': 'Bahan Uji',
+        'quantity': 500,
+        'unit': 'gr',
+        'alt_ingredient_ids': null,
+        'sort_order': 0,
+      });
+      await _seedItem(
+        db,
+        ingredientId: 2,
+        quantity: 1,
+        unit: 'kg',
+        quantityKg: 0.8,
+        priceIdr: 20000,
+        co2eKg: 1.0,
+      );
+      final recipes = RecipeRepository(
+        CatalogRepository(appDb),
+        pantry,
+        logs,
+      );
+
+      final cooked = await recipes.cookRecipe(1, 9999, now: now);
+
+      expect(cooked, hasLength(1));
+      expect(cooked.single.savedIdr, 12500);
+      final rows = await db.query('pantry_items', where: 'user_id = ?', whereArgs: [1]);
+      expect(rows, hasLength(2));
+      expect(rows.where((row) => row['status'] == 'active'), hasLength(1));
+      expect(rows.where((row) => row['status'] == 'cooked'), hasLength(1));
+    });
+
+    test('cadangan lalu pulihkan mempertahankan baris hasil pecahan', () async {
+      final item = await _seedItem(
+        db,
+        ingredientId: 6,
+        quantity: 2,
+        unit: 'kg',
+        quantityKg: 0.8,
+        priceIdr: 20000,
+        co2eKg: 1.0,
+        expiresAt: DateTime(2027, 11, 10),
+      );
+      final cooked = await pantry.cookPlan(
+        1,
+        [(item: item, usedGrams: 500.0)],
+        now,
+      );
+      final before = await pantry.all(1);
+      expect(before, hasLength(2));
+
+      // Simulasikan pergi-pulang cadangan lewat format JSON PRD 4.5.
+      final payload = before
+          .map((entry) => entry.toBackupJson())
+          .map((raw) => Map<String, dynamic>.from(raw))
+          .toList();
+      final restored = payload
+          .map((raw) => PantryItem.fromJson(raw, userId: 1))
+          .toList();
+
+      final backup = BackupRepository(
+        appDb,
+        ApiClient(db: appDb),
+        pantry,
+        logs,
+        notifications,
+      );
+      await backup.restore(1, restored);
+
+      final after = await pantry.all(1);
+      expect(after, hasLength(before.length));
+      expect(
+        after.map((entry) => entry.status).toList(),
+        before.map((entry) => entry.status).toList(),
+      );
+      final afterCooked = after.where((entry) => entry.status == 'cooked').single;
+      expect(afterCooked.savedIdr, cooked.single.savedIdr);
+      expect(
+        afterCooked.savedCo2eKg,
+        closeTo(cooked.single.savedCo2eKg!, 1e-9),
+      );
+      expect(afterCooked.quantityKg, closeTo(0.5, 1e-9));
+      final afterActive = after.where((entry) => entry.status == 'active').single;
+      expect(afterActive.quantityKg, closeTo(0.3, 1e-9));
+      expect(afterActive.priceIdr, 7500);
+    });
   });
 }

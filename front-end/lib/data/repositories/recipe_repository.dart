@@ -167,7 +167,7 @@ class RecipeRepository {
     return chosen;
   }
 
-  /// Menandai satu stok terdekat untuk tiap bahan utama sebagai cooked.
+  /// Kurangi stok sesuai takaran resep memakai [planCooking] (PRD 9.3).
   Future<List<PantryItem>> cookRecipe(
     int userId,
     int recipeId, {
@@ -175,12 +175,11 @@ class RecipeRepository {
   }) async {
     final clock = now ?? DateTime.now();
     final rows = await _catalog.recipeIngredients(recipeId);
-    final items = await cookableItems(userId, rows, now: clock);
-    final ids = items
-        .map((item) => item.id)
-        .whereType<int>()
-        .toList(growable: false);
-    final changed = await _pantry.markCookedMany(userId, ids, clock);
+    if (rows.isEmpty) return const [];
+    final active = await _pantry.active(userId);
+    final steps = planCooking(rows, active);
+    if (steps.isEmpty) return const [];
+    final changed = await _pantry.cookPlan(userId, steps, clock);
     if (changed.isNotEmpty) {
       await _logs.syncExpiryLog(userId, clock);
     }

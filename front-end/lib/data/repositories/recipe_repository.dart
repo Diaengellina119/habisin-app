@@ -22,13 +22,35 @@ class RecipeIngredientStatus {
     required this.row,
     required this.isMain,
     this.stock,
+    this.candidates = const [],
+    this.match,
   });
 
   final RecipeIngredient row;
   final bool isMain;
   final PantryItem? stock;
 
+  /// Semua stok kandidat (bahan utama + pengganti), terdekat kedaluwarsa dulu.
+  final List<PantryItem> candidates;
+
+  /// Hasil [matchRow] untuk baris kartu; null pada bumbu.
+  final RowMatch? match;
+
   bool get isAvailable => !isMain || stock != null;
+
+  RowStatus get status =>
+      match?.status ?? (stock == null ? RowStatus.missing : RowStatus.enough);
+
+  /// Nama dan stok yang dipakai di kartu: kandidat dengan expiry terdekat.
+  PantryItem? get displayStock {
+    if (candidates.isEmpty) return stock;
+    final sorted = [...candidates]
+      ..sort((a, b) {
+        final byDate = a.expiresAt.compareTo(b.expiresAt);
+        return byDate != 0 ? byDate : (a.id ?? 0).compareTo(b.id ?? 0);
+      });
+    return sorted.first;
+  }
 }
 
 class RecipeDetail {
@@ -43,6 +65,11 @@ class RecipeDetail {
   final List<RecipeIngredient> rows;
   final RecipeMatch match;
   final List<RecipeIngredientStatus> statuses;
+
+  /// Tombol "Sudah Dimasak" aktif bila ada baris kartu cukup atau kurang
+  /// (PRD 9.3), bukan hanya baris cukup.
+  bool get hasCookableStock =>
+      statuses.any((status) => status.isMain && status.status != RowStatus.missing);
 }
 
 class RecipeRepository {
@@ -114,27 +141,32 @@ class RecipeRepository {
         statuses.add(RecipeIngredientStatus(row: row, isMain: false));
         continue;
       }
-      final stocks = active
-          .where((p) => p.ingredientId == row.ingredientId)
-          .toList()
+      // Kandidat = bahan utama dan penggantinya (PRD 10.7). Stok dihitung
+      // dari semua kandidat, nama/expiry diambil dari yang terdekat.
+      final ids = {row.ingredientId!, ...?row.altIngredientIds};
+      final stocks = active.where((p) => ids.contains(p.ingredientId)).toList()
         ..sort((a, b) => a.expiresAt.compareTo(b.expiresAt));
       statuses.add(
         RecipeIngredientStatus(
           row: row,
           isMain: true,
           stock: stocks.isEmpty ? null : stocks.first,
+          candidates: stocks,
+          match: matchRow(row, active, clock),
         ),
       );
     }
+    const urutan = [RowStatus.enough, RowStatus.short, RowStatus.missing];
     statuses.sort((a, b) {
       if (a.isMain != b.isMain) return a.isMain ? -1 : 1;
       if (a.isMain && b.isMain) {
-        final aStock = a.stock;
-        final bStock = b.stock;
-        if (aStock == null && bStock != null) return 1;
-        if (aStock != null && bStock == null) return -1;
-        if (aStock != null && bStock != null) {
-          return aStock.expiresAt.compareTo(bStock.expiresAt);
+        final statusA = urutan.indexOf(a.status);
+        final statusB = urutan.indexOf(b.status);
+        if (statusA != statusB) return statusA.compareTo(statusB);
+        final tanggalA = a.displayStock?.expiresAt;
+        final tanggalB = b.displayStock?.expiresAt;
+        if (tanggalA != null && tanggalB != null && tanggalA != tanggalB) {
+          return tanggalA.compareTo(tanggalB);
         }
       }
       return a.row.sortOrder.compareTo(b.row.sortOrder);

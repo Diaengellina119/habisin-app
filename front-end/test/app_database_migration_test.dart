@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:habisin/core/calc.dart';
 import 'package:habisin/core/constants.dart';
 import 'package:habisin/data/local/app_database.dart';
 import 'package:habisin/data/models/pantry_item.dart';
@@ -496,6 +497,188 @@ void main() {
       final afterActive = after.where((entry) => entry.status == 'active').single;
       expect(afterActive.quantityKg, closeTo(0.3, 1e-9));
       expect(afterActive.priceIdr, 7500);
+    });
+  });
+
+  group('B3 — status kartu dan Inspirasi Masak', () {
+    late AppDatabase appDb;
+    late Database db;
+    late RecipeRepository recipes;
+    late CatalogRepository catalog;
+
+    setUp(() async {
+      appDb = AppDatabase.instance;
+      final path =
+          '${await getDatabasesPath()}${Platform.pathSeparator}habisin.db';
+      final file = File(path);
+      if (file.existsSync()) file.deleteSync();
+      await appDb.initialize();
+      db = await appDb.database;
+      await db.delete('pantry_items');
+      await db.delete('notification_log');
+      final notifications = _RecordingNotifications(appDb);
+      final logs = NotificationRepository(appDb);
+      final pantry = PantryRepository(appDb, notifications, logs);
+      recipes = RecipeRepository(catalog = CatalogRepository(appDb), pantry, logs);
+    });
+
+    tearDown(() async {
+      await appDb.close();
+    });
+
+    Future<void> seedResepB3() async {
+      await db.insert('catalog_recipes', {
+        'id': 9997,
+        'category_id': 1,
+        'title': 'Resep Uji B3',
+        'steps_text': 'Potong.\nMasak.',
+        'cook_time_minutes': 10,
+      });
+      await db.insert('catalog_recipe_ingredients', {
+        'id': 99970,
+        'recipe_id': 9997,
+        'ingredient_id': 2,
+        'name': 'Bahan 2',
+        'quantity': 500,
+        'unit': 'gr',
+        'sort_order': 0,
+      });
+      await db.insert('catalog_recipe_ingredients', {
+        'id': 99971,
+        'recipe_id': 9997,
+        'ingredient_id': 3,
+        'name': 'Bahan 3',
+        'quantity': 500,
+        'unit': 'gr',
+        'sort_order': 1,
+      });
+      await db.insert('catalog_recipe_ingredients', {
+        'id': 99972,
+        'recipe_id': 9997,
+        'ingredient_id': 4,
+        'name': 'Bahan 4',
+        'quantity': 500,
+        'unit': 'gr',
+        'sort_order': 2,
+      });
+      await db.insert('catalog_recipe_ingredients', {
+        'id': 99973,
+        'recipe_id': 9997,
+        'ingredient_id': 5,
+        'name': 'Bahan 5 atau Bahan 6',
+        'quantity': 500,
+        'unit': 'gr',
+        'alt_ingredient_ids': '[6]',
+        'sort_order': 3,
+      });
+      await db.insert('catalog_recipe_ingredients', {
+        'id': 99974,
+        'recipe_id': 9997,
+        'name': 'Bumbu Uji',
+        'quantity': 1,
+        'unit': 'sdt',
+        'sort_order': 4,
+      });
+      await _seedItem(
+        db,
+        ingredientId: 2,
+        quantity: 800,
+        unit: 'gram',
+        quantityKg: 0.8,
+      );
+      await _seedItem(
+        db,
+        ingredientId: 3,
+        quantity: 200,
+        unit: 'gram',
+        quantityKg: 0.2,
+      );
+      await _seedItem(
+        db,
+        ingredientId: 6,
+        quantity: 300,
+        unit: 'gram',
+        quantityKg: 0.3,
+      );
+    }
+
+    test('status diurutkan cukup, kurang, belum tersedia; bumbu di belakang',
+        () async {
+      await seedResepB3();
+      final detail = await recipes.detail(
+        1,
+        9997,
+        now: DateTime(2026, 11, 7),
+      );
+
+      expect(detail, isNotNull);
+      final statuses = detail!.statuses.where((s) => s.isMain).toList();
+      expect(
+        statuses.map((s) => s.status).toList(),
+        [
+          RowStatus.enough,
+          RowStatus.short,
+          RowStatus.short,
+          RowStatus.missing,
+        ],
+      );
+      expect(statuses.last.row.ingredientId, 4);
+      expect(detail.statuses.last.isMain, isFalse);
+      expect(detail.match.available, 1);
+      expect(detail.hasCookableStock, isTrue);
+    });
+
+    test('kandidat pengganti dipakai untuk nama, stok, dan urutan', () async {
+      await seedResepB3();
+      final detail = await recipes.detail(
+        1,
+        9997,
+        now: DateTime(2026, 11, 7),
+      );
+      final alt = detail!.statuses.firstWhere((s) => s.row.ingredientId == 5);
+
+      expect(alt.candidates.map((item) => item.ingredientId), [6]);
+      expect(alt.displayStock?.name, 'Bahan 6');
+      expect(alt.match?.stockGrams, 300);
+      expect(alt.status, RowStatus.short);
+    });
+
+    test('Inspirasi Masak menemukan resep lewat utama maupun pengganti',
+        () async {
+      await seedResepB3();
+
+      final utama = await catalog.recipesContainingIngredient(2);
+      final pengganti = await catalog.recipesContainingIngredient(6);
+
+      expect(utama.map((recipe) => recipe.id), contains(9997));
+      expect(pengganti.map((recipe) => recipe.id), contains(9997));
+      expect(await catalog.recipesContainingIngredient(999), isEmpty);
+    });
+
+    test('detail tanpa stok tidak mengaktifkan tombol Sudah Dimasak', () async {
+      await db.insert('catalog_recipes', {
+        'id': 9996,
+        'category_id': 1,
+        'title': 'Resep Kosong',
+        'steps_text': 'Masak.',
+      });
+      await db.insert('catalog_recipe_ingredients', {
+        'id': 99960,
+        'recipe_id': 9996,
+        'ingredient_id': 7,
+        'name': 'Bahan 7',
+        'quantity': 100,
+        'unit': 'gr',
+        'sort_order': 0,
+      });
+
+      final detail = await recipes.detail(
+        1,
+        9996,
+        now: DateTime(2026, 11, 7),
+      );
+
+      expect(detail!.hasCookableStock, isFalse);
     });
   });
 }

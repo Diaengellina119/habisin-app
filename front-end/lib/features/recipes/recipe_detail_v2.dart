@@ -1,6 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
+import '../../core/calc.dart';
 import '../../core/constants.dart';
 import '../../core/dimens.dart';
 import '../../core/format.dart';
@@ -150,7 +151,11 @@ class RecipeDetailBodyV2 extends StatelessWidget {
                           const SizedBox(height: AppSpacing.sm),
                           for (final row in detail.rows) ...[
                             Text(
-                              _takeText(row.name, row.quantity, row.unit),
+                              AppFormat.recipeIngredientLine(
+                                row.name,
+                                row.quantity,
+                                row.unit,
+                              ),
                               style: AppTextStyles.paragraph2Secondary,
                             ),
                             const SizedBox(height: AppSpacing.xs),
@@ -200,12 +205,6 @@ class RecipeDetailBodyV2 extends StatelessWidget {
     );
   }
 
-  String _takeText(String name, double? quantity, String? unit) {
-    final amount = quantity == null
-        ? (unit ?? '').trim()
-        : '${AppFormat.decimal(quantity)} ${unit ?? ''}'.trim();
-    return amount.isEmpty ? name : '$name, $amount';
-  }
 }
 
 /// Pemilih segmen Bahan | Cara Masak (13.9). Widget lama tetap dipakai di luar
@@ -276,46 +275,94 @@ class _IngredientRowV2 extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final stock = status.stock;
+    final stock = status.displayStock;
+    final candidates = status.candidates;
     final categoryId = _categoryId(stock);
     final location = stock == null
         ? 'Belum Tersedia'
         : AppConstants.storageLabels[stock.storage] ?? stock.storage;
-    final amount = stock == null
-        ? ''
-        : '${AppFormat.decimal(stock.quantity)} ${stock.unit}';
 
     return KartuBahanV2(
       categoryId: categoryId,
       categories: categories,
-      title: status.row.name,
+      title: stock?.name ?? status.row.name,
       location: location,
-      amount: amount,
-      trailing: Container(
-        width: AppSizes.statusDot,
-        height: AppSizes.statusDot,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: stock == null ? AppColors.danger600 : AppColors.primary500,
-          shape: BoxShape.circle,
-        ),
-        child: Icon(
-          stock == null ? Icons.close : Icons.check,
-          size: AppSizes.iconSmall,
-          color: AppColors.surface100,
-        ),
-      ),
+      amount: _amount(candidates, status.match?.stockGrams),
+      trailing: _TrailingStatus(status: status.status),
     );
   }
 
+  /// Kategori mengikuti stok kandidat yang dipakai (PRD 10.7), bukan kategori
+  /// bahan utama resep bila penggantinya yang tersedia.
   int _categoryId(PantryItem? stock) {
+    if (stock != null) return stock.categoryId;
     final id = status.row.ingredientId;
     if (id != null) {
       for (final ingredient in ingredients) {
         if (ingredient.id == id) return ingredient.categoryId;
       }
     }
-    return stock?.categoryId ?? 1;
+    return 1;
+  }
+
+  String _amount(List<PantryItem> candidates, double? grams) {
+    if (candidates.isEmpty) return '';
+    if (candidates.length == 1) {
+      final only = candidates.single;
+      return '${AppFormat.decimal(only.quantity)} ${only.unit}';
+    }
+    if (grams != null) return '${AppFormat.decimal(grams)} gr';
+    final total = candidates.fold<double>(0, (sum, item) => sum + item.quantity);
+    return '${AppFormat.decimal(total)} ${candidates.first.unit}';
+  }
+}
+
+/// Tiga kondisi PRD 10.7: cukup, stok kurang, belum tersedia. Label "Stok
+/// kurang" menggantikan lingkaran centang/silang.
+class _TrailingStatus extends StatelessWidget {
+  const _TrailingStatus({required this.status});
+
+  final RowStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    if (status == RowStatus.short) {
+      return Semantics(
+        label: 'Stok kurang',
+        child: Container(
+          padding: const EdgeInsets.symmetric(
+            vertical: AppSpacing.badgeVertical,
+            horizontal: AppSpacing.badgeHorizontal,
+          ),
+          decoration: BoxDecoration(
+            color: AppColors.badgeYellow,
+            borderRadius: AppRadius.chipPillBorder,
+          ),
+          child: Text(
+            'Stok kurang',
+            style: AppTextStyles.badgeText.copyWith(color: AppColors.ink),
+          ),
+        ),
+      );
+    }
+    final missing = status == RowStatus.missing;
+    return Semantics(
+      label: missing ? 'Belum Tersedia' : 'Stok cukup',
+      child: Container(
+        width: AppSizes.statusDot,
+        height: AppSizes.statusDot,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: missing ? AppColors.danger600 : AppColors.primary500,
+          shape: BoxShape.circle,
+        ),
+        child: Icon(
+          missing ? Icons.close : Icons.check,
+          size: AppSizes.iconSmall,
+          color: AppColors.surface100,
+        ),
+      ),
+    );
   }
 }
 

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:habisin/core/calc.dart';
 import 'package:habisin/data/models/category.dart';
 import 'package:habisin/data/models/ingredient.dart';
 import 'package:habisin/data/models/pantry_item.dart';
@@ -109,6 +110,220 @@ void main() {
     final card = tester.getRect(find.byType(KartuBahanV2));
     final centang = tester.getCenter(find.byIcon(Icons.check));
     expect((centang.dy - card.center.dy).abs(), lessThan(1));
+  });
+
+  /// Font Ahem di `flutter test` membuat tiap huruf selebar `fontSize`, sehingga
+  /// label "Stok kurang" jauh lebih lebar daripada Poppins di HP. Uji kondisi
+  /// memakai kanvas lebar; uji potongan/segmen memakai [pumpSempit].
+  Future<void> pumpLebar(WidgetTester tester, Widget child) async {
+    tester.view.physicalSize = const Size(600, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(size: Size(600, 1200)),
+        child: MaterialApp(home: Scaffold(body: child)),
+      ),
+    );
+  }
+
+  RecipeDetail detailDengan(List<RecipeIngredientStatus> statuses) =>
+      RecipeDetail(
+        recipe: const Recipe(
+          id: 1,
+          categoryId: 1,
+          title: 'Tumis Ayam',
+          summary: 'Ringkasan resep',
+          stepsText: 'Tumis.',
+          cookTimeMinutes: 15,
+        ),
+        rows: const [],
+        match: (available: 1, total: 3, soonestDaysLeft: 2),
+        statuses: statuses,
+      );
+
+  testWidgets('tiga kondisi kartu: cukup, stok kurang, belum tersedia', (
+    tester,
+  ) async {
+    final cukup = PantryItem(
+      userId: 1,
+      ingredientId: 10,
+      name: 'Dada Ayam',
+      categoryId: 2,
+      storage: 'fridge',
+      quantity: 800,
+      unit: 'gr',
+      quantityKg: 0.8,
+      boughtAt: DateTime(2026, 11, 1),
+      expiresAt: DateTime(2026, 11, 10),
+    );
+    final kurang = PantryItem(
+      userId: 1,
+      ingredientId: 11,
+      name: 'Bayam',
+      categoryId: 1,
+      storage: 'fridge',
+      quantity: 200,
+      unit: 'gr',
+      quantityKg: 0.2,
+      boughtAt: DateTime(2026, 11, 1),
+      expiresAt: DateTime(2026, 11, 11),
+    );
+    final detail = detailDengan([
+      RecipeIngredientStatus(
+        row: const RecipeIngredient(
+          id: 1,
+          recipeId: 1,
+          name: 'Dada Ayam',
+          ingredientId: 10,
+          quantity: 500,
+          unit: 'gr',
+          sortOrder: 0,
+        ),
+        isMain: true,
+        stock: cukup,
+        candidates: [cukup],
+        match: (
+          status: RowStatus.enough,
+          stockGrams: 800,
+          soonestDaysLeft: 3,
+        ),
+      ),
+      RecipeIngredientStatus(
+        row: const RecipeIngredient(
+          id: 2,
+          recipeId: 1,
+          name: 'Bayam',
+          ingredientId: 11,
+          quantity: 500,
+          unit: 'gr',
+          sortOrder: 1,
+        ),
+        isMain: true,
+        stock: kurang,
+        candidates: [kurang],
+        match: (
+          status: RowStatus.short,
+          stockGrams: 200,
+          soonestDaysLeft: 4,
+        ),
+      ),
+      const RecipeIngredientStatus(
+        row: RecipeIngredient(
+          id: 3,
+          recipeId: 1,
+          name: 'Belum Ada',
+          ingredientId: 12,
+          quantity: 100,
+          unit: 'gr',
+          sortOrder: 2,
+        ),
+        isMain: true,
+        match: (
+          status: RowStatus.missing,
+          stockGrams: 0,
+          soonestDaysLeft: null,
+        ),
+      ),
+    ]);
+
+    await pumpLebar(
+      tester,
+      RecipeDetailBodyV2(
+        detail: detail,
+        categories: categories,
+        ingredients: ingredients,
+        tab: 'bahan',
+        expanded: false,
+        onTabChanged: (_) {},
+        onToggleSummary: () {},
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+    expect(find.byType(KartuBahanV2), findsNWidgets(3));
+    expect(find.byIcon(Icons.check), findsOneWidget);
+    expect(find.text('Stok kurang'), findsOneWidget);
+    expect(find.byIcon(Icons.close), findsOneWidget);
+    expect(find.text('Belum Tersedia'), findsOneWidget);
+    expect(find.text('Dada Ayam'), findsOneWidget);
+    expect(find.text('800 gr'), findsOneWidget);
+    expect(find.text('200 gr'), findsOneWidget);
+  });
+
+  testWidgets('nama, gambar, dan stok memakai kandidat pengganti', (tester) async {
+    final paha = PantryItem(
+      userId: 1,
+      ingredientId: 21,
+      name: 'Paha Ayam',
+      categoryId: 3,
+      storage: 'freezer',
+      quantity: 300,
+      unit: 'gr',
+      quantityKg: 0.3,
+      boughtAt: DateTime(2026, 11, 1),
+      expiresAt: DateTime(2026, 11, 8),
+    );
+    final dada = PantryItem(
+      userId: 1,
+      ingredientId: 20,
+      name: 'Dada Ayam',
+      categoryId: 2,
+      storage: 'fridge',
+      quantity: 500,
+      unit: 'gr',
+      quantityKg: 0.5,
+      boughtAt: DateTime(2026, 11, 1),
+      expiresAt: DateTime(2026, 11, 9),
+    );
+    final detail = detailDengan([
+      RecipeIngredientStatus(
+        row: const RecipeIngredient(
+          id: 4,
+          recipeId: 1,
+          name: 'Dada ayam atau paha ayam',
+          ingredientId: 20,
+          altIngredientIds: [21],
+          quantity: 500,
+          unit: 'gr',
+          sortOrder: 0,
+        ),
+        isMain: true,
+        stock: paha,
+        candidates: [dada, paha],
+        match: (
+          status: RowStatus.enough,
+          stockGrams: 800,
+          soonestDaysLeft: 1,
+        ),
+      ),
+    ]);
+
+    await pumpSempit(
+      tester,
+      RecipeDetailBodyV2(
+        detail: detail,
+        categories: categories,
+        ingredients: const [],
+        tab: 'bahan',
+        expanded: false,
+        onTabChanged: (_) {},
+        onToggleSummary: () {},
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Paha Ayam'), findsOneWidget);
+    expect(find.text('Dada ayam atau paha ayam'), findsNothing);
+    expect(find.text('800 gr'), findsOneWidget);
+    expect(find.text('Freezer'), findsOneWidget);
+    expect(
+      tester
+          .widgetList<AppImage>(find.byType(AppImage))
+          .any((image) => image.asset == 'categories/3.png'),
+      isTrue,
+    );
+    expect(find.byIcon(Icons.check), findsOneWidget);
   });
 
   for (final aktif in ['bahan', 'cara']) {

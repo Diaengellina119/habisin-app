@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import '../local/app_database.dart';
 import '../models/article.dart';
 import '../models/category.dart';
@@ -118,15 +120,35 @@ class CatalogRepository {
     return rows.map(RecipeIngredient.fromMap).toList();
   }
 
+  /// Resep yang memuat bahan ini sebagai utama ATAU pengganti (PRD 10.6).
   Future<List<Recipe>> recipesContainingIngredient(int ingredientId) async {
     final db = await _db.database;
-    final rows = await db.rawQuery('''
-      SELECT DISTINCT r.* FROM catalog_recipes r
-      INNER JOIN catalog_recipe_ingredients ri ON ri.recipe_id = r.id
-      WHERE ri.ingredient_id = ?
-      ORDER BY r.title ASC
-    ''', [ingredientId]);
-    return rows.map(Recipe.fromMap).toList();
+    final rows = await db.query(
+      'catalog_recipe_ingredients',
+      columns: ['recipe_id', 'ingredient_id', 'alt_ingredient_ids'],
+    );
+    final recipeIds = <int>{};
+    for (final row in rows) {
+      final recipeId = row['recipe_id'];
+      if (recipeId is! int) continue;
+      if (row['ingredient_id'] == ingredientId) {
+        recipeIds.add(recipeId);
+        continue;
+      }
+      if (_hasAlt(row['alt_ingredient_ids'], ingredientId)) {
+        recipeIds.add(recipeId);
+      }
+    }
+    if (recipeIds.isEmpty) return const [];
+    final semua = await recipes();
+    return semua.where((recipe) => recipeIds.contains(recipe.id)).toList();
+  }
+
+  bool _hasAlt(Object? raw, int ingredientId) {
+    if (raw == null) return false;
+    final decoded = raw is String ? jsonDecode(raw) : raw;
+    if (decoded is! List) return false;
+    return decoded.any((value) => value == ingredientId);
   }
 
   Future<List<Article>> articles() async {

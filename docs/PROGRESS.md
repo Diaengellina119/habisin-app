@@ -8,7 +8,40 @@ Diperbarui: 2026-11-22
 - WP-0/WP-1: selesai (catatan lama di bawah dipertahankan apa adanya).
 - `PROMPT DATA-1` **Bagian A selesai**: A1–A7, termasuk seeder MySQL yang
   dijalankan setelah konfirmasi pemilik.
-- Berikutnya: **B1** (hitungan dan tes), hanya setelah perintah "lanjut B1".
+- `PROMPT DATA-1` **Bagian B1 selesai**: fungsi murni PRD 9.2 dan seluruh kasus
+  tabel PRD 15.2 di `calc_test.dart`.
+- Berikutnya: **B2**, hanya setelah perintah "lanjut B2".
+
+## DATA-1 — Bagian B1 (hitungan/resep/stok murni dan tes)
+
+Selesai:
+
+- `front-end/lib/core/calc.dart`: `stockGrams`, `RowStatus`, `RowMatch`,
+  `matchRow`, `RecipeMatch`, `matchRecipe`, `isFullMatch`, `CookStep`, dan
+  `planCooking` mengikuti PRD 9.2 apa adanya. Logika lama `matchRecipe` yang
+  hanya mengecek keberadaan `ingredientId` dihapus.
+- `matchRow` menjumlahkan stok dari `ingredientId` + `altIngredientIds`,
+  memakai `quantityKg * 1000` sebagai gram, dan menganggap cukup bila berat
+  stok atau takaran tidak diketahui. `planCooking` mengambil stok kandidat
+  berurutan `expiresAt` terdekat sampai takaran terpenuhi.
+- `front-end/test/calc_test.dart`: semua 26 baris tabel PRD 15.2 ditambahkan
+  sebagai kasus eksplisit, plus 6 kasus tepi (takaran null, stok kosong,
+  `quantityKg` 0/null, takaran melebihi stok, stok kurang tetap menyumbang
+  `soonestDaysLeft`).
+- Tidak ada perubahan tampilan, model, database, atau API di B1.
+
+Perintah uji:
+
+- `flutter analyze` → `No issues found!`
+- `flutter test` → 97 tes lulus (sebelumnya 65).
+- `php artisan test` (PHP 8.3.33) → 8 tes, 23 assertion lulus.
+- `tool\check_tokens.ps1` → "Tidak ada pelanggaran token."
+- Secret scan `git ls-files | Select-String ...` → kosong.
+
+Belum selesai / diragukan:
+
+- B2 dan B3 belum dikerjakan. Urutan resep/baris di PRD 9.2 (catatan setelah
+  blok kode) belum dipakai karena menyentuh tampilan; menjadi bagian B2/B3.
 
 ## DATA-1 — Bagian A (skema, seed, API, SQLite lokal, model, tes)
 

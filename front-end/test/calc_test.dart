@@ -11,6 +11,7 @@ PantryItem _item({
   int? id,
   int? ingredientId,
   DateTime? expiresAt,
+  double? quantityKg,
 }) {
   final expiry = expiresAt ?? DateTime(2026, 11, 10);
   return PantryItem(
@@ -22,10 +23,27 @@ PantryItem _item({
     storage: 'fridge',
     quantity: 1,
     unit: 'pcs',
+    quantityKg: quantityKg,
     boughtAt: DateTime(2026, 11, 1),
     expiresAt: expiry,
   );
 }
+
+RecipeIngredient _row(
+  int id,
+  int ingredientId, {
+  double? quantity,
+  List<int>? altIngredientIds,
+}) =>
+    RecipeIngredient(
+      id: id,
+      recipeId: 1,
+      ingredientId: ingredientId,
+      name: 'Bahan $id',
+      quantity: quantity,
+      unit: 'gr',
+      altIngredientIds: altIngredientIds,
+    );
 
 void main() {
   group('tanggal dan status', () {
@@ -332,6 +350,304 @@ void main() {
       expect(AppValidators.isValidPassword('rahasiaku'), isFalse);
       expect(AppValidators.isValidPassword('RAHASIA#1'), isFalse);
       expect(AppValidators.isValidPassword('Rahasia11'), isFalse);
+    });
+  });
+
+  group('PRD 15.2 — kasus uji fungsi murni', () {
+    final now = DateTime(2026, 11, 7);
+
+    test('Expiry: beli 2026-11-01, umur 3 hari → 2026-11-04', () {
+      expect(computeExpiry(DateTime(2026, 11, 1), 3), DateTime(2026, 11, 4));
+    });
+
+    test('Expiry, umur null → null', () {
+      expect(computeExpiry(DateTime(2026, 11, 1), null), isNull);
+    });
+
+    test('Sisa hari: expires 11-04, now 11-02 14.00 → 2', () {
+      expect(daysLeft(DateTime(2026, 11, 4), DateTime(2026, 11, 2, 14)), 2);
+    });
+
+    test('Slot pengingat normal: id 7 → (71, 11-02 08.00), (72, 11-03 08.00)', () {
+      final slots = reminderSlots(
+        7,
+        DateTime(2026, 11, 4),
+        DateTime(2026, 11, 1, 10),
+      );
+      expect(slots, hasLength(2));
+      expect(slots[0].notificationId, 71);
+      expect(slots[0].at, DateTime(2026, 11, 2, 8));
+      expect(slots[1].notificationId, 72);
+      expect(slots[1].at, DateTime(2026, 11, 3, 8));
+    });
+
+    test('Slot sebagian lewat → hanya (72, 11-03 08.00)', () {
+      final slots = reminderSlots(
+        7,
+        DateTime(2026, 11, 4),
+        DateTime(2026, 11, 2, 9),
+      );
+      expect(slots, hasLength(1));
+      expect(slots.single.notificationId, 72);
+      expect(slots.single.at, DateTime(2026, 11, 3, 8));
+    });
+
+    test('Slot semua lewat → kosong', () {
+      expect(
+        reminderSlots(7, DateTime(2026, 11, 4), DateTime(2026, 11, 3, 9)),
+        isEmpty,
+      );
+    });
+
+    test('Karbon: co2eKg(0.5, 2.0) → 1,0', () {
+      expect(co2eKg(0.5, 2.0), 1.0);
+    });
+
+    test('Karbon, faktor null → null dan savedCo2eKg = 0', () {
+      final carbon = co2eKg(0.5, null);
+      expect(carbon, isNull);
+      expect(savedCo2eKg(carbon), 0.0);
+    });
+
+    test('Berat, ons: toKg(3, ons) → 0,3', () {
+      expect(toKg(3, 'ons'), closeTo(0.3, 1e-9));
+    });
+
+    test('Berat, ikat dengan kgPerUnit 0,2 → 0,4', () {
+      expect(toKg(2, 'ikat', kgPerUnit: 0.2), closeTo(0.4, 1e-9));
+    });
+
+    test('Berat, ikat tanpa kgPerUnit → null', () {
+      expect(toKg(2, 'ikat'), isNull);
+    });
+
+    test('Berat, isian pengguna overrideTotalKg 0,35 → 0,35', () {
+      expect(toKg(2, 'ikat', overrideTotalKg: 0.35), 0.35);
+    });
+
+    test('Pencocokan penuh: [A, B, bumbu], stok A dan B → available 2, total 2', () {
+      final rows = [
+        _row(1, 10, quantity: 500),
+        _row(2, 11, quantity: 500),
+        const RecipeIngredient(id: 3, recipeId: 1, name: 'Garam'),
+      ];
+      final active = [
+        _item(id: 1, ingredientId: 10, quantityKg: 0.8),
+        _item(id: 2, ingredientId: 11, quantityKg: 0.8),
+      ];
+      final match = matchRecipe(rows, active, now);
+      expect(match.available, 2);
+      expect(match.total, 2);
+      expect(isFullMatch(match), isTrue);
+    });
+
+    test('Pencocokan sebagian: stok A kedaluwarsa 1 hari → available 1, total 2, soonest 1', () {
+      final rows = [_row(1, 10, quantity: 500), _row(2, 11, quantity: 500)];
+      final active = [
+        _item(
+          id: 1,
+          ingredientId: 10,
+          expiresAt: DateTime(2026, 11, 8),
+          quantityKg: 0.8,
+        ),
+      ];
+      final match = matchRecipe(rows, active, now);
+      expect(match.available, 1);
+      expect(match.total, 2);
+      expect(match.soonestDaysLeft, 1);
+      expect(isFullMatch(match), isFalse);
+    });
+
+    test('Resep tanpa bahan utama: [bumbu] → total 0, isFullMatch salah', () {
+      final match = matchRecipe(
+        const [RecipeIngredient(id: 1, recipeId: 1, name: 'Garam')],
+        const [],
+        now,
+      );
+      expect(match.total, 0);
+      expect(match.available, 0);
+      expect(isFullMatch(match), isFalse);
+    });
+
+    test('Baris cukup: takaran 500 gr, stok A 800 gr → enough', () {
+      final m = matchRow(
+        _row(1, 10, quantity: 500),
+        [_item(id: 1, ingredientId: 10, quantityKg: 0.8)],
+        now,
+      );
+      expect(m.status, RowStatus.enough);
+      expect(m.stockGrams, closeTo(800, 1e-9));
+    });
+
+    test('Baris stok kurang: takaran 500 gr, stok A 200 gr → short, available 0', () {
+      final row = _row(1, 10, quantity: 500);
+      final active = [_item(id: 1, ingredientId: 10, quantityKg: 0.2)];
+      expect(matchRow(row, active, now).status, RowStatus.short);
+      final match = matchRecipe([row], active, now);
+      expect(match.available, 0);
+      expect(match.total, 1);
+      expect(isFullMatch(match), isFalse);
+    });
+
+    test('Baris belum tersedia: tanpa stok → missing', () {
+      final m = matchRow(_row(1, 10, quantity: 500), const [], now);
+      expect(m.status, RowStatus.missing);
+      expect(m.stockGrams, 0);
+      expect(m.soonestDaysLeft, isNull);
+      expect(matchRecipe([_row(1, 10, quantity: 500)], const [], now).available, 0);
+    });
+
+    test('Bahan pengganti: baris A (pengganti B), stok B 600 gr, takaran 500 → enough', () {
+      final m = matchRow(
+        _row(1, 10, quantity: 500, altIngredientIds: [11]),
+        [_item(id: 2, ingredientId: 11, quantityKg: 0.6)],
+        now,
+      );
+      expect(m.status, RowStatus.enough);
+      expect(m.stockGrams, closeTo(600, 1e-9));
+    });
+
+    test('Stok digabung: takaran 500 gr, A 300 gr + pengganti B 300 gr → enough', () {
+      final m = matchRow(
+        _row(1, 10, quantity: 500, altIngredientIds: [11]),
+        [
+          _item(id: 1, ingredientId: 10, quantityKg: 0.3),
+          _item(id: 2, ingredientId: 11, quantityKg: 0.3),
+        ],
+        now,
+      );
+      expect(m.status, RowStatus.enough);
+      expect(m.stockGrams, closeTo(600, 1e-9));
+    });
+
+    test('Berat stok tidak diketahui → enough', () {
+      final item = _item(id: 1, ingredientId: 10);
+      expect(stockGrams(item), isNull);
+      final m = matchRow(_row(1, 10, quantity: 500), [item], now);
+      expect(m.status, RowStatus.enough);
+      expect(m.stockGrams, isNull);
+    });
+
+    test('planCooking: terdekat kedaluwarsa dulu → [(A, 300), (B, 200)]', () {
+      final steps = planCooking(
+        [_row(1, 10, quantity: 500)],
+        [
+          _item(
+            id: 1,
+            ingredientId: 10,
+            expiresAt: DateTime(2026, 11, 8),
+            quantityKg: 0.3,
+          ),
+          _item(
+            id: 2,
+            ingredientId: 10,
+            expiresAt: DateTime(2026, 11, 10),
+            quantityKg: 0.4,
+          ),
+        ],
+      );
+      expect(steps, hasLength(2));
+      expect(steps[0].item.id, 1);
+      expect(steps[0].usedGrams, closeTo(300, 1e-9));
+      expect(steps[1].item.id, 2);
+      expect(steps[1].usedGrams, closeTo(200, 1e-9));
+    });
+
+    test('planCooking: sebagian → [(A, 500)]', () {
+      final steps = planCooking(
+        [_row(1, 10, quantity: 500)],
+        [_item(id: 1, ingredientId: 10, quantityKg: 0.8)],
+      );
+      expect(steps, hasLength(1));
+      expect(steps.single.item.id, 1);
+      expect(steps.single.usedGrams, closeTo(500, 1e-9));
+    });
+
+    test('planCooking: berat tidak diketahui → [(A, null)]', () {
+      final steps = planCooking(
+        [_row(1, 10, quantity: 500)],
+        [_item(id: 1, ingredientId: 10)],
+      );
+      expect(steps, hasLength(1));
+      expect(steps.single.item.id, 1);
+      expect(steps.single.usedGrams, isNull);
+    });
+
+    test('Minggu ke-: tanggal 7, 8, 22, 31 → 0, 1, 3, 3', () {
+      // Oktober punya 31 hari supaya tanggal 31 tidak ternormalisasi.
+      expect(weekBucket(DateTime(2026, 10, 7)), 0);
+      expect(weekBucket(DateTime(2026, 10, 8)), 1);
+      expect(weekBucket(DateTime(2026, 10, 22)), 3);
+      expect(weekBucket(DateTime(2026, 10, 31)), 3);
+    });
+
+    test('Filter Beranda: 0, 1, 2, 5, 9 → today, tomorrow, dayAfter, thisWeek, tidak ada', () {
+      expect(inFilter(0, HomeFilter.today), isTrue);
+      expect(inFilter(1, HomeFilter.tomorrow), isTrue);
+      expect(inFilter(2, HomeFilter.dayAfter), isTrue);
+      expect(inFilter(5, HomeFilter.thisWeek), isTrue);
+      for (final f in HomeFilter.values) {
+        expect(inFilter(9, f), isFalse, reason: '$f');
+      }
+    });
+  });
+
+  group('PRD 9.2 — kasus tepi pencocokan', () {
+    final now = DateTime(2026, 11, 7);
+
+    test('takaran null dianggap cukup', () {
+      final m = matchRow(
+        _row(1, 10, quantity: null),
+        [_item(id: 1, ingredientId: 10, quantityKg: 0.2)],
+        now,
+      );
+      expect(m.status, RowStatus.enough);
+    });
+
+    test('takaran null tanpa stok tetap missing', () {
+      final m = matchRow(_row(1, 10, quantity: null), const [], now);
+      expect(m.status, RowStatus.missing);
+      expect(planCooking([_row(1, 10, quantity: null)], const []), isEmpty);
+    });
+
+    test('quantityKg 0 bukan null: stok 0 gr dan short bila takaran terisi', () {
+      final item = _item(id: 1, ingredientId: 10, quantityKg: 0);
+      expect(stockGrams(item), 0.0);
+      expect(
+        matchRow(_row(1, 10, quantity: 500), [item], now).status,
+        RowStatus.short,
+      );
+    });
+
+    test('quantityKg null → stockGrams null', () {
+      expect(stockGrams(_item(id: 1, ingredientId: 10)), isNull);
+    });
+
+    test('takaran lebih besar dari total stok → short', () {
+      final m = matchRow(
+        _row(1, 10, quantity: 1000),
+        [_item(id: 1, ingredientId: 10, quantityKg: 0.2)],
+        now,
+      );
+      expect(m.status, RowStatus.short);
+      expect(m.stockGrams, closeTo(200, 1e-9));
+    });
+
+    test('stok kurang tetap menyumbang soonestDaysLeft di matchRecipe', () {
+      final match = matchRecipe(
+        [_row(1, 10, quantity: 500)],
+        [
+          _item(
+            id: 1,
+            ingredientId: 10,
+            expiresAt: DateTime(2026, 11, 8),
+            quantityKg: 0.2,
+          ),
+        ],
+        now,
+      );
+      expect(match.available, 0);
+      expect(match.soonestDaysLeft, 1);
     });
   });
 }

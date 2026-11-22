@@ -237,11 +237,16 @@ acuan untuk WP berikutnya.
   Aturan penentuan "stok kurang" belum ada di model/data (hanya `isAvailable`),
   sehingga membutuhkan perubahan logika. Atas pilihan pemilik, kondisi ini
   **tidak dikerjakan** di UI-2 dan dilaporkan sebagai belum selesai.
-- Pemeriksaan aset: `assets/images/recipes/ayam-tumis-kecap.jpg` **tidak ada**
-  (yang ada `ayam-kecap.jpg`). Seed menulis `"image": "ayam-tumis-kecap.jpg"`,
-  jalur kode `recipes/${recipe.image}` sudah sesuai, dan folder
-  `assets/images/recipes/` terdaftar di `pubspec.yaml`. Sesuai instruksi,
-  berkas tidak dibuat atau diganti nama; kartu memakai penampung.
+- Pemeriksaan aset: pada awal UI-2 `assets/images/recipes/ayam-tumis-kecap.jpg`
+  **tidak ada** (yang ada `ayam-kecap.jpg`). Seed menulis
+  `"image": "ayam-tumis-kecap.jpg"`, jalur kode `recipes/${recipe.image}` sudah
+  sesuai, dan folder `assets/images/recipes/` terdaftar di `pubspec.yaml`.
+  Sesuai instruksi, berkas tidak saya buat atau ganti nama; kartu memakai
+  penampung. Pemilik kemudian menambahkan `ayam-tumis-kecap.jpg` (736×736) dan
+  `salad-buah-sederhana.jpg` (736×1098). Setelah full restart, dump semantik HP
+  menunjukkan kartu dan foto S6b tanpa awalan penampung "Resep", jadi kedua
+  aset terbaca. Perubahan nama berkas lama (`ayam-kecap.jpg`, `rujak-buah.jpg`)
+  adalah milik pemilik dan tidak saya commit di UI-2.
 
 ## Deviasi pencatatan
 

@@ -40,6 +40,9 @@ front-end/android/.gradle/
 front-end/android/local.properties
 front-end/ios/Flutter/.last_build_id
 
+# Arsip lama: front-end dulu bernama mobile/, berisi APK debug (disimpan, tidak di-track)
+mobile/
+
 # Log dan berkas sementara
 *.log
 *.tmp

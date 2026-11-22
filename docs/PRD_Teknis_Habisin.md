@@ -2,11 +2,18 @@
 
 | | |
 |---|---|
-| Versi | 2.2 (lengkap, untuk agen AI dan manusia) |
-| Tanggal | 6 November 2026 (revisi dari v2.1, 31 Oktober 2026) |
+| Versi | 2.3 (lengkap, untuk agen AI dan manusia) |
+| Tanggal | 22 November 2026 (revisi dari v2.2, 6 November 2026) |
 | Platform | Android (Flutter) + Laravel + MySQL |
-| Berkas pendamping | `design.md` v1.1, `catalog.seed.json` (struktur v2.2, bagian 7), ekspor Figma di `figma/*.png` |
+| Berkas pendamping | `design.md` v1.2.2, `catalog.seed.json` (struktur v2.3, bagian 7), ekspor Figma di `figma/*.png` |
 | Status | Siap dikerjakan setelah aset disiapkan (Fase 0). Bagian 20 berisi keputusan terbuka. |
+
+**Perubahan dari v2.2 (keputusan pemilik produk 22 Nov 2026):**
+- Resep kini **bertakaran**. Baris resep untuk bahan katalog (`ingredient_id` terisi) wajib berjumlah dalam gram (`unit` = `gr`). Bumbu, pelengkap, dan bahan opsional (`ingredient_id` null) hanya tampil sebagai teks "Bahan dan takaran" di balik "Selengkapnya".
+- Baris resep dapat punya **bahan pengganti** (`alt_ingredient_ids`), mis. dada atau paha ayam, kembung atau nila. Stok semua bahan setara dihitung bersama.
+- Status baris di detail resep ada tiga: **cukup**, **stok kurang** (stok ada tetapi kurang dari takaran), **belum tersedia**. "Sudah Dimasak" kini **mengurangi stok sebesar takaran resep** (stok terdekat kedaluwarsa dulu) dan memecah baris stok bila terpakai sebagian. Batasan lama "seluruh stok dianggap terpakai" dihapus (bagian 9.3).
+- Seed versi 3: 15 resep (12 resep lama bertakaran, tambah Oseng Jamur Tiram, Semur Daging Sapi, Cumi Tumis Cabai), semua 25 bahan katalog punya resep.
+- Bagian yang berubah: 6.1, 6.3, 7, 8.4, 9.2, 9.3, 10.6, 10.7, 15.2.
 
 **Perubahan dari v2.1 (UI Figma selesai, keputusan pemilik produk 6 Nov 2026):**
 - Masuk dan daftar memakai **email atau no. telp** + kata sandi (username dihapus). Baru: lupa sandi lewat kode email, ubah kata sandi, profil dan foto profil (FR-12, FR-13, P1).
@@ -87,7 +94,7 @@ Target ini adalah target desain. Karena pengujian ke pengguna tidak dilakukan pa
 | FR-13 | Profil Saya: ubah nama, email, no. telp, dan foto profil | P1 |
 | FR-14 | Artikel edukasi (5 artikel) di Beranda, bersumber dari katalog | P0 |
 | FR-15 | Layar Notifikasi: riwayat pengingat dan pesan sambutan, tombol "Tandai Sudah Dibaca" | P0 |
-| FR-16 | Pencocokan resep dengan stok bahan (berdasarkan keberadaan bahan, bukan jumlah) | P0 |
+| FR-16 | Pencocokan resep dengan stok bahan (v2.3: membandingkan jumlah stok dengan takaran, mendukung bahan pengganti, tiga status: cukup, stok kurang, belum tersedia) | P0 |
 | FR-17 | Splash dan layar Login Sukses | P1 |
 
 ### 2.2 Di luar cakupan
@@ -339,15 +346,17 @@ Schema::create('recipes', function (Blueprint $t) {
     $t->timestamps();
 });
 
-// Bahan per resep. ingredient_id terisi = bahan utama (dicocokkan dengan stok).
-// ingredient_id null = bumbu atau pelengkap (tampil tanpa status ketersediaan).
+// Bahan per resep. ingredient_id terisi = bahan katalog (kartu di detail resep, dicocokkan dengan stok,
+// quantity dalam gram dan unit 'gr'). ingredient_id null = bumbu, pelengkap, atau bahan opsional
+// (hanya teks "Bahan dan takaran", tanpa status ketersediaan).
 Schema::create('recipe_ingredients', function (Blueprint $t) {
     $t->id();
     $t->foreignId('recipe_id')->constrained()->cascadeOnDelete();
     $t->foreignId('ingredient_id')->nullable()->constrained()->nullOnDelete();
     $t->string('name', 100);
     $t->decimal('quantity', 8, 2)->nullable();
-    $t->string('unit', 20)->nullable();            // teks bebas: gr, siung, ikat, sdm, ...
+    $t->string('unit', 20)->nullable();            // baris kartu: 'gr'. Baris teks: bebas (siung, sdm, sdt, ml, ...)
+    $t->json('alt_ingredient_ids')->nullable();    // id bahan pengganti yang setara, hanya bila ingredient_id terisi
     $t->unsignedSmallInteger('sort_order')->default(0);
     $t->timestamps();
 });
@@ -512,8 +521,9 @@ CREATE TABLE catalog_recipe_ingredients (
   recipe_id INTEGER NOT NULL,
   ingredient_id INTEGER,                      -- null = bumbu atau pelengkap
   name TEXT NOT NULL,
-  quantity REAL,
+  quantity REAL,                              -- baris kartu: gram
   unit TEXT,
+  alt_ingredient_ids TEXT,                    -- larik JSON id bahan pengganti, atau null (kolom baru v2.3: migrasi onUpgrade dengan ALTER TABLE ADD COLUMN; katalog dimuat ulang dari seed bila catalog_version lebih rendah; baris pantry_items tidak boleh hilang)
   sort_order INTEGER NOT NULL DEFAULT 0
 );
 
@@ -594,8 +604,8 @@ Berkas `catalog.seed.json` bentuknya sama persis dengan respons `GET /api/catalo
   "ingredient_units":   [{"id", "ingredient_id", "unit": "pcs|ikat|bungkus", "kg_per_unit", "source_note"}],
   "recipes":            [{"id", "category_id", "title", "summary", "image", "steps_text",
                           "cook_time_minutes", "source_note"}],
-  "recipe_ingredients": [{"id", "recipe_id", "ingredient_id" /* null = bumbu */, "name",
-                          "quantity", "unit", "sort_order"}],
+  "recipe_ingredients": [{"id", "recipe_id", "ingredient_id" /* null = bumbu atau opsional */, "name",
+                          "quantity", "unit", "alt_ingredient_ids" /* larik id atau null */, "sort_order"}],
   "articles":           [{"id", "title", "summary", "body", "image", "source_name",
                           "source_url", "published_at", "sort_order"}]
 }
@@ -605,8 +615,9 @@ Berkas `catalog.seed.json` bentuknya sama persis dengan respons `GET /api/catalo
 - Seed v2.1 (5 kategori, 25 bahan, 12 resep berbentuk teks) **tidak lagi cukup**: resepnya tidak memuat bahan terstruktur, dan tidak ada satuan bahan maupun artikel. Seed v2.2 disiapkan pemilik produk sebagai berkas terpisah. Agen AI memakainya apa adanya dan **tidak mengarang isinya**.
 - `shelf_life_*_days` adalah perkiraan umum, ditandai `DRAFT_VERIFY` di `source_note`. Verifikasi ke sumber resmi sebelum klaim apa pun dibuat di laporan. Iklim tropis dan suhu ruang membuat umur simpan di luar kulkas lebih singkat dari referensi luar negeri.
 - `standard_weight_kg` dan `avg_price_per_kg_idr` sengaja **kosong (`null`)**. Pengisian nilai baru atau penggantian nilai [E] hanya dari sumber yang bisa dikutip (catat di `source_note`). Rumus emisi: `berat (kg) × faktor emisi (kg CO₂e per kg)`. Angka 0,53 untuk kangkung berasal dari kategori "Other Vegetables" pada Poore & Nemecek (2018) lewat Our World in Data (sumber [P]), bukan dari FAO atau Crippa dkk. (2021) seperti tertulis di catatan awal pemilik produk.
+- **Seed versi 3 (22 Nov 2026):** versi 2 ditambah takaran resep, bahan pengganti, dan tiga resep baru. Angka `version` seed menjadi 3. Hitungan: 5 kategori, 25 bahan, 25 satuan, 15 resep, 88 baris resep (26 baris kartu dan 62 baris teks), 5 artikel.
 - **Seed versi 2:** faktor emisi ([P]), umur simpan untuk ketiga penyimpanan, dan `kg_per_unit` sudah terisi, sebagian berstatus [E] (ESTIMASI_AWAL, persetujuan pemilik produk agar estimasi selalu tampil). Legenda kode ada di `database/SUMBER_DATA.md`. Nilai [E] boleh dipakai aplikasi dan ditampilkan sebagai "perkiraan", tetapi tidak boleh dilaporkan sebagai data terverifikasi. Bila suatu nilai `null` (mis. bahan yang ditambahkan nanti tanpa faktor): emisi tampil "-", penghematan karbon 0, apresiasi tanpa angka 0. Aplikasi **tidak boleh crash** karena `null`.
-- Resep: 10–15 resep Indonesia. Bahan utama memakai `ingredient_id` yang ada di katalog (sebaiknya 2–5 per resep agar pencocokan bermakna). Bumbu dan pelengkap (garam, bawang, minyak, dll) memakai `ingredient_id: null`. Langkah ditulis ulang, tidak disalin dari sumber, dan sumbernya dicatat di `source_note`.
+- Resep: 15 resep Indonesia (seed versi 3). Bahan katalog memakai `ingredient_id` dengan `quantity` dalam gram (`unit` = `gr`), dan boleh punya `alt_ingredient_ids` untuk bahan setara. Setiap bahan katalog harus muncul di minimal satu resep (sebagai bahan utama atau pengganti). Bumbu, pelengkap, dan bahan opsional (garam, bawang, minyak, kecap, cabai opsional, dll) memakai `ingredient_id: null` dengan `quantity` dan `unit` bebas dan tidak punya pengganti. Takaran adalah perkiraan 2–3 porsi, berlabel [E] di `source_note`. Langkah ditulis ulang, tidak disalin dari sumber, dan sumbernya dicatat di `source_note`.
 - Artikel: 5 buah (food waste, jejak karbon, penyimpanan dan pengolahan makanan), ditulis dengan bahasa sendiri, tiap artikel mencantumkan `source_name` dan `source_url`. Angka hanya yang ada di sumber.
 - Gambar (`image`): nama berkas di `assets/images/...`. Konvensi: kategori `<id>.png` (256×256 px), resep `<slug>.jpg` dan artikel `artikel-<id>.jpg` (JPG 800×600 px, maks 150 KB). Bila `null` atau berkasnya tidak ada, tampilkan penampung (design.md 6.20).
 
@@ -694,7 +705,7 @@ return ['api_key' => env('HABISIN_API_KEY')];
 | ingredient | `category_id` wajib dan ada. `name` wajib. `default_storage` salah satu dari fridge, freezer, pantry. Kolom `shelf_life_*_days` integer 0–3650 (0 = harus dikonsumsi pada hari pembelian). **Ketiganya wajib terisi**, karena aplikasi selalu menampilkan estimasi kedaluwarsa untuk semua penyimpanan. `standard_weight_kg` > 0 atau null. `avg_price_per_kg_idr` ≥ 0 atau null. `emission_factor_kgco2e_per_kg` ≥ 0 atau null |
 | ingredient-unit | `ingredient_id` wajib dan ada. `unit` salah satu dari pcs, ikat, bungkus. Pasangan (`ingredient_id`, `unit`) unik. `kg_per_unit` > 0 atau null |
 | recipe | `category_id` wajib dan ada. `title` dan `steps_text` wajib. `cook_time_minutes` integer > 0 atau null. `image` string maks 100 atau null |
-| recipe-ingredient | `recipe_id` wajib dan ada. `ingredient_id` ada atau null. `name` wajib, maks 100. `quantity` > 0 atau null. `unit` maks 20 atau null |
+| recipe-ingredient | `recipe_id` wajib dan ada. `ingredient_id` ada atau null. `name` wajib, maks 100. `quantity` > 0 atau null. `unit` maks 20 atau null. Bila `ingredient_id` terisi dan `quantity` terisi, `unit` harus `gr`. `alt_ingredient_ids`: larik id bahan yang ada, tanpa duplikat dan tanpa `ingredient_id` baris itu sendiri, atau null; hanya boleh terisi bila `ingredient_id` terisi |
 | article | `title` wajib maks 150. `summary` wajib maks 300. `body` wajib. `source_name` wajib. `source_url` URL atau null. `published_at` format `Y-m-d` |
 
 Kegagalan validasi: HTTP 422 dengan format bawaan Laravel (`message`, `errors`).
@@ -1051,32 +1062,84 @@ List<({int notificationId, DateTime at})> reminderSlots(
 /// Minggu ke-1..4 dalam bulan (indeks 0..3): tanggal 1-7, 8-14, 15-21, 22-akhir.
 int weekBucket(DateTime d) => ((d.day - 1) ~/ 7).clamp(0, 3);
 
-/// Pencocokan resep dengan stok. Hanya bahan utama (ingredientId != null) yang dihitung.
-/// Ketersediaan = ada minimal satu stok active dengan ingredientId sama (jumlah tidak dibandingkan).
+/// Berat stok dalam gram. null = tidak diketahui (satuan tanpa kg_per_unit dan tanpa isian pengguna).
+double? stockGrams(PantryItem p) => p.quantityKg == null ? null : p.quantityKg! * 1000;
+
+enum RowStatus { enough, short, missing }
+
+typedef RowMatch = ({RowStatus status, double? stockGrams, int? soonestDaysLeft});
+
+/// Satu baris kartu (ingredientId != null). Kandidat = ingredientId + altIngredientIds.
+/// Stok semua kandidat dijumlahkan. Berat stok atau takaran tidak diketahui => dianggap cukup.
+RowMatch matchRow(RecipeIngredient r, List<PantryItem> active, DateTime now) {
+  final ids = {r.ingredientId!, ...?r.altIngredientIds};
+  final stock = active.where((p) => ids.contains(p.ingredientId)).toList();
+  if (stock.isEmpty) {
+    return (status: RowStatus.missing, stockGrams: 0, soonestDaysLeft: null);
+  }
+  final soonest = stock
+      .map((p) => daysLeft(p.expiresAt, now))
+      .reduce((a, b) => a < b ? a : b);
+  final known = stock.every((p) => stockGrams(p) != null);
+  final total = known ? stock.fold<double>(0, (s, p) => s + stockGrams(p)!) : null;
+  final need = r.quantity; // gram
+  final status = (total == null || need == null || total >= need)
+      ? RowStatus.enough
+      : RowStatus.short;
+  return (status: status, stockGrams: total, soonestDaysLeft: soonest);
+}
+
+/// Pencocokan resep. Hanya baris kartu (ingredientId != null) yang dihitung.
+/// available = jumlah baris berstatus cukup. soonestDaysLeft = stok terdekat kedaluwarsa
+/// di antara baris yang punya stok (cukup atau kurang).
 typedef RecipeMatch = ({int available, int total, int? soonestDaysLeft});
 
 RecipeMatch matchRecipe(
     List<RecipeIngredient> rows, List<PantryItem> active, DateTime now) {
-  final main = rows.where((r) => r.ingredientId != null).toList();
+  final cards = rows.where((r) => r.ingredientId != null).toList();
   var available = 0;
   int? soonest;
-  for (final r in main) {
-    final days = active
-        .where((p) => p.ingredientId == r.ingredientId)
-        .map((p) => daysLeft(p.expiresAt, now))
-        .toList();
-    if (days.isEmpty) continue;
-    available++;
-    final d = days.reduce((a, b) => a < b ? a : b);
+  for (final r in cards) {
+    final m = matchRow(r, active, now);
+    if (m.status == RowStatus.missing) continue;
+    final d = m.soonestDaysLeft!;
     if (soonest == null || d < soonest) soonest = d;
+    if (m.status == RowStatus.enough) available++;
   }
-  return (available: available, total: main.length, soonestDaysLeft: soonest);
+  return (available: available, total: cards.length, soonestDaysLeft: soonest);
 }
 
-/// Resep "cocok" = semua bahan utamanya tersedia.
+/// Resep "cocok" = semua baris kartunya berstatus cukup.
 bool isFullMatch(RecipeMatch m) => m.total > 0 && m.available == m.total;
+
+/// Rencana pengurangan stok untuk "Sudah Dimasak". Per baris kartu: ambil dari stok kandidat
+/// berurutan expiresAt terdekat sampai takaran terpenuhi atau stok habis.
+/// usedGrams null = seluruh item dipakai (berat atau takaran tidak diketahui, perilaku lama).
+typedef CookStep = ({PantryItem item, double? usedGrams});
+
+List<CookStep> planCooking(List<RecipeIngredient> rows, List<PantryItem> active) {
+  final steps = <CookStep>[];
+  for (final r in rows.where((r) => r.ingredientId != null)) {
+    final ids = {r.ingredientId!, ...?r.altIngredientIds};
+    final stock = active.where((p) => ids.contains(p.ingredientId)).toList()
+      ..sort((a, b) => a.expiresAt.compareTo(b.expiresAt));
+    var need = r.quantity; // gram
+    for (final p in stock) {
+      final g = stockGrams(p);
+      if (g == null || need == null) {
+        steps.add((item: p, usedGrams: null));
+        break;
+      }
+      final used = g < need ? g : need;
+      steps.add((item: p, usedGrams: used));
+      need -= used;
+      if (need <= 0) break;
+    }
+  }
+  return steps;
+}
 ```
-**Urutan daftar resep:** (1) resep yang memuat stok dengan `soonestDaysLeft` terkecil lebih dulu, resep tanpa stok sama sekali di akhir; (2) `available` terbanyak; (3) judul A–Z. Dalam tab "Bahan" di detail resep, bahan yang tersedia diurutkan dari yang paling dekat kedaluwarsa, lalu bahan yang belum dimiliki.
+**Urutan daftar resep:** (1) resep yang memuat stok dengan `soonestDaysLeft` terkecil lebih dulu, resep tanpa stok sama sekali di akhir; (2) `available` terbanyak; (3) judul A–Z. Dalam tab "Bahan" di detail resep, urutan baris kartu: cukup (stok terdekat kedaluwarsa dulu), lalu stok kurang, lalu belum tersedia.
 
 `co2eKg` dan `savedCo2eKg` memakai `null` sebagai tidak terhitung atau 0, sehingga data katalog yang belum terisi tidak membuat aplikasi error.
 
@@ -1090,7 +1153,12 @@ bool isFullMatch(RecipeMatch m) => m.total > 0 && m.available == m.total;
 
 Contoh: bahan kedaluwarsa 4 Nov. Pada 5 Nov masih `active` dan tampil merah ("Lewat 1 hari"). Pada 6 Nov otomatis `wasted`.
 
-**"Sudah Dimasak" dari resep:** untuk setiap bahan utama resep yang tersedia, pilih **satu** stok `active` dengan `expires_at` terdekat, lalu ubah semuanya menjadi `cooked` dalam **satu transaksi** SQLite (gagal berarti rollback). Tombol nonaktif bila tidak ada bahan yang tersedia. Sebelum mengubah, tampilkan dialog konfirmasi: "Tandai {n} bahan sebagai sudah dimasak?" dengan daftar nama bahannya. Apresiasi S4 menjumlahkan `saved_idr` dan `saved_co2e_kg` semua bahan itu. Batasan (catat di laporan): seluruh stok bahan itu dianggap terpakai, jumlah yang sebenarnya dipakai resep tidak dihitung.
+**"Sudah Dimasak" dari resep (v2.3):** `planCooking` (9.2) mengurangi stok sebesar takaran tiap baris kartu, dari stok kandidat (bahan utama dan penggantinya) dengan `expires_at` terdekat lebih dulu. Semua perubahan dalam **satu transaksi** SQLite (gagal berarti rollback).
+- Stok terpakai **seluruhnya** (sisa 0 atau kurang, atau `usedGrams` null): baris itu langsung `cooked` utuh dengan `saved_idr` = `price_idr` (atau 0) dan `saved_co2e_kg` = `co2e_kg` (atau 0).
+- Stok terpakai **sebagian**: baris **dipecah**. Baris asli tetap `active` dengan `quantity`, `quantity_kg`, `price_idr`, dan `co2e_kg` berkurang sebanding (harga dibulatkan ke rupiah). Baris baru berstatus `cooked` berisi bagian yang terpakai: `unit` sama dengan stok asli, `quantity` dan `quantity_kg` sebesar terpakai, `price_idr` dan `co2e_kg` sebanding, `saved_idr` dan `saved_co2e_kg` dihitung dari bagian itu, `purchased_at`, `expires_at`, dan lokasi simpan disalin, `status_changed_at` sekarang. Dengan begitu total di Beranda, S5, dan S13 tetap dihitung dari baris `cooked` tanpa perubahan rumus.
+- Notifikasi (bagian 11): tidak ada jadwal untuk baris baru; jadwal baris yang habis dibatalkan; jadwal baris asli yang masih ada dihitung ulang.
+- Tombol nonaktif bila tidak ada baris berstatus cukup atau kurang. Dialog konfirmasi: "Kurangi stok untuk {n} bahan?" dengan daftar nama dan gram yang dipakai, mis. "Dada Ayam, 500 gr". Apresiasi S4 menjumlahkan `saved_idr` dan `saved_co2e_kg` semua bagian yang terpakai.
+- Batasan (catat di laporan): takaran resep adalah perkiraan untuk 2–3 porsi, dan satuan stok tanpa `kg_per_unit` tidak dapat dikurangi sebagian (seluruh stok dianggap terpakai).
 
 ### 9.4 Metrik halaman ringkasan (P0)
 - Periode: **Bulan ini** (bulan kalender berjalan, default, label "Bulan ini (Nov 2026)") dan **Semua waktu**. Semua perhitungan memakai `status_changed_at` sebagai tanggal kejadian.
@@ -1230,7 +1298,7 @@ Tombol "Simpan" tertambat di bawah. Setelah simpan: kembali ke layar asal dan sn
 **S3 Detail Bahan (P0).**
 - Kartu atas: gambar atau emoji kategori, nama, jumlah dengan satuan, harga, chip status.
 - "Informasi Penyimpanan": Lokasi Simpan, Tanggal Beli, Tanggal Kedaluwarsa (dengan sisa hari), Potensi Emisi Karbon (`co2e_kg`, "-" bila null, dengan keterangan "Estimasi").
-- "Inspirasi Masak Dari {nama}": daftar resep yang memuat bahan ini (`recipe_ingredients.ingredient_id`), maksimal 5, tergulir ke samping. Kartu: gambar atau penampung, judul, "{n} Bahan Tersedia", durasi. Ketukan membuka S6b.
+- "Inspirasi Masak Dari {nama}": daftar resep yang memuat bahan ini sebagai bahan utama (`recipe_ingredients.ingredient_id`) atau pengganti (`alt_ingredient_ids`), maksimal 5, tergulir ke samping. Kartu: gambar atau penampung, judul, "{n} Bahan Tersedia", durasi. Ketukan membuka S6b.
 - **Tombol (tata letak persis Figma 12_Detail_Bahan):** baris pertama "Sudah Dimasak" (Primer, lebar penuh, tinggi sedang), baris kedua dua tombol **sejajar sama lebar**: "Edit Detail" (Sekunder, kiri) dan "Buang Bahan" (Bahaya, kanan), tinggi sedang (44). Ketiga tombol berada **di dalam konten yang di-scroll**, tepat di bawah bagian "Inspirasi Masak", bukan panel tertambat yang menutupi layar. Seluruh bagian "Inspirasi Masak" harus terlihat penuh saat di-scroll. "Edit Detail" menuju S2 mode ubah, "Buang Bahan" membuka dialog konfirmasi dan mengubah status ke `wasted`.
 - Bahan berstatus selain `active`: tombol aksi disembunyikan, tampilkan status dan tanggal perubahan.
 **Acceptance:** "Sudah Dimasak" mengubah status, menyimpan `saved_*`, membatalkan notifikasi, dan membuka S4.
@@ -1238,11 +1306,12 @@ Tombol "Simpan" tertambat di bawah. Setelah simpan: kembali ke layar asal dan sn
 ### 10.7 S6 Resep, S6b Detail Resep, S4 Masak Sukses
 **S6 Resep (P0).** Title bar "Inspirasi Resep" dengan ikon cari. Chip filter: "Semua" dan satu chip per kategori katalog. Ikon cari membuka kolom pencarian (judul atau nama bahan). Banner "Wah, ada {n} resep cocok untuk stokmu!" (n = jumlah resep `isFullMatch`, disembunyikan bila 0). Grid dua kolom kartu resep (design.md 6.20): foto atau penampung, judul, "{n} Bahan Tersedia", durasi. Urutan mengikuti bagian 9.2.
 **S6b Detail Resep (P0).** Gambar atas, judul, durasi, ringkasan (teks terlipat dengan "View More" diganti "Selengkapnya"), pemilih segmen **Bahan | Cara Masak**.
-- Tab Bahan: baris per bahan. Bahan utama yang tersedia: gambar atau emoji, nama, lokasi simpan dan jumlah stok (stok dengan kedaluwarsa terdekat), ikon centang hijau. Bahan utama yang belum dimiliki: nama, jumlah yang dibutuhkan resep, ikon silang merah. Bumbu dan pelengkap (`ingredient_id` null): nama dan jumlah tanpa ikon status. Urutan: tersedia (terdekat kedaluwarsa dulu), lalu belum dimiliki, lalu bumbu.
+- Tab Bahan (v2.3): **hanya baris kartu** (`ingredient_id` terisi), bukan bumbu. Tiap kartu: gambar kategori bahan itu, nama (bila ada stok kandidat, nama bahan yang stoknya terdekat kedaluwarsa, mis. "Paha Ayam"; bila tidak ada, nama baris resep, mis. "Dada ayam atau paha ayam"), baris kedua lokasi simpan dan jumlah total stok kandidat (satuan seperti di S12) atau teks "Belum Tersedia", dan penanda di kanan: **cukup** = lingkaran centang hijau; **stok kurang** = label kuning "Stok kurang" (menggantikan centang dan silang); **belum tersedia** = lingkaran silang merah. Takaran **tidak** ditulis di kartu. Urutan: cukup (terdekat kedaluwarsa dulu), stok kurang, belum tersedia.
+- **Selengkapnya** (di bawah gambar dan judul): membuka ringkasan penuh dan blok **"Bahan dan takaran"**, satu baris per bahan resep, **semua** baris (kartu dan teks), format "nama, jumlah satuan", mis. "Dada ayam atau paha ayam, 500 gr" dan "Bawang putih, 3 siung". Angka bulat tanpa desimal, 0,5 ditulis "½", 0,25 ditulis "¼", selain itu maksimal dua desimal dengan koma. Daftar dibuat dari data baris yang sama dengan hitungan stok.
 - Tab Cara Masak: langkah bernomor, satu baris `steps_text` = satu langkah, mudah dibaca dan dapat di-scroll.
-- Tombol tertambat "Sudah Dimasak" (aturan 9.3, nonaktif bila tidak ada bahan tersedia).
+- Tombol tertambat "Sudah Dimasak" (aturan 9.3, nonaktif bila tidak ada baris berstatus cukup atau kurang).
 **S4 Masak Sukses (P0).** Layar penuh: "Luar Biasa!", ikon segel centang, "Selamat!", kalimat apresiasi bagian 10.9 dengan Rp dan kg CO₂e, "*estimasi emisi", tombol "Tutup" (kembali ke layar asal, atau ke S12 bila bahan asal sudah tidak aktif). Bila Rp dan karbon bernilai 0 karena data belum terisi: "Mantap, bahan terselamatkan!" tanpa angka 0. Bila hanya salah satu yang terhitung, tampilkan yang terhitung saja.
-**Acceptance:** dengan stok Ayam dan Kangkung, resep yang memuat keduanya menampilkan keduanya bercentang dan "2 Bahan Tersedia". "Sudah Dimasak" mengubah keduanya menjadi `cooked` dan S4 menjumlahkan penghematannya. Resep yang bahannya belum dimiliki menampilkan silang merah.
+**Acceptance (v2.3):** dengan stok Dada Ayam 800 gr, kartu Ayam Tumis Kecap bercentang hijau dan menampilkan lokasi dan "800 gr"; dengan stok hanya Paha Ayam 300 gr, kartu bercentang dan bernama Paha Ayam; dengan stok 200 gr kartu menampilkan label "Stok kurang" tanpa centang atau silang; tanpa stok, kartu menampilkan "Belum Tersedia" dan silang merah. "N Bahan Tersedia" hanya menghitung baris cukup. Bumbu tidak pernah tampil sebagai kartu. "Sudah Dimasak" untuk Ayam Tumis Kecap dengan stok Dada Ayam 800 gr menyisakan satu baris active 300 gr dan menambah satu baris cooked 500 gr, dan total di Beranda naik sebanding.
 
 ### 10.8 S5 Ringkasan Dampak dan S13 Rincian Bahan (P0)
 **S5.** Title bar "Ringkasan Dampak". Pemilih segmen "Bulan ini (Nov 2026)" | "Semua Waktu". Tiga kartu dengan tautan "Lihat Rincian" ke S13 (periode ikut terbawa): (1) **Akumulasi Foodwaste** diagram lingkaran dengan persen di tengah dan dua legenda, (2) **Akumulasi Emisi Karbon** grafik batang, (3) **Akumulasi Biaya Dihemat** grafik batang. Definisi data di bagian 9.4. Grafik memakai `fl_chart`, warna dan label mengikuti `design.md` 6.17.
@@ -1611,6 +1680,15 @@ Pengujian oleh pengguna sengaja ditunda. Berikut uji oleh pengembang.
 | Pencocokan penuh | resep [A, B, bumbu], stok active A dan B | available 2, total 2, `isFullMatch` benar |
 | Pencocokan sebagian | resep [A, B], stok A kedaluwarsa 1 hari lagi | available 1, total 2, soonest 1 |
 | Resep tanpa bahan utama | resep [bumbu] | total 0, `isFullMatch` salah |
+| Baris cukup | takaran 500 gr, stok A 800 gr | `enough` |
+| Baris stok kurang | takaran 500 gr, stok A 200 gr | `short`, `available` 0 |
+| Baris belum tersedia | takaran 500 gr, tanpa stok | `missing` |
+| Bahan pengganti | baris A (pengganti B), hanya ada stok B 600 gr, takaran 500 gr | `enough` |
+| Stok digabung | takaran 500 gr, stok A 300 gr dan stok pengganti B 300 gr | `enough` |
+| Berat stok tidak diketahui | stok A tanpa `kg_per_unit` | `enough` |
+| `planCooking`, terdekat kedaluwarsa dulu | takaran 500 gr, A 300 gr (kedaluwarsa 1 hari), B 400 gr (3 hari) | [(A, 300), (B, 200)] |
+| `planCooking`, sebagian | takaran 500 gr, A 800 gr | [(A, 500)] |
+| `planCooking`, berat tidak diketahui | stok A tanpa berat | [(A, `null`)] |
 | Minggu ke- | tanggal 7, 8, 22, 31 | 0, 1, 3, 3 |
 | Filter Beranda | sisa hari 0, 1, 2, 5, 9 | today, tomorrow, dayAfter, thisWeek, tidak ada |
 
@@ -1740,7 +1818,7 @@ Pengujian oleh pengguna sengaja ditunda. Berikut uji oleh pengembang.
 | H-2 / H-1 | Dua hari / satu hari sebelum tanggal kedaluwarsa |
 | Cadangan (ganti semua) | Salinan seluruh data bahan satu akun di server. Setiap cadangan atau pemulihan menimpa seluruh data di sisi tujuan, tanpa penggabungan |
 | Sesi | Token login yang tersimpan di perangkat. Pengecekannya lokal, tanpa jaringan |
-| Pencocokan resep | Membandingkan bahan utama resep dengan stok `active` berdasarkan `ingredient_id`. Hanya keberadaan, bukan jumlah |
+| Pencocokan resep | Membandingkan baris kartu resep (bahan utama dan penggantinya) dengan stok `active` berdasarkan `ingredient_id`, jumlah stok dibanding takaran dalam gram (9.2) |
 | Satuan | kg, gram, ons, pcs, ikat, bungkus. Pcs, ikat, dan bungkus dikonversi ke kg lewat berat rata-rata per satuan di katalog |
 | Kode reset | Kode 6 digit yang dikirim ke email untuk mengatur ulang kata sandi, berlaku 15 menit |
 

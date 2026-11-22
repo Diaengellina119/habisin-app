@@ -213,6 +213,36 @@ acuan untuk WP berikutnya.
 - Frame hijau S0 sengaja tidak diubah, sesuai catatan 13.10 "Bila ada frame hijau,
   biarkan". Perilaku splash (waktu, bootstrap, navigasi) tidak berubah.
 
+## UI-2 — Perbaikan tampilan setelah pemeriksaan HP
+
+- Nilai **[~]** yang disetel di UI-2: ruang cadangan di bawah baris info kartu
+  grid S6 = 8 dp (`AppSizes.recipeCardInfoReserve`, design.md 13.8 "sekitar 8
+  dp"). Perlu diperiksa pemilik lewat tangkapan layar HP.
+- S0 kini menengahkan kelompok logo di area di atas blok pemuatan memakai
+  `Spacer`/`_LogoBlock`/`Spacer`/`SizedBox(loadingArea)`; blok bilah tetap di
+  90% tinggi lewat `AppSizes.splashProgressTop`. Token lama
+  `AppSizes.splashContentHeightFactor = 0.82` tidak dipakai lagi tetapi sengaja
+  dibiarkan agar token lama tidak dihapus.
+- Kartu bahan S1/S12 memakai `Row(mainAxisSize: MainAxisSize.min)` dengan
+  `Flexible` hanya pada lokasi, jarak tetap 16 (`AppSpacing.metaGap`); jumlah
+  tidak menyusut. `KartuBahanV2` juga dipakai S6b, sehingga perubahan
+  `crossAxisAlignment` ke tengah sekaligus menengahkan lingkaran centang/silang
+  sesuai 13.9.
+- Judul grid S6 selalu menyediakan dua baris lewat `recipeTitleBlockHeight()`
+  dan `reserveTwoLineTitle` (default `false`, dinyalakan hanya di S6 agar kartu
+  S3 tidak berubah). Tinggi ini sudah mengikuti `textScaler`, jadi tidak
+  dikalikan ulang.
+- `design.md` yang berlaku adalah v1.2.2 dan menambahkan kondisi "Stok kurang"
+  pada 13.9, sedangkan `PROMPT_UI-2.md` merujuk v1.2.1 dan tidak memintanya.
+  Aturan penentuan "stok kurang" belum ada di model/data (hanya `isAvailable`),
+  sehingga membutuhkan perubahan logika. Atas pilihan pemilik, kondisi ini
+  **tidak dikerjakan** di UI-2 dan dilaporkan sebagai belum selesai.
+- Pemeriksaan aset: `assets/images/recipes/ayam-tumis-kecap.jpg` **tidak ada**
+  (yang ada `ayam-kecap.jpg`). Seed menulis `"image": "ayam-tumis-kecap.jpg"`,
+  jalur kode `recipes/${recipe.image}` sudah sesuai, dan folder
+  `assets/images/recipes/` terdaftar di `pubspec.yaml`. Sesuai instruksi,
+  berkas tidak dibuat atau diganti nama; kartu memakai penampung.
+
 ## Deviasi pencatatan
 
 - `README` mencatat perintah `php artisan test`; bila basis data uji belum

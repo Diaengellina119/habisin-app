@@ -190,6 +190,27 @@ List<CookStep> planCooking(List<RecipeIngredient> rows, List<PantryItem> active)
   return steps;
 }
 
+/// Ringkasan dialog "Sudah Dimasak" (PRD 9.3): satu baris per stok yang
+/// dikurangi, dengan total gram. Baris yang muncul pada beberapa langkah
+/// dijumlahkan supaya angka di dialog sama dengan pengurangan di `cookPlan`.
+List<({String name, double? grams})> cookConfirmation(List<CookStep> steps) {
+  final ringkasan = <String, double?>{};
+  final urutan = <String>[];
+  for (final step in steps) {
+    final name = step.item.name;
+    if (!ringkasan.containsKey(name)) {
+      ringkasan[name] = step.usedGrams;
+      urutan.add(name);
+      continue;
+    }
+    final sebelumnya = ringkasan[name];
+    ringkasan[name] = (sebelumnya == null || step.usedGrams == null)
+        ? null
+        : sebelumnya + step.usedGrams!;
+  }
+  return urutan.map((name) => (name: name, grams: ringkasan[name])).toList();
+}
+
 /// Tanggal lokal tanpa offset: yyyy-MM-ddTHH:mm:ss.
 String localDateTimeText(DateTime value) {
   final d = value;

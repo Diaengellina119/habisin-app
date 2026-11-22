@@ -650,4 +650,56 @@ void main() {
       expect(match.soonestDaysLeft, 1);
     });
   });
+
+  group('ringkasan dialog Sudah Dimasak', () {
+    PantryItem baris(String name, double kg) => PantryItem(
+          id: name.hashCode,
+          userId: 1,
+          ingredientId: 1,
+          name: name,
+          categoryId: 1,
+          storage: 'fridge',
+          quantity: kg * 1000,
+          unit: 'gram',
+          quantityKg: kg,
+          boughtAt: DateTime(2026, 11, 1),
+          expiresAt: DateTime(2026, 11, 10),
+        );
+
+    test('nama dan gram ditampilkan per baris stok', () {
+      final ringkasan = cookConfirmation([
+        (item: baris('Dada Ayam', 0.8), usedGrams: 500),
+        (item: baris('Bawang Putih', 0.2), usedGrams: 50),
+      ]);
+
+      expect(ringkasan, hasLength(2));
+      expect(ringkasan.first.name, 'Dada Ayam');
+      expect(ringkasan.first.grams, 500);
+      expect(ringkasan.last.name, 'Bawang Putih');
+      expect(ringkasan.last.grams, 50);
+    });
+
+    test('baris yang sama pada beberapa langkah dijumlahkan sekali', () {
+      final ayam = baris('Dada Ayam', 0.8);
+      final ringkasan = cookConfirmation([
+        (item: ayam, usedGrams: 300),
+        (item: baris('Bayam', 0.3), usedGrams: 100),
+        (item: ayam, usedGrams: 200),
+      ]);
+
+      expect(ringkasan, hasLength(2));
+      expect(ringkasan.where((entry) => entry.name == 'Dada Ayam'), hasLength(1));
+      expect(
+        ringkasan.firstWhere((entry) => entry.name == 'Dada Ayam').grams,
+        500,
+      );
+    });
+
+    test('berat tidak diketahui hanya menampilkan nama', () {
+      final ringkasan = cookConfirmation([
+        (item: baris('Ikat Kangkung', 0.5), usedGrams: null),
+      ]);
+      expect(ringkasan.single.grams, isNull);
+    });
+  });
 }

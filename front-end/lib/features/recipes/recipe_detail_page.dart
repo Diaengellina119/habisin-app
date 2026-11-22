@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/providers.dart';
+import '../../core/calc.dart';
 import '../../core/dimens.dart';
+import '../../core/format.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../data/repositories/recipe_repository.dart';
@@ -29,22 +31,20 @@ class _RecipeDetailPageState extends ConsumerState<RecipeDetailPage> {
   bool _busy = false;
 
   Future<void> _cook(RecipeDetail detail) async {
-    final items = detail.statuses
-        .where((status) => status.isMain && status.stock != null)
-        .map((status) => status.stock!)
-        .toList(growable: false);
-    if (items.isEmpty) return;
+    final stok = detail.statuses.expand((status) => status.candidates).toList();
+    final ringkasan = cookConfirmation(planCooking(detail.rows, stok));
+    if (ringkasan.isEmpty) return;
 
     final confirmed = await showAppDialog(
       context,
-      title: 'Tandai ${items.length} bahan sebagai sudah dimasak?',
+      title: 'Kurangi stok untuk ${ringkasan.length} bahan?',
       body: ConstrainedBox(
         constraints: const BoxConstraints(maxHeight: 180),
         child: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              for (final item in items)
+              for (final baris in ringkasan)
                 Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.xs),
                   child: Row(
@@ -57,7 +57,10 @@ class _RecipeDetailPageState extends ConsumerState<RecipeDetailPage> {
                       const SizedBox(width: AppSpacing.sm),
                       Expanded(
                         child: Text(
-                          item.name,
+                          baris.grams == null
+                              ? baris.name
+                              : '${baris.name}, '
+                                  '${AppFormat.recipeAmount(baris.grams)} gr',
                           style: AppTextStyles.paragraph2Regular,
                         ),
                       ),
@@ -167,7 +170,7 @@ class _RecipeDetailPageState extends ConsumerState<RecipeDetailPage> {
           ? null
           : PinnedBottomBar(
               child: FilledButton.icon(
-                onPressed: _busy || detail.match.available == 0
+                onPressed: _busy || !detail.hasCookableStock
                     ? null
                     : () => _cook(detail),
                 icon: _busy

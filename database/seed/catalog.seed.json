@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "categories": [
     {
       "id": 1,
@@ -735,6 +735,56 @@
       "image": "cumi-tumis-cabai.jpg",
       "steps_text": "Bersihkan cumi, potong cincin.\nTumis bawang putih, bawang merah, dan cabai hingga harum.\nMasukkan cumi, beri kecap manis dan garam.\nMasak 3–4 menit saja supaya tidak alot, lalu angkat.",
       "cook_time_minutes": 20,
+      "source_note": "Resep umum yang disusun sendiri, bukan salinan satu sumber. Takaran perkiraan untuk 2–3 porsi, [E] belum diverifikasi."
+    },
+    {
+      "id": 16,
+      "category_id": 2,
+      "title": "Sayur Sop Daging",
+      "summary": "Sop daging sapi bening dengan sayuran segar.",
+      "image": "sayur-sop-daging.jpg",
+      "steps_text": "Rebus daging dengan air hingga empuk, buang busa di permukaan.\nTumis bawang putih dan bawang merah hingga harum, masukkan ke rebusan.\nTambahkan wortel dan kol, masak hingga sayur matang.\nBeri garam dan lada, taburi seledri bila suka.",
+      "cook_time_minutes": 60,
+      "source_note": "Resep umum yang disusun sendiri, bukan salinan satu sumber. Takaran perkiraan untuk 2–3 porsi, [E] belum diverifikasi."
+    },
+    {
+      "id": 17,
+      "category_id": 5,
+      "title": "Pisang Goreng",
+      "summary": "Pisang berbalut adonan tepung yang renyah.",
+      "image": "pisang-goreng.jpg",
+      "steps_text": "Campur tepung terigu, gula, dan garam, tuang air sedikit demi sedikit hingga adonan kental.\nPanaskan minyak dalam wajan.\nCelupkan pisang ke adonan, lalu goreng hingga keemasan.\nAngkat dan tiriskan.",
+      "cook_time_minutes": 20,
+      "source_note": "Resep umum yang disusun sendiri, bukan salinan satu sumber. Takaran perkiraan untuk 2–3 porsi, [E] belum diverifikasi."
+    },
+    {
+      "id": 18,
+      "category_id": 4,
+      "title": "Telur Balado",
+      "summary": "Telur rebus berbumbu balado pedas.",
+      "image": "telur-balado.jpg",
+      "steps_text": "Rebus telur 10 menit, kupas, lalu goreng sebentar hingga kulitnya agak kecokelatan.\nHaluskan cabai merah, bawang merah, dan bawang putih.\nTumis bumbu halus hingga harum, tambahkan tomat bila suka.\nBeri garam dan gula, masukkan telur, aduk rata lalu angkat.",
+      "cook_time_minutes": 25,
+      "source_note": "Resep umum yang disusun sendiri, bukan salinan satu sumber. Takaran perkiraan untuk 2–3 porsi, [E] belum diverifikasi."
+    },
+    {
+      "id": 19,
+      "category_id": 3,
+      "title": "Tumis Brokoli Udang",
+      "summary": "Udang tumis gurih dengan brokoli segar.",
+      "image": "tumis-brokoli-udang.jpg",
+      "steps_text": "Bersihkan udang, kupas bila perlu.\nTumis bawang putih hingga harum, masukkan udang sampai berubah warna.\nTambahkan brokoli, saus tiram, dan garam.\nMasak 3–4 menit agar brokoli tetap renyah, lalu angkat.",
+      "cook_time_minutes": 15,
+      "source_note": "Resep umum yang disusun sendiri, bukan salinan satu sumber. Takaran perkiraan untuk 2–3 porsi, [E] belum diverifikasi."
+    },
+    {
+      "id": 20,
+      "category_id": 5,
+      "title": "Rujak Buah",
+      "summary": "Buah segar dengan bumbu kacang pedas manis.",
+      "image": "rujak-buah.jpg",
+      "steps_text": "Kupas dan potong buah sesuai selera.\nUlek cabai, gula merah, asam jawa, garam, dan kacang tanah goreng hingga halus.\nTambahkan sedikit air hingga bumbu mengental.\nCampur buah dengan bumbu, sajikan segera.",
+      "cook_time_minutes": 10,
       "source_note": "Resep umum yang disusun sendiri, bukan salinan satu sumber. Takaran perkiraan untuk 2–3 porsi, [E] belum diverifikasi."
     }
   ],
@@ -1627,6 +1677,388 @@
       "quantity": 2,
       "unit": "sdm",
       "sort_order": 7,
+      "alt_ingredient_ids": null
+    },
+    {
+      "id": 89,
+      "recipe_id": 16,
+      "ingredient_id": 12,
+      "name": "Daging sapi",
+      "quantity": 250,
+      "unit": "gr",
+      "sort_order": 1,
+      "alt_ingredient_ids": null
+    },
+    {
+      "id": 90,
+      "recipe_id": 16,
+      "ingredient_id": 4,
+      "name": "Wortel",
+      "quantity": 100,
+      "unit": "gr",
+      "sort_order": 2,
+      "alt_ingredient_ids": null
+    },
+    {
+      "id": 91,
+      "recipe_id": 16,
+      "ingredient_id": 8,
+      "name": "Kol",
+      "quantity": 100,
+      "unit": "gr",
+      "sort_order": 3,
+      "alt_ingredient_ids": null
+    },
+    {
+      "id": 92,
+      "recipe_id": 16,
+      "ingredient_id": null,
+      "name": "Kentang (opsional)",
+      "quantity": 1,
+      "unit": "buah",
+      "sort_order": 4,
+      "alt_ingredient_ids": null
+    },
+    {
+      "id": 93,
+      "recipe_id": 16,
+      "ingredient_id": null,
+      "name": "Bawang putih",
+      "quantity": 3,
+      "unit": "siung",
+      "sort_order": 5,
+      "alt_ingredient_ids": null
+    },
+    {
+      "id": 94,
+      "recipe_id": 16,
+      "ingredient_id": null,
+      "name": "Bawang merah",
+      "quantity": 3,
+      "unit": "siung",
+      "sort_order": 6,
+      "alt_ingredient_ids": null
+    },
+    {
+      "id": 95,
+      "recipe_id": 16,
+      "ingredient_id": null,
+      "name": "Garam",
+      "quantity": 1,
+      "unit": "sdt",
+      "sort_order": 7,
+      "alt_ingredient_ids": null
+    },
+    {
+      "id": 96,
+      "recipe_id": 16,
+      "ingredient_id": null,
+      "name": "Lada bubuk",
+      "quantity": 0.5,
+      "unit": "sdt",
+      "sort_order": 8,
+      "alt_ingredient_ids": null
+    },
+    {
+      "id": 97,
+      "recipe_id": 16,
+      "ingredient_id": null,
+      "name": "Air",
+      "quantity": 800,
+      "unit": "ml",
+      "sort_order": 9,
+      "alt_ingredient_ids": null
+    },
+    {
+      "id": 98,
+      "recipe_id": 16,
+      "ingredient_id": null,
+      "name": "Seledri (opsional)",
+      "quantity": 1,
+      "unit": "batang",
+      "sort_order": 10,
+      "alt_ingredient_ids": null
+    },
+    {
+      "id": 99,
+      "recipe_id": 17,
+      "ingredient_id": 21,
+      "name": "Pisang",
+      "quantity": 300,
+      "unit": "gr",
+      "sort_order": 1,
+      "alt_ingredient_ids": null
+    },
+    {
+      "id": 100,
+      "recipe_id": 17,
+      "ingredient_id": null,
+      "name": "Tepung terigu",
+      "quantity": 100,
+      "unit": "gr",
+      "sort_order": 2,
+      "alt_ingredient_ids": null
+    },
+    {
+      "id": 101,
+      "recipe_id": 17,
+      "ingredient_id": null,
+      "name": "Gula",
+      "quantity": 2,
+      "unit": "sdm",
+      "sort_order": 3,
+      "alt_ingredient_ids": null
+    },
+    {
+      "id": 102,
+      "recipe_id": 17,
+      "ingredient_id": null,
+      "name": "Garam",
+      "quantity": 0.25,
+      "unit": "sdt",
+      "sort_order": 4,
+      "alt_ingredient_ids": null
+    },
+    {
+      "id": 103,
+      "recipe_id": 17,
+      "ingredient_id": null,
+      "name": "Air",
+      "quantity": 100,
+      "unit": "ml",
+      "sort_order": 5,
+      "alt_ingredient_ids": null
+    },
+    {
+      "id": 104,
+      "recipe_id": 17,
+      "ingredient_id": null,
+      "name": "Minyak goreng",
+      "quantity": 300,
+      "unit": "ml",
+      "sort_order": 6,
+      "alt_ingredient_ids": null
+    },
+    {
+      "id": 105,
+      "recipe_id": 18,
+      "ingredient_id": 18,
+      "name": "Telur ayam",
+      "quantity": 240,
+      "unit": "gr",
+      "sort_order": 1,
+      "alt_ingredient_ids": null
+    },
+    {
+      "id": 106,
+      "recipe_id": 18,
+      "ingredient_id": 6,
+      "name": "Cabai merah",
+      "quantity": 100,
+      "unit": "gr",
+      "sort_order": 2,
+      "alt_ingredient_ids": null
+    },
+    {
+      "id": 107,
+      "recipe_id": 18,
+      "ingredient_id": null,
+      "name": "Bawang merah",
+      "quantity": 4,
+      "unit": "siung",
+      "sort_order": 3,
+      "alt_ingredient_ids": null
+    },
+    {
+      "id": 108,
+      "recipe_id": 18,
+      "ingredient_id": null,
+      "name": "Bawang putih",
+      "quantity": 2,
+      "unit": "siung",
+      "sort_order": 4,
+      "alt_ingredient_ids": null
+    },
+    {
+      "id": 109,
+      "recipe_id": 18,
+      "ingredient_id": null,
+      "name": "Tomat (opsional)",
+      "quantity": 1,
+      "unit": "buah",
+      "sort_order": 5,
+      "alt_ingredient_ids": null
+    },
+    {
+      "id": 110,
+      "recipe_id": 18,
+      "ingredient_id": null,
+      "name": "Garam",
+      "quantity": 0.5,
+      "unit": "sdt",
+      "sort_order": 6,
+      "alt_ingredient_ids": null
+    },
+    {
+      "id": 111,
+      "recipe_id": 18,
+      "ingredient_id": null,
+      "name": "Gula",
+      "quantity": 1,
+      "unit": "sdt",
+      "sort_order": 7,
+      "alt_ingredient_ids": null
+    },
+    {
+      "id": 112,
+      "recipe_id": 18,
+      "ingredient_id": null,
+      "name": "Minyak",
+      "quantity": 3,
+      "unit": "sdm",
+      "sort_order": 8,
+      "alt_ingredient_ids": null
+    },
+    {
+      "id": 113,
+      "recipe_id": 19,
+      "ingredient_id": 16,
+      "name": "Udang",
+      "quantity": 300,
+      "unit": "gr",
+      "sort_order": 1,
+      "alt_ingredient_ids": null
+    },
+    {
+      "id": 114,
+      "recipe_id": 19,
+      "ingredient_id": null,
+      "name": "Brokoli",
+      "quantity": 200,
+      "unit": "gr",
+      "sort_order": 2,
+      "alt_ingredient_ids": null
+    },
+    {
+      "id": 115,
+      "recipe_id": 19,
+      "ingredient_id": null,
+      "name": "Bawang putih",
+      "quantity": 3,
+      "unit": "siung",
+      "sort_order": 3,
+      "alt_ingredient_ids": null
+    },
+    {
+      "id": 116,
+      "recipe_id": 19,
+      "ingredient_id": null,
+      "name": "Saus tiram",
+      "quantity": 1,
+      "unit": "sdm",
+      "sort_order": 4,
+      "alt_ingredient_ids": null
+    },
+    {
+      "id": 117,
+      "recipe_id": 19,
+      "ingredient_id": null,
+      "name": "Garam",
+      "quantity": 0.5,
+      "unit": "sdt",
+      "sort_order": 5,
+      "alt_ingredient_ids": null
+    },
+    {
+      "id": 118,
+      "recipe_id": 19,
+      "ingredient_id": null,
+      "name": "Minyak",
+      "quantity": 2,
+      "unit": "sdm",
+      "sort_order": 6,
+      "alt_ingredient_ids": null
+    },
+    {
+      "id": 119,
+      "recipe_id": 20,
+      "ingredient_id": 23,
+      "name": "Apel",
+      "quantity": 100,
+      "unit": "gr",
+      "sort_order": 1,
+      "alt_ingredient_ids": null
+    },
+    {
+      "id": 120,
+      "recipe_id": 20,
+      "ingredient_id": 24,
+      "name": "Pepaya atau mangga",
+      "quantity": 200,
+      "unit": "gr",
+      "sort_order": 2,
+      "alt_ingredient_ids": [
+        25
+      ]
+    },
+    {
+      "id": 121,
+      "recipe_id": 20,
+      "ingredient_id": 6,
+      "name": "Cabai merah",
+      "quantity": 30,
+      "unit": "gr",
+      "sort_order": 3,
+      "alt_ingredient_ids": null
+    },
+    {
+      "id": 122,
+      "recipe_id": 20,
+      "ingredient_id": null,
+      "name": "Gula merah",
+      "quantity": 50,
+      "unit": "gr",
+      "sort_order": 4,
+      "alt_ingredient_ids": null
+    },
+    {
+      "id": 123,
+      "recipe_id": 20,
+      "ingredient_id": null,
+      "name": "Kacang tanah goreng",
+      "quantity": 3,
+      "unit": "sdm",
+      "sort_order": 5,
+      "alt_ingredient_ids": null
+    },
+    {
+      "id": 124,
+      "recipe_id": 20,
+      "ingredient_id": null,
+      "name": "Asam jawa",
+      "quantity": 1,
+      "unit": "sdt",
+      "sort_order": 6,
+      "alt_ingredient_ids": null
+    },
+    {
+      "id": 125,
+      "recipe_id": 20,
+      "ingredient_id": null,
+      "name": "Garam",
+      "quantity": 0.25,
+      "unit": "sdt",
+      "sort_order": 7,
+      "alt_ingredient_ids": null
+    },
+    {
+      "id": 126,
+      "recipe_id": 20,
+      "ingredient_id": null,
+      "name": "Mentimun (opsional)",
+      "quantity": 1,
+      "unit": "buah",
+      "sort_order": 8,
       "alt_ingredient_ids": null
     }
   ],

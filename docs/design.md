@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Versi | 1.2.4 (23 November 2026, ditambah 13.12 untuk S13): bagian 13 ditambahkan untuk penyelarasan Figma S0, S1, S12, S3, S6, S6b, dan direvisi setelah pemeriksaan di HP. Bagian 1 sampai 12 tidak berubah selain catatan penunjuk |
+| Versi | 1.2.5 (23 November 2026, 13.12 untuk S13 disesuaikan dengan hasil uji di HP, ditambah 13.13 untuk teks panjang): bagian 13 ditambahkan untuk penyelarasan Figma S0, S1, S12, S3, S6, S6b, dan direvisi setelah pemeriksaan di HP. Bagian 1 sampai 12 tidak berubah selain catatan penunjuk |
 | Pasangan | `PRD_Teknis_Habisin.md` v2.2 dan ekspor Figma di `figma/` |
 | Platform | Android (Flutter, Material 3), mode terang saja |
 | Sumber | Kit UI referensi "Wastless" (komponen, palet, tipografi, ikon). Dipakai sebagai acuan gaya. **Nama, logo, dan ilustrasi merek referensi tidak boleh dipakai** |
@@ -326,6 +326,7 @@ Kartu radius 16 berisi baris 56 dp: ikon (24, Text 500), judul Paragraph 2 Mediu
 - Untuk layar-layar ini tampilan **mengikuti Figma**: kartu putih dengan bayangan, bukan abu datar (menyimpang dari bagian 1 dan 4 hanya di sini).
 - Tanda **[F]** = nilai persis dari ekspor kode Figma. Tanda **[~]** = perkiraan dari gambar Figma (ukuran dp = piksel gambar dibagi 2), boleh disetel setelah pemilik memeriksa tangkapan layar HP; catat nilai akhir di `DECISIONS.md`.
 - Keputusan pemilik: (1) teks 10 dan 11 px di Figma dinaikkan menjadi 12; (2) badge kuning memakai teks gelap; (3) teks sekunder di kartu memakai warna `ink` seperti Figma; (4) warna status mengikuti ambang PRD 10.2, bukan warna di Figma.
+- **Teks panjang dan data baru:** aturan 13.13 berlaku untuk semua layar bagian 13 dan menang bila ada rincian lain yang tampak bertentangan.
 - Larangan tetap: tidak ada hex, `fontSize`, radius, atau jarak literal di widget. Semua lewat token di `core/theme`. `check_tokens.ps1` harus tetap 0 temuan.
 - **Tidak boleh berubah** (selain yang tertulis di bagian 13): header Beranda, seksi Artikel (kartu dan detail), navigasi bawah dan tombol tengah, title bar dan chip filter S6, S5, S7, S14, S15, S8, S9, S16, S2, S11, S4, dialog, snackbar, serta semua logika, data, API, dan skema.
 
@@ -438,11 +439,38 @@ Mengikuti Figma menghasilkan pasangan warna di bawah 4,5:1: putih di atas Succes
 ### 13.12 S13 Rincian Bahan
 Dibuka dari Ringkasan (S5). Aturan nilai dan data tetap di PRD 9.4 dan 10.8; bagian ini hanya mengatur tampilan. Ukuran dp = piksel gambar Figma dibagi 2.
 - **Title bar:** panah kembali kiri (ikon 16), judul "Rincian Bahan" (`screenTitle`, tengah).
-- **Pemilih periode "Bulan ini | Semua Waktu": tetap ada, tampilan dan perilakunya tidak diubah** (nilai awal dari periode di S5). Letaknya di bawah title bar seperti sekarang.
+- **Pemilih periode "Bulan ini | Semua Waktu": tetap ada, tampilan dan perilakunya tidak diubah** (nilai awal dari periode di S5), di bawah title bar seperti sekarang.
 - **Daftar:** latar putih, margin horizontal 24, jarak antar kartu 12, ruang bawah cukup. Terbaru dulu. Keadaan kosong tidak berubah.
-- **Kartu:** sama dengan kartu bahan (13.2): putih, radius 16, bayangan token, padding vertikal 16 dan horizontal 15; kotak gambar 48 × 48 radius 8 isi `tileBg` dengan gambar kategori (bukan lingkaran).
-- **Dua kolom:**
-  - Kiri: baris 1 nama (`cardTitle`, satu baris, elipsis); baris 2 jumlah dengan satuan seperti yang sudah tampil (mis. "150 gram", "2 ikat", jangan diubah) lalu jarak 20 dan nilai rupiah (`cardMeta`); baris 3 **tanggal seperti sekarang** (format dan isi tidak diubah, 12 `textSecondary`, jarak 4 dari baris 2).
-  - Kanan, rata kanan: baris 1 badge status; baris 2 nilai karbon (`cardMeta`), sejajar dengan baris jumlah dan rupiah. Badge sejajar dengan nama (rata atas, tidak di tengah vertikal; berbeda dari 13.2, sesuai Figma).
+- **Kartu:** sama dengan kartu bahan (13.2): putih, radius 16, bayangan token, padding vertikal 16 dan horizontal 15; kotak gambar 48 × 48 radius 8 isi `tileBg` dengan gambar kategori (bukan lingkaran), berada di tengah vertikal terhadap tiga baris teks.
+- **Isi teks: grid 3 baris × 2 kolom.** Satu `Column` berisi tiga `Row`, masing-masing satu item kiri (`Expanded`) dan satu item kanan yang **rata kanan pada tepi dalam kartu yang sama**, disejajarkan ke tengah vertikal per baris:
+
+| Baris | Kiri | Kanan (rata kanan) |
+|---|---|---|
+| 1 | Nama (`cardTitle`) | Badge status |
+| 2 | Jumlah dengan satuan (`cardMeta`) | Nilai rupiah (`cardMeta`) |
+| 3 | Tanggal (12 `textSecondary`) | Nilai karbon (`cardMeta`) |
+
+  Dengan begitu badge, rupiah, dan karbon selalu lurus di satu garis tepi kanan pada semua baris, apa pun panjang jumlahnya. Susunan ini sengaja berbeda dari Figma (rupiah di samping jumlah) karena di lebar sekitar 360 dp susunan Figma tidak muat dan membuat rupiah turun baris dan tidak sejajar.
+- **Jarak vertikal:** nama ke jumlah dan jumlah ke tanggal masing-masing sekitar 2 dp (token spasi di `core/theme`). Tinggi baris teks diatur lewat gaya teks di `core/theme`, bukan literal di widget. Padding kartu tidak berubah.
+- **Jumlah dan satuan** seperti yang sudah tampil ("150 gram", "2 ikat", "1 kg"), jangan diubah. **Tanggal** tetap tampil, isi dan format tidak diubah.
 - **Badge:** pil penuh solid, tanpa ikon, `badgeText`: "Sudah Dimasak" isi Primary 500 teks putih; "Terbuang" isi Danger 600 teks putih. Menggantikan lencana pastel berikon (tampilan diatur design.md, bukan PRD).
-- **Nilai (sesuai PRD 10.8):** `cooked`: rupiah dan karbon berwarna Primary 500, tanpa tanda tambahan. `wasted`: rupiah "-Rp8.000" dan karbon berwarna Danger 600 (rupiah dengan tanda minus seperti yang sudah ada). Nilai `null` tampil "-" berwarna `ink`. **Karbon tidak boleh lagi abu-abu.** Format rupiah tanpa spasi dan semua angka tidak berubah.
+- **Nilai (sesuai PRD 10.8):** `cooked`: rupiah dan karbon berwarna Primary 500, tanpa tanda tambahan. `wasted`: rupiah "-Rp8.000" dan karbon berwarna Danger 600. Nilai `null` tampil "-" berwarna `ink` **di posisi kanan barisnya** (baris tidak dihilangkan). Karbon tidak boleh abu-abu. Format rupiah tanpa spasi, semua angka tidak berubah.
+
+### 13.13 Teks panjang dan data baru (semua layar bagian 13)
+Prinsip: **tata letak tidak boleh bergantung pada panjang data.** Item kiri mengalah (elipsis), item kanan mengecil (tidak turun baris), dan kartu tidak pernah overflow.
+
+| Elemen | Aturan |
+|---|---|
+| Nama bahan atau resep di kartu bahan dan baris S13 | Satu baris, elipsis. Tidak boleh mendorong badge atau nilai kanan |
+| Judul resep di grid S6 | Maksimal 2 baris dengan elipsis, tinggi 2 baris selalu disediakan (13.8) |
+| Judul di S6b dan S3 | Boleh membungkus, tidak dipotong |
+| Jumlah dengan satuan | Satu baris, elipsis. Pada baris kedua kartu bahan (13.2), lokasi simpan dipotong lebih dulu daripada jumlah |
+| Nilai kanan (badge, rupiah, karbon) | Satu baris, `softWrap` mati, lebar maksimum **50% lebar area teks**; bila lebih lebar, mengecil dengan `FittedBox(scaleDown)`, bukan membungkus. Angka sangat besar tetap harus muat (mis. "Rp1.250.000", "12,34 kg CO₂e") |
+| Badge | Teks tetap dari daftar label (13.3 dan 13.12), tidak dipotong dan tidak diperkecil |
+| Tanggal | Satu baris, format "d MMM yyyy", tidak dipotong |
+| Nilai kosong | Tampil "-" di posisi yang sama, baris tidak dihilangkan |
+| Gambar tidak ada | Penampung, ukuran kotak tetap |
+
+Bahan, resep, atau kategori baru **tidak boleh memerlukan perubahan tata letak**: semuanya harus lolos aturan di atas apa adanya.
+
+**Uji wajib** untuk setiap perubahan layar di bagian 13, di skala font 1,0 dan 1,3: nama 40 karakter, "Rp1.250.000", "12,34 kg CO₂e", jumlah "1.250 gram", nilai kosong "-", dan baris dengan nilai terbuang. Hasil yang diterima: tidak ada overflow, tidak ada item kanan yang turun baris, dan badge, rupiah, serta karbon tetap lurus di tepi kanan yang sama.

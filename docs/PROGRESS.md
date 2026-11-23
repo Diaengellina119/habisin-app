@@ -18,7 +18,40 @@ Diperbarui: 2026-11-23
   `CatalogSeeder` dijalankan dua kali (idempoten) setelah konfirmasi pemilik.
 - `PROMPT DATA-2` **D2 selesai**: katalog lokal di HP termuat ulang dari aset v4;
   `pantry_items` tidak berubah, 20 resep/126 baris, dua kali buka tanpa duplikasi.
-- Berikutnya: **D3** (ketuk kartu S6b ke S3), sesuai perintah pemilik.
+- `PROMPT DATA-2` **D3 selesai**: kartu S6b bermutu membuka S3 dengan id stok
+  terdekat; kartu "Belum Tersedia" tanpa efek; status dihitung ulang saat kembali.
+- Berikutnya: **tidak ada**. Menunggu pemilik memeriksa tampilan/HP dan
+  tangkapan layar sesuai `PROMPT_DATA-2` bagian bukti di HP.
+
+## DATA-2 — D3 (ketuk kartu S6b ke S3)
+
+Selesai:
+
+- `core/calc.dart`: fungsi murni `pickCardStock(row, active)` memilih satu stok
+  `active` dari bahan utama + pengganti dengan `expires_at` terdekat; null bila
+  tidak ada. Ties dipecah id terkecil agar selaras dengan `displayStock`.
+- `test/calc_test.dart`: lima tes unit (satu stok, beberapa stok → terdekat,
+  pengganti saja, tanpa stok/bukan kartu, ties → id terkecil).
+- `recipe_detail_v2.dart`: kartu menerima `onOpenStock` opsional dan memakai id
+  dari `pickCardStock`; kartu tanpa stok mempertahankan `onTap = null`. Tampilan
+  kartu (judul, lokasi, jumlah, penanda) tidak diubah.
+- `recipe_detail_page.dart`: `context.push('/item/$id')`, lalu
+  `ref.invalidate(recipeDetailProvider(id))` setelah kembali agar seluruh status
+  dihitung ulang. S3 dan rutenya tidak diubah.
+- `test/s6b_detail_v2_test.dart`: tes widget membuktikan tiga kartu (cukup, stok
+  kurang, belum tersedia) menghasilkan bukaan `[5, 6]` saja; kartu ketiga tidak
+  memanggil rute.
+
+Perintah uji: `flutter analyze` → No issues found!; `flutter test` → 125 tes
+lulus; `php artisan test` → 8 tes/23 assertion lulus; `check_tokens.ps1` → tidak
+ada pelanggaran; secret scan → kosong.
+
+Belum selesai / diragukan:
+
+- Saya tidak dapat melihat layar HP. Saat percobaan otomatisasi, HP dalam keadaan
+  terkunci (`mWakefulness=Awake` tetapi keyguard pola/sidik jari masih aktif),
+  jadi bukti ketuk (c) dan kartu "Belum Tersedia" (d) belum diverifikasi di HP.
+  Pemilik perlu memeriksa keduanya setelah membuka HP.
 
 ## DATA-2 — D2 (katalog lokal di HP)
 

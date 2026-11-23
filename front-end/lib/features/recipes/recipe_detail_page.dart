@@ -30,6 +30,14 @@ class _RecipeDetailPageState extends ConsumerState<RecipeDetailPage> {
   bool _expandedSummary = false;
   bool _busy = false;
 
+  /// PRD 10.7: kartu S6b membuka S3 untuk stok terdekat, lalu menghitung ulang
+  /// status seluruh baris saat kembali (stok bisa berubah di S3).
+  Future<void> _openStock(int stockId) async {
+    await context.push('/item/$stockId');
+    if (!mounted) return;
+    ref.invalidate(recipeDetailProvider(widget.id));
+  }
+
   Future<void> _cook(RecipeDetail detail) async {
     final stok = detail.statuses.expand((status) => status.candidates).toList();
     final ringkasan = cookConfirmation(planCooking(detail.rows, stok));
@@ -163,6 +171,7 @@ class _RecipeDetailPageState extends ConsumerState<RecipeDetailPage> {
             onTabChanged: (tab) => setState(() => _tab = tab),
             onToggleSummary: () =>
                 setState(() => _expandedSummary = !_expandedSummary),
+            onOpenStock: _openStock,
           );
         },
       ),

@@ -303,3 +303,8 @@ acuan untuk WP berikutnya.
 - D2: daftar bukti di prompt menyebut "lima resep baru", tetapi seed v4 dari
   pemilik memuat delapan resep baru (PRD bagian 7). Saya melaporkan yang ada di
   seed dan tidak mengurangi data.
+- D3: callback `onOpenStock` di `RecipeDetailBodyV2` dibuat opsional agar tes
+  widget lama yang tidak memakai rute tetap berjalan tanpa perubahan tampilan.
+  Di halaman S6b callback selalu diisi.
+- D3: `pickCardStock` memecah ties dengan id terkecil supaya id yang diketuk
+  sama dengan stok yang ditampilkan kartu (`displayStock` di repository).

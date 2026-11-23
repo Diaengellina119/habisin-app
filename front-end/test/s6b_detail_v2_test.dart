@@ -326,6 +326,128 @@ void main() {
     expect(find.byIcon(Icons.check), findsOneWidget);
   });
 
+  testWidgets('ketuk kartu bermutu memanggil rute S3 dengan id stok terdekat', (
+    tester,
+  ) async {
+    final dekat = PantryItem(
+      id: 5,
+      userId: 1,
+      ingredientId: 10,
+      name: 'Bayam',
+      categoryId: 1,
+      storage: 'fridge',
+      quantity: 500,
+      unit: 'gr',
+      boughtAt: DateTime(2026, 11, 1),
+      expiresAt: DateTime(2026, 11, 24),
+    );
+    final jauh = PantryItem(
+      id: 9,
+      userId: 1,
+      ingredientId: 10,
+      name: 'Bayam',
+      categoryId: 1,
+      storage: 'fridge',
+      quantity: 500,
+      unit: 'gr',
+      boughtAt: DateTime(2026, 11, 1),
+      expiresAt: DateTime(2026, 11, 28),
+    );
+    final kurang = PantryItem(
+      id: 6,
+      userId: 1,
+      ingredientId: 11,
+      name: 'Wortel',
+      categoryId: 1,
+      storage: 'fridge',
+      quantity: 100,
+      unit: 'gr',
+      boughtAt: DateTime(2026, 11, 1),
+      expiresAt: DateTime(2026, 11, 25),
+    );
+    final detail = detailDengan([
+      RecipeIngredientStatus(
+        row: const RecipeIngredient(
+          id: 1,
+          recipeId: 1,
+          name: 'Bayam',
+          ingredientId: 10,
+          quantity: 200,
+          unit: 'gr',
+          sortOrder: 0,
+        ),
+        isMain: true,
+        stock: dekat,
+        candidates: [jauh, dekat],
+        match: (
+          status: RowStatus.enough,
+          stockGrams: 1000,
+          soonestDaysLeft: 2,
+        ),
+      ),
+      RecipeIngredientStatus(
+        row: const RecipeIngredient(
+          id: 2,
+          recipeId: 1,
+          name: 'Wortel',
+          ingredientId: 11,
+          quantity: 500,
+          unit: 'gr',
+          sortOrder: 1,
+        ),
+        isMain: true,
+        stock: kurang,
+        candidates: [kurang],
+        match: (
+          status: RowStatus.short,
+          stockGrams: 100,
+          soonestDaysLeft: 3,
+        ),
+      ),
+      const RecipeIngredientStatus(
+        row: RecipeIngredient(
+          id: 3,
+          recipeId: 1,
+          name: 'Belum Ada',
+          ingredientId: 12,
+          quantity: 100,
+          unit: 'gr',
+          sortOrder: 2,
+        ),
+        isMain: true,
+        match: (
+          status: RowStatus.missing,
+          stockGrams: 0,
+          soonestDaysLeft: null,
+        ),
+      ),
+    ]);
+    final dibuka = <int>[];
+
+    await pumpLebar(
+      tester,
+      RecipeDetailBodyV2(
+        detail: detail,
+        categories: categories,
+        ingredients: ingredients,
+        tab: 'bahan',
+        expanded: false,
+        onTabChanged: (_) {},
+        onToggleSummary: () {},
+        onOpenStock: dibuka.add,
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+    expect(find.byType(KartuBahanV2), findsNWidgets(3));
+    await tester.tap(find.byType(KartuBahanV2).at(0));
+    await tester.tap(find.byType(KartuBahanV2).at(1));
+    await tester.tap(find.byType(KartuBahanV2).at(2));
+    await tester.pump();
+    expect(dibuka, [5, 6]);
+    expect(tester.takeException(), isNull);
+  });
+
   for (final aktif in ['bahan', 'cara']) {
     testWidgets('segmen S6b tab $aktif tidak terpotong pada 1,3x', (
       tester,

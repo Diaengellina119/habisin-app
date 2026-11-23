@@ -308,6 +308,71 @@ void main() {
     });
   });
 
+  group('D3 — pilih stok kartu S6b', () {
+    test('satu stok bahan utama dipilih', () {
+      final stok = _item(
+        id: 1,
+        ingredientId: 10,
+        expiresAt: DateTime(2026, 11, 25),
+      );
+      expect(pickCardStock(_row(1, 10), [stok])?.id, 1);
+    });
+
+    test('beberapa stok: yang terdekat kedaluwarsa dipilih', () {
+      final jauh = _item(
+        id: 1,
+        ingredientId: 10,
+        expiresAt: DateTime(2026, 11, 28),
+      );
+      final dekat = _item(
+        id: 2,
+        ingredientId: 10,
+        expiresAt: DateTime(2026, 11, 24),
+      );
+      final lain = _item(
+        id: 3,
+        ingredientId: 99,
+        expiresAt: DateTime(2026, 11, 20),
+      );
+      expect(pickCardStock(_row(1, 10), [jauh, dekat, lain])?.id, 2);
+    });
+
+    test('stok pengganti saja dipilih', () {
+      final pengganti = _item(
+        id: 4,
+        ingredientId: 21,
+        expiresAt: DateTime(2026, 11, 26),
+      );
+      final row = _row(1, 20, altIngredientIds: [21]);
+      expect(pickCardStock(row, [pengganti])?.id, 4);
+    });
+
+    test('tanpa stok mengembalikan null', () {
+      expect(pickCardStock(_row(1, 10), const []), isNull);
+      expect(
+        pickCardStock(
+          const RecipeIngredient(id: 9, recipeId: 1, name: 'Garam'),
+          [_item(id: 1, ingredientId: 10)],
+        ),
+        isNull,
+      );
+    });
+
+    test('tanggal sama dipecah oleh id terkecil', () {
+      final a = _item(
+        id: 7,
+        ingredientId: 10,
+        expiresAt: DateTime(2026, 11, 24),
+      );
+      final b = _item(
+        id: 3,
+        ingredientId: 10,
+        expiresAt: DateTime(2026, 11, 24),
+      );
+      expect(pickCardStock(_row(1, 10), [a, b])?.id, 3);
+    });
+  });
+
   group('format tanggal', () {
     test('dateText memakai yyyy-MM-dd', () {
       expect(dateText(DateTime(2026, 1, 5)), '2026-01-05');

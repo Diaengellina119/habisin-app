@@ -26,6 +26,7 @@ class RecipeDetailBodyV2 extends StatelessWidget {
     required this.expanded,
     required this.onTabChanged,
     required this.onToggleSummary,
+    this.onOpenStock,
   });
 
   final RecipeDetail detail;
@@ -35,6 +36,9 @@ class RecipeDetailBodyV2 extends StatelessWidget {
   final bool expanded;
   final ValueChanged<String> onTabChanged;
   final VoidCallback onToggleSummary;
+
+  /// Diterima dari S6b: membuka S3 untuk stok yang dipilih kartu.
+  final ValueChanged<int>? onOpenStock;
 
   @override
   Widget build(BuildContext context) {
@@ -187,6 +191,7 @@ class RecipeDetailBodyV2 extends StatelessWidget {
                                   status: status,
                                   categories: categories,
                                   ingredients: ingredients,
+                                  onOpenStock: onOpenStock,
                                 ),
                                 const SizedBox(height: AppSpacing.md),
                               ],
@@ -267,11 +272,13 @@ class _IngredientRowV2 extends StatelessWidget {
     required this.status,
     required this.categories,
     required this.ingredients,
+    this.onOpenStock,
   });
 
   final RecipeIngredientStatus status;
   final List<Category> categories;
   final List<Ingredient> ingredients;
+  final ValueChanged<int>? onOpenStock;
 
   @override
   Widget build(BuildContext context) {
@@ -281,6 +288,11 @@ class _IngredientRowV2 extends StatelessWidget {
     final location = stock == null
         ? 'Belum Tersedia'
         : AppConstants.storageLabels[stock.storage] ?? stock.storage;
+    final pilihan = pickCardStock(status.row, candidates);
+    final idStok = pilihan?.id;
+    final VoidCallback? onTap = idStok == null || onOpenStock == null
+        ? null
+        : () => onOpenStock!(idStok);
 
     return KartuBahanV2(
       categoryId: categoryId,
@@ -289,6 +301,7 @@ class _IngredientRowV2 extends StatelessWidget {
       location: location,
       amount: _amount(candidates, status.match?.stockGrams),
       trailing: _TrailingStatus(status: status.status),
+      onTap: onTap,
     );
   }
 

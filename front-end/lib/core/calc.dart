@@ -159,6 +159,29 @@ RecipeMatch matchRecipe(
   return (available: available, total: cards.length, soonestDaysLeft: soonest);
 }
 
+/// Satu stok untuk kartu S6b (PRD 10.7): dari stok `active` berbahan utama
+/// atau pengganti baris itu, pilih yang `expires_at`-nya terdekat; null bila
+/// tidak ada. Ties dipecah oleh id terkecil agar sama dengan
+/// `RecipeIngredientStatus.displayStock` di repository.
+PantryItem? pickCardStock(RecipeIngredient row, List<PantryItem> active) {
+  final mainId = row.ingredientId;
+  if (mainId == null) return null;
+  final ids = {mainId, ...?row.altIngredientIds};
+  PantryItem? best;
+  for (final item in active) {
+    if (!item.isActive || !ids.contains(item.ingredientId)) continue;
+    if (best == null) {
+      best = item;
+      continue;
+    }
+    final byDate = item.expiresAt.compareTo(best.expiresAt);
+    if (byDate < 0 || (byDate == 0 && (item.id ?? 0) < (best.id ?? 0))) {
+      best = item;
+    }
+  }
+  return best;
+}
+
 /// Resep "cocok" = semua baris kartunya berstatus cukup.
 bool isFullMatch(RecipeMatch m) => m.total > 0 && m.available == m.total;
 

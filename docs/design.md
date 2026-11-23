@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Versi | 1.2.2 (22 November 2026): bagian 13 ditambahkan untuk penyelarasan Figma S0, S1, S12, S3, S6, S6b, dan direvisi setelah pemeriksaan di HP. Bagian 1 sampai 12 tidak berubah selain catatan penunjuk |
+| Versi | 1.2.4 (23 November 2026, ditambah 13.12 untuk S13): bagian 13 ditambahkan untuk penyelarasan Figma S0, S1, S12, S3, S6, S6b, dan direvisi setelah pemeriksaan di HP. Bagian 1 sampai 12 tidak berubah selain catatan penunjuk |
 | Pasangan | `PRD_Teknis_Habisin.md` v2.2 dan ekspor Figma di `figma/` |
 | Platform | Android (Flutter, Material 3), mode terang saja |
 | Sumber | Kit UI referensi "Wastless" (komponen, palet, tipografi, ikon). Dipakai sebagai acuan gaya. **Nama, logo, dan ilustrasi merek referensi tidak boleh dipakai** |
@@ -322,12 +322,12 @@ Kartu radius 16 berisi baris 56 dp: ikon (24, Text 500), judul Paragraph 2 Mediu
 ## 13. Penyelarasan Figma v1.2 (S0, S1, S12, S3, S6, S6b)
 
 ### 13.0 Lingkup dan prioritas
-- Bagian ini berlaku **hanya** untuk: S0 Splash (frame putih), S1 Beranda (kartu hero dan daftar "Bahan Hampir Kedaluwarsa"), S12 Daftar Bahan, S3 Detail Bahan, S6 Resep (banner dan grid), S6b Detail Resep. Untuk layar dan komponen ini, **bagian 13 mengalahkan bagian lain dokumen ini dan Figma-PNG**. Untuk semua yang lain, bagian 1 sampai 12 tetap berlaku dan tidak boleh diubah.
+- Bagian ini berlaku **hanya** untuk: S0 Splash (frame putih), S1 Beranda (kartu hero dan daftar "Bahan Hampir Kedaluwarsa"), S12 Daftar Bahan, S3 Detail Bahan, S6 Resep (banner dan grid), S6b Detail Resep, S13 Rincian Bahan (13.12). Untuk layar dan komponen ini, **bagian 13 mengalahkan bagian lain dokumen ini dan Figma-PNG**. Untuk semua yang lain, bagian 1 sampai 12 tetap berlaku dan tidak boleh diubah.
 - Untuk layar-layar ini tampilan **mengikuti Figma**: kartu putih dengan bayangan, bukan abu datar (menyimpang dari bagian 1 dan 4 hanya di sini).
 - Tanda **[F]** = nilai persis dari ekspor kode Figma. Tanda **[~]** = perkiraan dari gambar Figma (ukuran dp = piksel gambar dibagi 2), boleh disetel setelah pemilik memeriksa tangkapan layar HP; catat nilai akhir di `DECISIONS.md`.
 - Keputusan pemilik: (1) teks 10 dan 11 px di Figma dinaikkan menjadi 12; (2) badge kuning memakai teks gelap; (3) teks sekunder di kartu memakai warna `ink` seperti Figma; (4) warna status mengikuti ambang PRD 10.2, bukan warna di Figma.
 - Larangan tetap: tidak ada hex, `fontSize`, radius, atau jarak literal di widget. Semua lewat token di `core/theme`. `check_tokens.ps1` harus tetap 0 temuan.
-- **Tidak boleh berubah** (selain yang tertulis di bagian 13): header Beranda, seksi Artikel (kartu dan detail), navigasi bawah dan tombol tengah, title bar dan chip filter S6, S5, S13, S7, S14, S15, S8, S9, S16, S2, S11, S4, dialog, snackbar, serta semua logika, data, API, dan skema.
+- **Tidak boleh berubah** (selain yang tertulis di bagian 13): header Beranda, seksi Artikel (kartu dan detail), navigasi bawah dan tombol tengah, title bar dan chip filter S6, S5, S7, S14, S15, S8, S9, S16, S2, S11, S4, dialog, snackbar, serta semua logika, data, API, dan skema.
 
 ### 13.1 Token baru (tambahkan, jangan mengganti yang lama)
 Warna [F]:
@@ -434,3 +434,15 @@ Hanya frame putih. Bila ada frame hijau, biarkan.
 
 ### 13.11 Catatan kontras (untuk pemilik)
 Mengikuti Figma menghasilkan pasangan warna di bawah 4,5:1: putih di atas Success 600 (chip aktif, sekitar 3,9:1) dan `amber` di atas krem (sekitar 2,3:1). Warna Figma dipertahankan atas permintaan pemilik. Bila sulit dibaca di HP, ganti `amber` ke Warning 800 `#936D01` dan chip aktif ke Primary 500.
+
+### 13.12 S13 Rincian Bahan
+Dibuka dari Ringkasan (S5). Aturan nilai dan data tetap di PRD 9.4 dan 10.8; bagian ini hanya mengatur tampilan. Ukuran dp = piksel gambar Figma dibagi 2.
+- **Title bar:** panah kembali kiri (ikon 16), judul "Rincian Bahan" (`screenTitle`, tengah).
+- **Pemilih periode "Bulan ini | Semua Waktu": tetap ada, tampilan dan perilakunya tidak diubah** (nilai awal dari periode di S5). Letaknya di bawah title bar seperti sekarang.
+- **Daftar:** latar putih, margin horizontal 24, jarak antar kartu 12, ruang bawah cukup. Terbaru dulu. Keadaan kosong tidak berubah.
+- **Kartu:** sama dengan kartu bahan (13.2): putih, radius 16, bayangan token, padding vertikal 16 dan horizontal 15; kotak gambar 48 × 48 radius 8 isi `tileBg` dengan gambar kategori (bukan lingkaran).
+- **Dua kolom:**
+  - Kiri: baris 1 nama (`cardTitle`, satu baris, elipsis); baris 2 jumlah dengan satuan seperti yang sudah tampil (mis. "150 gram", "2 ikat", jangan diubah) lalu jarak 20 dan nilai rupiah (`cardMeta`); baris 3 **tanggal seperti sekarang** (format dan isi tidak diubah, 12 `textSecondary`, jarak 4 dari baris 2).
+  - Kanan, rata kanan: baris 1 badge status; baris 2 nilai karbon (`cardMeta`), sejajar dengan baris jumlah dan rupiah. Badge sejajar dengan nama (rata atas, tidak di tengah vertikal; berbeda dari 13.2, sesuai Figma).
+- **Badge:** pil penuh solid, tanpa ikon, `badgeText`: "Sudah Dimasak" isi Primary 500 teks putih; "Terbuang" isi Danger 600 teks putih. Menggantikan lencana pastel berikon (tampilan diatur design.md, bukan PRD).
+- **Nilai (sesuai PRD 10.8):** `cooked`: rupiah dan karbon berwarna Primary 500, tanpa tanda tambahan. `wasted`: rupiah "-Rp8.000" dan karbon berwarna Danger 600 (rupiah dengan tanda minus seperti yang sudah ada). Nilai `null` tampil "-" berwarna `ink`. **Karbon tidak boleh lagi abu-abu.** Format rupiah tanpa spasi dan semua angka tidak berubah.

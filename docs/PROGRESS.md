@@ -1,6 +1,6 @@
 # Catatan Perkembangan
 
-Diperbarui: 2026-11-22
+Diperbarui: 2026-11-23
 
 ## Status ringkas
 
@@ -14,8 +14,48 @@ Diperbarui: 2026-11-22
   `planCooking`, pecah baris, rollback, dan uji cadangan–pulihkan.
 - `PROMPT DATA-1` **Bagian B3 selesai**: tampilan S6b, takaran, dialog gram, dan
   apresiasi S4; bukti HP dicatat di bawah.
-- Berikutnya: **tidak ada** dalam paket DATA-1. Menunggu pemeriksaan tangkapan
-  layar pengguna dan perintah berikutnya.
+- `PROMPT DATA-2` **D1 selesai**: seed v4 disalin ke server/front-end dan
+  `CatalogSeeder` dijalankan dua kali (idempoten) setelah konfirmasi pemilik.
+- Berikutnya: **D2** (katalog lokal di HP), hanya setelah perintah "lanjut D2".
+
+## DATA-2 — D1 (seed v4 di server)
+
+Selesai:
+
+- Prasyarat terpenuhi: seed v4 berisi 5 kategori, 25 bahan, 25 satuan, 20 resep,
+  126 baris resep (36 kartu ber-`ingredient_id`, 90 teks), 5 artikel; PRD memuat
+  butir "Seed versi 4" dan "Ketuk kartu (rute saja)". Berkas PRD yang dilampirkan
+  pemilik identik (SHA-256) dengan `docs/PRD_Teknis_Habisin.md`.
+- `database/sync-seed.ps1` dijalankan. Tiga berkas (sumber, salinan back-end,
+  salinan front-end) memiliki SHA-256 sama.
+- MySQL Laragon dinyalakan memakai `my.ini` bawaan (sebelumnya mati).
+- `php artisan db:seed --class=CatalogSeeder` dijalankan **dua kali** setelah
+  konfirmasi pemilik; tidak ada galat dan hitungan tidak berubah (idempoten).
+
+Hitungan sebelum → sesudah:
+
+| Ukuran | Sebelum | Sesudah |
+|---|---:|---:|
+| recipes | 15 | 20 |
+| recipe_ingredients | 88 | 126 |
+| baris kartu (`ingredient_id` terisi) | — | 36 |
+| baris teks (`ingredient_id` null) | — | 90 |
+| `catalog_meta.version` | 3 | 4 |
+| users | 4 | 4 |
+| pantry_items (MySQL) | 4 | 4 |
+
+Perintah uji:
+
+- `php artisan test` (PHP 8.3.33) → 8 tes, 23 assertion, lulus.
+- `git diff --stat` bersih setelah komit `7e34561` dan `68d0554`.
+
+Belum selesai / diragukan:
+
+- Saya tidak menemukan berkas cadangan bertanggal 23 Nov di jalur yang diusulkan;
+  yang ada adalah cadangan DATA-1 (22 Nov) di `database/backup/`. Pemilik
+  mengonfirmasi cadangan sudah dibuat di lokasinya, jadi saya melanjutkan tanpa
+  menimpa atau menghapus berkas cadangan apa pun.
+- D2 dan D3 belum dikerjakan.
 
 ## DATA-1 — Bagian B3 (tampilan Detail Resep)
 

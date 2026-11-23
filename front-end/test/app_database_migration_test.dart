@@ -121,7 +121,7 @@ void main() {
     databaseFactory = databaseFactoryFfi;
   });
 
-  test('upgrade v1 ke v3 dua kali tidak menghilangkan pantry_items', () async {
+  test('upgrade v1 ke v4 dua kali tidak menghilangkan pantry_items', () async {
     final path = '${await getDatabasesPath()}${Platform.pathSeparator}habisin.db';
     final file = File(path);
     if (file.existsSync()) file.deleteSync();
@@ -160,25 +160,25 @@ void main() {
       final db = await AppDatabase.instance.database;
 
       expect(await _count(db, 'pantry_items'), 3, reason: 'pass $pass');
-      expect(await _count(db, 'catalog_recipes'), 15, reason: 'pass $pass');
+      expect(await _count(db, 'catalog_recipes'), 20, reason: 'pass $pass');
       expect(
         await _count(db, 'catalog_recipe_ingredients'),
-        88,
+        126,
         reason: 'pass $pass',
       );
       expect(
         await _count(db, 'catalog_recipe_ingredients', 'ingredient_id IS NOT NULL'),
-        26,
+        36,
         reason: 'pass $pass',
       );
       expect(
         await _count(db, 'catalog_recipe_ingredients', 'ingredient_id IS NULL'),
-        62,
+        90,
         reason: 'pass $pass',
       );
       expect(
         await AppDatabase.instance.getMetaInt(AppConstants.metaCatalogVersion),
-        3,
+        4,
         reason: 'pass $pass',
       );
 

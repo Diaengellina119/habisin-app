@@ -31,6 +31,9 @@ Selesai:
 - MySQL Laragon dinyalakan memakai `my.ini` bawaan (sebelumnya mati).
 - `php artisan db:seed --class=CatalogSeeder` dijalankan **dua kali** setelah
   konfirmasi pemilik; tidak ada galat dan hitungan tidak berubah (idempoten).
+- `front-end/test/app_database_migration_test.dart`: ekspektasi hitungan migrasi
+  diperbarui dari seed v3 (15/88/26/62/versi 3) ke seed v4
+  (20/126/36/90/versi 4). Tidak ada logika aplikasi yang diubah.
 
 Hitungan sebelum → sesudah:
 
@@ -47,7 +50,10 @@ Hitungan sebelum → sesudah:
 Perintah uji:
 
 - `php artisan test` (PHP 8.3.33) → 8 tes, 23 assertion, lulus.
-- `git diff --stat` bersih setelah komit `7e34561` dan `68d0554`.
+- `flutter analyze` → `No issues found!`
+- `flutter test` → 119 tes lulus (setelah ekspektasi seed diperbarui).
+- `tool\check_tokens.ps1` → "Tidak ada pelanggaran token."
+- Secret scan → kosong; `git status --short` bersih.
 
 Belum selesai / diragukan:
 

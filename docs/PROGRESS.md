@@ -20,8 +20,54 @@ Diperbarui: 2026-11-23
   `pantry_items` tidak berubah, 20 resep/126 baris, dua kali buka tanpa duplikasi.
 - `PROMPT DATA-2` **D3 selesai**: kartu S6b bermutu membuka S3 dengan id stok
   terdekat; kartu "Belum Tersedia" tanpa efek; status dihitung ulang saat kembali.
-- Berikutnya: **tidak ada**. Menunggu pemilik memeriksa tampilan/HP dan
-  tangkapan layar sesuai `PROMPT_DATA-2` bagian bukti di HP.
+- `PROMPT UI-3` **selesai**: tampilan baris S13 dibangun ulang sesuai design.md
+  13.12; pemilih periode, S5, logika, dan data tidak diubah.
+- Berikutnya: **tidak ada**. Menunggu pemilik memeriksa tangkapan layar S13
+  di HP sesuai `PROMPT_UI-3` (saya tidak dapat melihat gambar/Figma).
+
+## UI-3 — S13 Rincian Bahan (design.md 13.12)
+
+Selesai:
+
+- `front-end/lib/features/impact/breakdown_page.dart`: `_BreakdownRow` (widget
+  privat yang hanya dipakai S13) dibangun ulang menjadi kartu putih berbayang
+  radius 16, padding vertikal 16/horizontal 15, kotak gambar kategori 48x48
+  radius 8 berisi `tileBg`. Dua kolom rata atas: kiri nama (elipsis satu
+  baris), lalu jumlah + jarak 20 + rupiah, lalu tanggal (format dan isi
+  tidak diubah, jarak 4); kanan rata kanan badge sejajar nama dan karbon
+  sejajar baris jumlah/rupiah. Badge solid tanpa ikon: Primary 500/putih
+  untuk "Sudah Dimasak", Danger 600/putih untuk "Terbuang". Rupiah dan
+  karbon `cooked` hijau Primary 500, `wasted` merah Danger 600, nilai null
+  "-" berwarna `ink`. Margin horizontal daftar diubah ke 24.
+- `front-end/test/s13_breakdown_v2_test.dart` (baru): tiga tes widget untuk
+  badge solid, warna nilai, dan tanggal pada skala font 1,3x; nilai null
+  "-"; daftar 20 baris yang masih bisa digulir.
+- Pemilih periode, S5 Ringkasan, rute, query, perhitungan, data, seed, dan
+  widget bersama tidak diubah. Berkas docs yang disentuh hanya catatan ini.
+
+Perintah uji:
+
+- `flutter analyze` (di `front-end/`) -> `No issues found!`
+- `flutter test` (di `front-end/`) -> 128 tes lulus
+- `php artisan test` (di `back-end/`, PHP 8.3.33 Laragon) -> 8 tes lulus,
+  23 assertion
+- `.\\tool\\check_tokens.ps1` (di `front-end/`) -> `Tidak ada pelanggaran token.`
+- `git ls-files | Select-String -Pattern "\.env$|..."` -> kosong
+
+Bukti HP (IZ85F6MZAUBU99YL, full restart lewat `flutter run -d ... --no-pub`):
+
+- Setelah restart penuh, S13 "Bulan ini" langsung terbuka dengan judul
+  "Rincian Bahan" dan 4 baris; tidak ada crash. Tombol kembali pertama
+  menuju Profil karena tumpukan rute bawaan, jadi navigasi diulang lewat
+  tab Ringkasan.
+- Beranda -> tab "Ringkasan" (S5) -> "Lihat Rincian" pertama membuka S13
+  "Bulan ini" dengan 4 baris (Telur Ayam, Jamur Tiram, Paha Ayam,
+  Kangkung). Tidak ada exception Flutter di log.
+- Mengetuk "Semua Waktu" membuat segmen tersebut `selected=true`; daftar
+  tetap menampilkan 4 baris yang sama (semua data selesai memang bulan ini)
+  dan tidak crash.
+- Saya tidak dapat melihat PNG/Figma, jadi tidak ada klaim pencocokan
+  visual. Pemilik perlu memeriksa tangkapan layar sendiri.
 
 ## DATA-2 — D3 (ketuk kartu S6b ke S3)
 

@@ -5,14 +5,14 @@ import '../../app/providers.dart';
 import '../../core/dimens.dart';
 import '../../core/format.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_shadows.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../data/models/category.dart';
 import '../../data/models/pantry_item.dart';
 import '../../data/repositories/savings_repository.dart';
-import '../../shared/widgets/app_card.dart';
+import '../../shared/widgets/app_image.dart';
 import '../../shared/widgets/app_loading.dart';
 import '../../shared/widgets/app_page.dart';
-import '../../shared/widgets/category_avatar.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/segmented_control.dart';
 
@@ -77,9 +77,9 @@ class _BreakdownPageState extends ConsumerState<BreakdownPage> {
                 }
                 return ListView.separated(
                   padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.screen,
+                    AppSpacing.xxl,
                     AppSpacing.xs,
-                    AppSpacing.screen,
+                    AppSpacing.xxl,
                     AppSpacing.xxxl,
                   ),
                   itemCount: rows.length,
@@ -111,70 +111,142 @@ class _BreakdownRow extends StatelessWidget {
     final amount = cooked
         ? (item.savedIdr == null ? '-' : AppFormat.rupiah(item.savedIdr))
         : (item.priceIdr == null ? '-' : '-${AppFormat.rupiah(item.priceIdr)}');
-    final carbon = AppFormat.carbon(cooked ? item.savedCo2eKg : item.co2eKg);
+    final carbonValue = cooked ? item.savedCo2eKg : item.co2eKg;
+    final carbon = AppFormat.carbon(carbonValue);
     final changedAt = item.statusChangedAt == null
         ? null
         : DateTime.tryParse(item.statusChangedAt!);
 
-    return AppCard(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.md,
-        AppSpacing.md,
-        AppSpacing.lg,
-        AppSpacing.md,
+    final statusColor = cooked ? AppColors.primary500 : AppColors.danger600;
+    final amountIsNull = cooked ? item.savedIdr == null : item.priceIdr == null;
+    final amountColor = amountIsNull ? AppColors.ink : statusColor;
+    final carbonColor = carbonValue == null ? AppColors.ink : statusColor;
+
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: AppColors.surface100,
+        borderRadius: AppRadius.cardBorder,
+        boxShadow: AppShadows.card,
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          CategoryAvatar(
-            categoryId: item.categoryId,
-            categories: categories,
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(item.name, style: AppTextStyles.paragraph2SemiBold),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  '${AppFormat.decimal(item.quantity)} ${item.unit}',
-                  style: AppTextStyles.label1Secondary,
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                _StatusBadge(cooked: cooked),
-                if (changedAt != null) ...[
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    AppFormat.date(changedAt),
-                    style: AppTextStyles.label1Secondary,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          vertical: AppSpacing.lg,
+          horizontal: AppSpacing.cardHorizontal,
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ClipRRect(
+              borderRadius: AppRadius.tileBorder,
+              child: Container(
+                width: AppSizes.tile,
+                height: AppSizes.tile,
+                color: AppColors.tileBg,
+                child: AppImage(
+                  asset: 'categories/${item.categoryId}.png',
+                  fit: BoxFit.cover,
+                  width: AppSizes.tile,
+                  height: AppSizes.tile,
+                  placeholder: SizedBox(
+                    width: AppSizes.tile,
+                    height: AppSizes.tile,
+                    child: Center(
+                      child: Text(
+                        _emoji(),
+                        style: AppTextStyles.emoji(AppSizes.icon),
+                      ),
+                    ),
                   ),
-                ],
-              ],
-            ),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                amount,
-                textAlign: TextAlign.right,
-                style: AppTextStyles.paragraph2SemiBold.copyWith(
-                  color: cooked ? AppColors.success700 : AppColors.danger700,
                 ),
               ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                carbon,
-                textAlign: TextAlign.right,
-                style: AppTextStyles.label1Secondary,
+            ),
+            const SizedBox(width: AppSpacing.metaGap),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          item.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.cardTitle,
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      _StatusBadge(cooked: cooked),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Wrap(
+                          spacing: AppSpacing.xl,
+                          runSpacing: AppSpacing.xs,
+                          children: [
+                            Text(
+                              '${AppFormat.decimal(item.quantity)} ${item.unit}',
+                              style: AppTextStyles.cardMeta,
+                            ),
+                            Text(
+                              amount,
+                              style: AppTextStyles.cardMeta.copyWith(
+                                color: amountColor,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      Flexible(
+                        child: Text(
+                          carbon,
+                          textAlign: TextAlign.right,
+                          style: AppTextStyles.cardMeta.copyWith(
+                            color: carbonColor,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (changedAt != null) ...[
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      AppFormat.date(changedAt),
+                      style: AppTextStyles.label1Secondary,
+                    ),
+                  ],
+                ],
               ),
-            ],
-          ),
-        ],
+            ),
+          ],
+        ),
       ),
     );
+  }
+
+  String _emoji() {
+    for (final category in categories) {
+      if (category.id == item.categoryId) {
+        final icon = category.icon?.trim();
+        if (icon != null && icon.isNotEmpty) return icon;
+      }
+    }
+    return switch (item.categoryId) {
+      1 => '🥬',
+      2 => '🍗',
+      3 => '🐟',
+      4 => '🥚',
+      5 => '🍎',
+      _ => '🍽️',
+    };
   }
 }
 
@@ -185,36 +257,18 @@ class _StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final background =
-        cooked ? AppColors.success100 : AppColors.danger100;
-    final foreground = cooked ? AppColors.success800 : AppColors.danger700;
-
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.sm,
-          vertical: AppSpacing.xs,
-        ),
-        decoration: BoxDecoration(
-          color: background,
-          borderRadius: BorderRadius.circular(AppRadius.full),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              cooked ? Icons.check_circle_outline : Icons.error_outline,
-              size: AppSizes.nutrition,
-              color: foreground,
-            ),
-            const SizedBox(width: AppSpacing.xs),
-            Text(
-              cooked ? 'Sudah Dimasak' : 'Terbuang',
-              style: AppTextStyles.label1SemiBold.copyWith(color: foreground),
-            ),
-          ],
-        ),
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        vertical: AppSpacing.badgeVertical,
+        horizontal: AppSpacing.badgeHorizontal,
+      ),
+      decoration: BoxDecoration(
+        color: cooked ? AppColors.primary500 : AppColors.danger600,
+        borderRadius: BorderRadius.circular(AppRadius.full),
+      ),
+      child: Text(
+        cooked ? 'Sudah Dimasak' : 'Terbuang',
+        style: AppTextStyles.badgeText.copyWith(color: AppColors.surface100),
       ),
     );
   }

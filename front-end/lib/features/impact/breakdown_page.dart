@@ -135,7 +135,7 @@ class _BreakdownRow extends StatelessWidget {
           horizontal: AppSpacing.cardHorizontal,
         ),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             ClipRRect(
               borderRadius: AppRadius.tileBorder,
@@ -163,67 +163,90 @@ class _BreakdownRow extends StatelessWidget {
             ),
             const SizedBox(width: AppSpacing.metaGap),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final rightWidth = constraints.maxWidth / 2;
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Expanded(
-                        child: Text(
-                          item.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTextStyles.cardTitle,
-                        ),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              item.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTextStyles.cardTitle,
+                            ),
+                          ),
+                          _StatusBadge(cooked: cooked),
+                        ],
                       ),
-                      const SizedBox(width: AppSpacing.sm),
-                      _StatusBadge(cooked: cooked),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: Wrap(
-                          spacing: AppSpacing.xl,
-                          runSpacing: AppSpacing.xs,
-                          children: [
-                            Text(
+                      const SizedBox(height: AppSpacing.tight),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Expanded(
+                            child: Text(
                               '${AppFormat.decimal(item.quantity)} ${item.unit}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: AppTextStyles.cardMeta,
                             ),
-                            Text(
-                              amount,
-                              style: AppTextStyles.cardMeta.copyWith(
-                                color: amountColor,
+                          ),
+                          SizedBox(
+                            width: rightWidth,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerRight,
+                              child: Text(
+                                amount,
+                                maxLines: 1,
+                                softWrap: false,
+                                style: AppTextStyles.cardMeta.copyWith(
+                                  color: amountColor,
+                                ),
                               ),
                             ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: AppSpacing.sm),
-                      Flexible(
-                        child: Text(
-                          carbon,
-                          textAlign: TextAlign.right,
-                          style: AppTextStyles.cardMeta.copyWith(
-                            color: carbonColor,
                           ),
-                        ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.tight),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Expanded(
+                            child: changedAt == null
+                                ? const SizedBox.shrink()
+                                : Text(
+                                    AppFormat.date(changedAt),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppTextStyles.label1Secondary,
+                                  ),
+                          ),
+                          SizedBox(
+                            width: rightWidth,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerRight,
+                              child: Text(
+                                carbon,
+                                maxLines: 1,
+                                softWrap: false,
+                                style: AppTextStyles.cardMeta.copyWith(
+                                  color: carbonColor,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ],
-                  ),
-                  if (changedAt != null) ...[
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      AppFormat.date(changedAt),
-                      style: AppTextStyles.label1Secondary,
-                    ),
-                  ],
-                ],
+                  );
+                },
               ),
             ),
           ],

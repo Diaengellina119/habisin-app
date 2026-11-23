@@ -22,8 +22,10 @@ Diperbarui: 2026-11-23
   terdekat; kartu "Belum Tersedia" tanpa efek; status dihitung ulang saat kembali.
 - `PROMPT UI-3` **selesai**: tampilan baris S13 dibangun ulang sesuai design.md
   13.12; pemilih periode, S5, logika, dan data tidak diubah.
+- `PROMPT UI-3b` **selesai**: grid tiga baris × dua kolom pada baris S13;
+  lencana, rupiah, dan karbon lurus di tepi dalam kartu yang sama.
 - Berikutnya: **tidak ada**. Menunggu pemilik memeriksa tangkapan layar S13
-  di HP sesuai `PROMPT_UI-3` (saya tidak dapat melihat gambar/Figma).
+  di HP sesuai `PROMPT_UI-3b` (saya tidak dapat melihat gambar/Figma).
 
 ## UI-3 — S13 Rincian Bahan (design.md 13.12)
 
@@ -68,6 +70,67 @@ Bukti HP (IZ85F6MZAUBU99YL, full restart lewat `flutter run -d ... --no-pub`):
   dan tidak crash.
 - Saya tidak dapat melihat PNG/Figma, jadi tidak ada klaim pencocokan
   visual. Pemilik perlu memeriksa tangkapan layar sendiri.
+
+## UI-3b — grid 3 baris × 2 kolom pada baris S13
+
+Selesai:
+
+- `front-end/lib/features/impact/breakdown_page.dart`: hanya `_BreakdownRow`
+  (pemakaiannya sudah dicari: satu-satunya di S13). Isi teks kini satu
+  `Column` berisi tiga `Row` dengan `crossAxisAlignment: center`:
+  1) nama (`Expanded`, satu baris, elipsis) | lencana;
+  2) jumlah+satuan (`Expanded`, satu baris, elipsis) | rupiah;
+  3) tanggal (`Expanded`, satu baris) | karbon.
+  Rupiah dan karbon memakai `SizedBox(width: constraints.maxWidth / 2)` dari
+  `LayoutBuilder` + `FittedBox(fit: BoxFit.scaleDown,
+  alignment: Alignment.centerRight)`, `maxLines: 1`, `softWrap: false`.
+  Tidak ada `Spacer` dan tidak ada jarak tetap pemisah jumlah dari rupiah.
+  Baris tanggal tetap ada walau tanggal null (kiri `SizedBox.shrink()`).
+  Padding kartu, bayangan, radius, kotak gambar 48x48, warna, teks nilai,
+  lencana, pemilih periode, query, dan perhitungan tidak diubah.
+- `front-end/lib/core/dimens.dart`: token `AppSpacing.tight = 2.0` untuk jarak
+  vertikal antar baris (sebelumnya tidak ada).
+- `front-end/test/s13_breakdown_v2_test.dart`: dua tes grid baru untuk skala
+  font 1,0 dan 1,3. Kasus: nama sangat panjang, `100 gram`/`Rp5.000`,
+  `1 kg`/`Rp40.000`, `2 ikat` dengan rupiah dan karbon "-", baris `Terbuang`,
+  dan angka besar `Rp1.250.000`. Tes mengukur tepi kanan lencana, rupiah,
+  dan karbon lewat `DecoratedBox` lencana (bukan teks di dalamnya yang
+  ber-padding) dan menuntut selisih <= 1 dp.
+- `docs/DECISIONS.md`: empat catatan keputusan UI-3b.
+
+Perintah uji:
+
+- `flutter test test/s13_breakdown_v2_test.dart` -> 5 tes lulus
+- `flutter analyze` (di `front-end/`) -> `No issues found!`
+- `flutter test` (di `front-end/`) -> 130 tes lulus
+- `.\\tool\\check_tokens.ps1` (di `front-end/`) -> `Tidak ada pelanggaran token.`
+- `git ls-files | Select-String -Pattern "\\.env$|..."` -> kosong
+- `php artisan test` (di `back-end/`, PHP 8.3.33 Laragon) -> 8 tes lulus,
+  23 assertion
+- `git diff --stat` -> tiga berkas kode/test + dua berkas docs (catatan ini
+  dan `DECISIONS.md`); tidak ada berkas lain.
+
+Bukti HP (IZ85F6MZAUBU99YL / M2101K7BNY, full restart lewat `flutter run -d ...`):
+
+- Setelah `am force-stop`, `flutter run --no-pub` memasang dan membuka aplikasi
+  dari awal. Sempat ada gangguan dari HP (panggilan WhatsApp masuk dan
+  `ConfirmAccessControl` / app lock MIUI); keduanya diatasi tanpa menebak pola
+  kunci, lalu aplikasi dibuka normal.
+- Beranda -> tab "Ringkasan" (S5) tampil persis seperti sebelumnya (judul,
+  dua segmen periode, tiga kartu akumulasi, dua tombol "Lihat Rincian").
+- Tombol "Lihat Rincian" pertama membuka S13 "Bulan ini" dengan 4 baris.
+  `uiautomator dump` menunjukkan urutan teks per kartu berubah menjadi
+  `nama / lencana / jumlah / rupiah / tanggal / karbon` (sebelumnya karbon
+  sebelum tanggal), sesuai grid tiga baris. Contoh: `100 gram / Rp5.000 /
+  23 Nov 2026 / 0,05 kg CO2e` dan `2 ikat / -Rp8.000 / 20 Nov 2026 / -`.
+  Tidak ada baris yang hilang, nilai "-" tetap tampil di posisinya.
+- Mengetuk "Semua Waktu" mengubah `selected=true` pada segmen tersebut;
+  keempat baris tetap tampil dan tidak crash. Tidak ada `Exception`,
+  `RenderFlex`, atau `overflow` di log Flutter (hanya `mi_exception_log`
+  bawaan sistem MIUI).
+- Saya tidak dapat melihat PNG/Figma, jadi tidak ada klaim pencocokan visual.
+  Kesiapan garis tepi kanan dibuktikan oleh tes widget pada lebar 392,7 dp
+  skala 1,0 dan 1,3; pemilik tetap perlu memeriksa tangkapan layar sendiri.
 
 ## DATA-2 — D3 (ketuk kartu S6b ke S3)
 

@@ -2,6 +2,8 @@ import 'package:flutter/widgets.dart';
 
 /// Token jarak dan radius dari design.md bagian 4.
 abstract final class AppSpacing {
+  /// Jarak rapat antar baris teks di grid S13 (design.md 13.12/13.13).
+  static const tight = 2.0;
   static const xs = 4.0;
   static const sm = 8.0;
   static const md = 12.0;

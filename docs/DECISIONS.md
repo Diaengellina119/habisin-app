@@ -308,3 +308,14 @@ acuan untuk WP berikutnya.
   Di halaman S6b callback selalu diisi.
 - D3: `pickCardStock` memecah ties dengan id terkecil supaya id yang diketuk
   sama dengan stok yang ditampilkan kartu (`displayStock` di repository).
+- UI-3b: jarak 2 dp antar baris grid S13 memakai token baru
+  `AppSpacing.tight` di `core/dimens.dart`, bukan angka literal di widget.
+- UI-3b: item kanan rupiah/karbon dibatasi lebar `constraints.maxWidth / 2`
+  lewat `LayoutBuilder`, lalu `FittedBox(fit: BoxFit.scaleDown,
+  alignment: Alignment.centerRight)`. Sisi kiri tetap `Expanded` dan
+  mengalah dengan elipsis. Ini menjaga ketiga item kanan lurus di tepi
+  dalam kartu yang sama tanpa `Spacer`.
+- UI-3b: lencana sengaja tidak dibungkus `FittedBox` dan tetap selebar
+  alaminya, sesuai design.md 13.13 yang melarang lencana dipotong/diperkecil.
+- UI-3b: baris tanggal tetap dirender walau `statusChangedAt` null; sisi
+  kiri memakai `SizedBox.shrink()` supaya karbon tetap berada di kanan.

@@ -20,6 +20,9 @@ void main() {
 
   PantryItem row({
     required String status,
+    String name = 'Nama bahan yang sengaja dibuat sangat panjang untuk uji lebar',
+    double quantity = 250,
+    String unit = 'gr',
     int? priceIdr,
     int? savedIdr,
     double? co2eKg,
@@ -27,11 +30,11 @@ void main() {
   }) {
     return PantryItem(
       userId: 1,
-      name: 'Nama bahan yang sengaja dibuat sangat panjang untuk uji lebar',
+      name: name,
       categoryId: 1,
       storage: 'fridge',
-      quantity: 250,
-      unit: 'gr',
+      quantity: quantity,
+      unit: unit,
       priceIdr: priceIdr,
       co2eKg: co2eKg,
       status: status,
@@ -43,7 +46,11 @@ void main() {
     );
   }
 
-  Future<void> pumpS13(WidgetTester tester, List<PantryItem> rows) async {
+  Future<void> pumpS13(
+    WidgetTester tester,
+    List<PantryItem> rows, {
+    double skala = 1.3,
+  }) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 1080 / screenWidth;
     addTearDown(tester.view.reset);
@@ -59,7 +66,7 @@ void main() {
           home: const BreakdownPage(period: SavingsPeriod.month),
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(context).copyWith(
-              textScaler: const TextScaler.linear(1.3),
+              textScaler: TextScaler.linear(skala),
             ),
             child: child!,
           ),
@@ -136,6 +143,68 @@ void main() {
       expect(text.style?.color, AppColors.ink);
     }
   });
+
+  for (final skala in [1.0, 1.3]) {
+    testWidgets('grid S13 skala $skala: kanan lurus, tanpa turun baris', (
+      tester,
+    ) async {
+      await pumpS13(
+        tester,
+        [
+          row(
+            status: 'cooked',
+            quantity: 100,
+            unit: 'gram',
+            savedIdr: 5000,
+            savedCo2eKg: 0.05,
+          ),
+          row(
+            status: 'cooked',
+            quantity: 1,
+            unit: 'kg',
+            savedIdr: 40000,
+            savedCo2eKg: 4.67,
+          ),
+          row(status: 'cooked', quantity: 2, unit: 'ikat'),
+          row(status: 'wasted', priceIdr: 8000, co2eKg: 1.2),
+          row(
+            status: 'cooked',
+            quantity: 1250,
+            unit: 'gram',
+            savedIdr: 1250000,
+            savedCo2eKg: 12.34,
+          ),
+        ],
+        skala: skala,
+      );
+
+      expect(tester.takeException(), isNull);
+      double right(Finder finder) => tester.getRect(finder).right;
+      final tepi = right(
+        find
+            .ancestor(
+              of: find.text('Terbuang'),
+              matching: find.byType(DecoratedBox),
+            )
+            .first,
+      );
+      expect(right(find.text('-${AppFormat.rupiah(8000)}')), closeTo(tepi, 1));
+      expect(right(find.text('1,2 kg CO₂e')), closeTo(tepi, 1));
+      expect(right(find.text(AppFormat.rupiah(5000))), closeTo(tepi, 1));
+      expect(right(find.text('0,05 kg CO₂e')), closeTo(tepi, 1));
+      expect(right(find.text(AppFormat.rupiah(1250000))), closeTo(tepi, 1));
+      expect(right(find.text('12,34 kg CO₂e')), closeTo(tepi, 1));
+
+      final minus = find.text('-');
+      expect(minus, findsNWidgets(2));
+      expect(right(minus.at(0)), closeTo(tepi, 1));
+      expect(right(minus.at(1)), closeTo(tepi, 1));
+
+      expect(find.text('100 gram'), findsOneWidget);
+      expect(find.text('1 kg'), findsOneWidget);
+      expect(find.text('2 ikat'), findsOneWidget);
+    });
+  }
 
   testWidgets('daftar panjang S13 tetap bisa digulir', (tester) async {
     await pumpS13(

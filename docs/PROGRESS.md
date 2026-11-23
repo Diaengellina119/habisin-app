@@ -16,7 +16,56 @@ Diperbarui: 2026-11-23
   apresiasi S4; bukti HP dicatat di bawah.
 - `PROMPT DATA-2` **D1 selesai**: seed v4 disalin ke server/front-end dan
   `CatalogSeeder` dijalankan dua kali (idempoten) setelah konfirmasi pemilik.
-- Berikutnya: **D2** (katalog lokal di HP), hanya setelah perintah "lanjut D2".
+- `PROMPT DATA-2` **D2 selesai**: katalog lokal di HP termuat ulang dari aset v4;
+  `pantry_items` tidak berubah, 20 resep/126 baris, dua kali buka tanpa duplikasi.
+- Berikutnya: **D3** (ketuk kartu S6b ke S3), sesuai perintah pemilik.
+
+## DATA-2 — D2 (katalog lokal di HP)
+
+Selesai:
+
+- Database HP sebelum update disalin ke
+  `C:\Users\ASUS\AppData\Local\Temp\opencode\d2\sebelum.db` (106.496 byte).
+- `flutter run -d IZ85F6MZAUBU99YL --no-pub` memasang aplikasi dengan aset seed
+  v4 (bukan hot reload). Tidak ada galat Dart di keluaran `flutter run`.
+- Setelah buka pertama dan buka kedua (`am force-stop` + `monkey`), database HP
+  disalin ke `sesudah1.db` dan `sesudah2.db` di folder temp yang sama.
+- Inspector sementara `front-end/test/_d2_inspect_test.dart` dipakai untuk
+  membaca hitungan, lalu **dihapus** sebelum komit (tidak masuk git).
+- Kelima berkas gambar yang diminta ada; folder `assets/images/recipes/` sudah
+  terdaftar di `pubspec.yaml`. Seluruh 20 nama berkas gambar yang dirujuk seed
+  juga ada; tidak ada berkas gambar yang dibuat atau diganti nama.
+
+Hitungan database HP (sebelum → sesudah buka pertama → buka kedua):
+
+| Ukuran | Sebelum | Sesudah 1 | Sesudah 2 |
+|---|---:|---:|---:|
+| pantry_items | 4 | 4 | 4 |
+| stok `active` | 2 | 2 | 2 |
+| catalog_recipes | 15 | 20 | 20 |
+| catalog_recipe_ingredients | 88 | 126 | 126 |
+| catalog_categories | 5 | 5 | 5 |
+| catalog_ingredients | 25 | 25 | 25 |
+| catalog_articles | 5 | 5 | 5 |
+| notification_log | 7 | 7 | 7 |
+| `bundled_seed_version` | 3 | 4 | 4 |
+| `catalog_version` | 3 | 4 | 4 |
+
+Empat baris `pantry_items` (id, nama, status, jumlah, satuan, `expires_at`)
+identik di ketiga salinan. `last_sync_at` tidak berubah antara buka pertama dan
+kedua, sehingga tidak ada muat ulang/duplikasi kedua kalinya. Tidak ada
+`E/flutter`, `Fatal signal`, atau `FATAL EXCEPTION` pada logcat setelah buka kedua.
+
+Bukti katalog (dari `sesudah2.db`): delapan resep baru dari seed v4 semuanya
+ada (Oseng Jamur Tiram, Semur Daging Sapi, Cumi Tumis Cabai, Sayur Sop Daging,
+Pisang Goreng, Telur Balado, Tumis Brokoli Udang, Rujak Buah). Cabai Merah,
+Daging Sapi, Udang, Telur Ayam, Pisang, dan Pepaya masing-masing memiliki
+minimal satu resep (query `catalog_recipe_ingredients` gabung kandidat).
+
+Belum selesai / diragukan:
+
+- Saya tidak dapat melihat tangkapan layar, jadi daftar Resep dan halaman Detail
+  Bahan belum diperiksa secara visual. Pemilik diminta memeriksanya di HP.
 
 ## DATA-2 — D1 (seed v4 di server)
 

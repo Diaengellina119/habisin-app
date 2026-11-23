@@ -297,3 +297,9 @@ acuan untuk WP berikutnya.
 - D1: ekspektasi hitungan pada `app_database_migration_test.dart` disesuaikan dari
   seed v3 (15/88/26/62/versi 3) ke seed v4 (20/126/36/90/versi 4). Ini hanya tes;
   logika pemuatan katalog tidak diubah.
+- D2: `catalog_version` lokal ikut menjadi 4 karena sinkronisasi dengan server
+  yang sudah v4; `bundled_seed_version` menjadi 4 dari aset. Ini perilaku jalur
+  aman yang sudah ada, bukan perubahan logika.
+- D2: daftar bukti di prompt menyebut "lima resep baru", tetapi seed v4 dari
+  pemilik memuat delapan resep baru (PRD bagian 7). Saya melaporkan yang ada di
+  seed dan tidak mengurangi data.

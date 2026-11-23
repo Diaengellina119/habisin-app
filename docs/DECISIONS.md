@@ -288,3 +288,12 @@ acuan untuk WP berikutnya.
   satu kandidat; bila hanya satu, satuan aslinya dipertahankan. Lokasi pada
   baris kedua mengikuti kandidat yang sama dengan nama yang ditampilkan
   (terdekat kedaluwarsa).
+- D1: cadangan MySQL/SQLite dianggap sudah dibuat berdasarkan konfirmasi eksplisit
+  pemilik, meski berkas bertanggal 23 Nov tidak ditemukan di jalur yang diusulkan.
+  Tidak ada berkas cadangan yang ditimpa atau dihapus.
+- D1: proses `mysqld` Laragon tidak aktif saat D1 dimulai, jadi saya menyalakannya
+  memakai `C:\laragon\bin\mysql\mysql-8.4.3-winx64\my.ini` bawaan (tanpa mengubah
+  konfigurasi).
+- D1: ekspektasi hitungan pada `app_database_migration_test.dart` disesuaikan dari
+  seed v3 (15/88/26/62/versi 3) ke seed v4 (20/126/36/90/versi 4). Ini hanya tes;
+  logika pemuatan katalog tidak diubah.

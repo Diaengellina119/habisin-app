@@ -72,4 +72,5 @@ pengguna mengetik "lanjut".
 
 ## Riwayat komit
 
-- Skrip awal (batch 0): lihat komit dengan pesan `test: skrip pengujian`.
+- Skrip awal (batch 0): `1293581f782e88d9bcab4c029eab387a944210ed`
+  (`test: skrip pengujian`). Komit ini dibuat sebelum tes apa pun dijalankan.

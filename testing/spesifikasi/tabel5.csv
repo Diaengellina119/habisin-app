@@ -1,0 +1,37 @@
+ID,Kebutuhan,Kelas,Skenario Pengujian,Hasil yang Diharapkan,Hasil Aktual,Status,Evidence/Bukti,Catatan (hapus kolom ini sebelum disalin ke artikel)
+F1,K1,Valid,"Masuk ke akun, matikan internet, buka halaman Tambah Bahan, catat satu bahan, tutup aplikasi, lalu buka kembali","Katalog bawaan tampil, bahan yang dicatat tetap ada, dan beranda terbuka tanpa meminta masuk ulang",,,,"Diperbaiki: skenario lama tidak memuat langkah masuk, padahal instalasi baru tanpa masuk tidak bisa membuka daftar bahan."
+F2,K2,Valid,"Ubah satu bahan di server (versi katalog berubah), lalu buka aplikasi dengan internet",Katalog lokal diperbarui dan perubahan tampil di aplikasi,,,,Dari drafmu (F2).
+F3,K2,Invalid,"Matikan server, lalu buka aplikasi",Katalog lama tetap dipakai tanpa pesan galat dan aplikasi tidak crash,,,,"Ditambah: ID F3 di drafmu hilang, dan kelas tidak valid untuk K2 belum ada."
+F4,K3,Valid,Daftar dengan data valid,"Akun berhasil dibuat, masuk otomatis, dan beranda terbuka",,,,Dari drafmu (F4).
+F5,K3,Invalid,Daftar dengan email yang sudah dipakai,Aplikasi menolak input dan akun gagal dibuat,,,,Dari drafmu (F5).
+F6,K3,Invalid,Daftar dengan kata sandi 7 karakter (di bawah batas minimal),Aplikasi menolak input dan akun gagal dibuat,,,,"Diperbaiki: drafmu (F6) menulis 8 karakter ditolak, padahal 8 adalah batas minimal yang valid. F7 lama (1 karakter) satu kelas dengan 7 karakter, jadi digabung."
+F7,K3,Valid,"Daftar dengan kata sandi 8 karakter, lalu dengan 64 karakter",Aplikasi menerima input dan akun berhasil dibuat pada keduanya,,,,Diperbaiki: nilai batas valid. Cek batas maksimal 64 karakter di PRD v2.2.
+F8,K3,Invalid,Daftar dengan kata sandi 65 karakter,Aplikasi menolak input dan akun gagal dibuat,,,,Dari drafmu (F8).
+F9,K3,Valid,Masuk dengan email/no. telp terdaftar dan kata sandi benar,Aplikasi menerima input dan beranda terbuka,,,,"Dari drafmu (F9). Tulisan ""Bila ada waktu"" di kolom Hasil Aktual adalah sisa salinan kolom Iterasi, hapus."
+F10,K3,Invalid,Masuk dengan email/no. telp tidak terdaftar dan kata sandi benar,Aplikasi menolak input dan beranda tidak terbuka,,,,Dari drafmu (F10).
+F11,K3,Invalid,Masuk dengan email/no. telp terdaftar dan kata sandi salah,Aplikasi menolak input dan beranda tidak terbuka,,,,Ditambah: kelas tidak valid kedua pada fitur masuk.
+F12,K3,Valid,Keluar dari akun,Aplikasi kembali ke layar Masuk dan sesi terhapus,,,,"Ditambah: K3 mencakup keluar akun, tetapi belum ada skenarionya."
+F13,K4,Valid,Pilih kategori dan nama bahan dari dropdown,"Kategori dan nama bahan muncul dalam dropdown, lalu lokasi simpan, tanggal kedaluwarsa (tanggal beli + umur simpan), satuan, dan emisi terisi otomatis",,,,Dari drafmu (F11).
+F14,K4,Valid,Isi jumlah bahan > 0,Aplikasi menerima input dan menampilkan estimasi emisi karbon,,,,Dari drafmu (F12).
+F15,K4,Invalid,Isi jumlah bahan = 0,Aplikasi menolak input dan tidak menampilkan estimasi emisi karbon,,,,Dari drafmu (F13).
+F16,K5,Valid,"Bahan dengan sisa hari 3, 2, 1, 0, dan −1","Status hijau pada sisa 3 hari, kuning pada sisa 2 dan 1 hari, merah pada sisa 0 hari dan lewat 1 hari, disertai teks sisa hari yang sesuai",,,,"Diperbaiki: penulisan ""H-0 dan H+1"" diganti sisa hari agar sejalan dengan Persamaan (2)."
+F17,K5,Valid,"Simpan bahan yang kedaluwarsa 3 hari lagi, lalu tunggu pukul 08.00 WIB pada H-2 (atau majukan tanggal perangkat)","Notifikasi muncul pukul 08.00 WIB dan, bila diketuk, membuka halaman detail bahan yang benar",,,,Dari drafmu (F15).
+F18,K5,Valid,Lanjutkan hingga H-1 dan H-0 pada bahan yang sama,Notifikasi H-1 muncul pukul 08.00 WIB dan tidak ada notifikasi ketiga,,,,Ditambah: menguji klaim pengingat dibatasi dua kali per bahan.
+F19,K5,Valid,Ubah tanggal kedaluwarsa bahan,Jadwal diperbarui dan status peringatan ikut berubah,,,,Dari drafmu (F16).
+F20,K6,Valid,"Tandai bahan ""Sudah dimasak""","Status menjadi ""sudah dimasak"", estimasi rupiah dan karbon tersimpan, dan ringkasan bertambah",,,,Dari drafmu (F17).
+F21,K6,Valid,"Tandai bahan ""Buang""","Status menjadi ""terbuang"", tidak ada penghematan yang tersimpan, dan jumlah bahan terbuang di ringkasan bertambah",,,,"Diperbaiki: drafmu (F18) menulis estimasi rupiah dan karbon tersimpan, bertentangan dengan Hasil C (penghematan hanya disimpan saat dimasak)."
+F22,K6,Valid,Biarkan satu bahan lewat 1 hari dan satu bahan lain lewat 2 hari dari tanggal kedaluwarsa,"Bahan lewat 1 hari tetap aktif dengan teks ""Lewat 1 hari"", sedangkan bahan lewat 2 hari otomatis terbuang dan dihitung di ringkasan",,,,"Diperbaiki: aturan di Hasil C adalah ""lebih dari satu hari"", sedangkan drafmu (F19) tidak menyebut batas."
+F23,K7,Valid,Buka halaman inspirasi resep,"Semua resep (20) tampil, pencarian dan filter kategori bekerja",,,,"Dari drafmu (F20, F21 kembar dihapus). K7 di Tabel 2 belum menyebut pencarian dan filter."
+F24,K7,Valid,Buka halaman detail resep,"Takaran dan langkah tampil, bahan yang ada di stok dicocokkan",,,,Dari drafmu (F22).
+F25,K7,Valid,"Di halaman detail resep, tekan ""Sudah dimasak""","Stok bahan berkurang sesuai kebutuhan resep, bahan yang dipakai berstatus ""sudah dimasak"", dan estimasi penghematan masuk ringkasan",,,,"Diperbaiki (drafmu F23): cek perilaku aplikasi, dan tuliskan di Tabel 2."
+F26,K8,Valid,Cadangkan data saat ada bahan,Pesan berhasil memuat jumlah bahan dan data tersimpan di server,,,,Ditambah: drafmu hanya menguji pemulihan.
+F27,K8,Invalid,Cadangkan data saat daftar bahan kosong,Aplikasi menolak dan cadangan lama tidak berubah,,,,Ditambah.
+F28,K8,Valid,"Hapus data aplikasi, masuk lagi, dan pulihkan data sebelumnya",Daftar dan ringkasan bahan tidak berubah dan notifikasi dijadwalkan ulang,,,,Dari drafmu (F24).
+F29,K9,Valid,"Ubah nama, email, dan no. telp dengan data valid",Data baru tampil di halaman Profil Saya,,,,"Ditambah: K9 mencakup data diri, drafmu hanya menguji foto."
+F30,K9,Valid,Ubah foto profil dengan gambar JPG atau PNG di bawah 2 MB,Foto baru tampil di halaman Profil Saya,,,,Dari drafmu (F25).
+F31,K9,Invalid,Ubah foto profil dengan gambar di atas 2 MB,"Foto ditolak atau muncul peringatan, dan foto lama tetap",,,,Dari drafmu (F26 pertama). ID ganda diperbaiki.
+F32,K10,Valid,Ubah kata sandi dengan kata sandi lama benar dan kata sandi baru 8 karakter,Kata sandi berubah dan masuk berikutnya memakai kata sandi baru,,,,"Diperbaiki: ""memenuhi aturan"" diganti nilai batas konkret."
+F33,K10,Invalid,Ubah kata sandi dengan kata sandi lama salah,Kata sandi tidak berubah dan muncul peringatan,,,,Ditambah.
+F34,K10,Invalid,Ubah kata sandi dengan kata sandi lama benar dan kata sandi baru 7 karakter,Kata sandi tidak berubah dan muncul peringatan untuk memperbaiki sandi,,,,Dari drafmu (F27 untuk K10).
+F35,K10,Invalid,Ubah kata sandi dengan kata sandi lama benar dan kata sandi baru 65 karakter,Kata sandi tidak berubah dan muncul peringatan untuk memperbaiki sandi,,,,Dari drafmu (F28).
+F36,K11,Valid,Tekan tombol uji notifikasi,Notifikasi contoh muncul di layar,,,,Dari drafmu (F27 untuk K11).

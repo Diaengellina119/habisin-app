@@ -1,0 +1,32 @@
+ID,Endpoint,Metode,Kelas,Masukan,Hasil yang Diharapkan,Hasil Aktual,Status,Evidence/Bukti,Catatan (hapus kolom ini sebelum disalin ke artikel)
+A1,/api/catalog/version,GET,Valid,Tanpa masukan,"200, memuat nomor versi katalog",,,,
+A2,/api/catalog,GET,Valid,Tanpa masukan,"200, memuat kategori, bahan, dan resep",,,,
+A3,/api/register,POST,Valid,"Data valid (nama, email/no. telp unik, kata sandi dan konfirmasi sama)","201, akun dibuat dan token diterima",,,,Sesuaikan nama kolom dengan PRD v2.2.
+A4,/api/register,POST,Invalid,Email sudah dipakai,422,,,,
+A5,/api/register,POST,Invalid,Kata sandi 7 karakter,422,,,,
+A6,/api/register,POST,Valid,Kata sandi 8 karakter (email baru),"201, akun dibuat",,,,
+A7,/api/register,POST,Invalid,Kata sandi 65 karakter,422,,,,Cek apakah server membatasi maksimal 64 karakter.
+A8,/api/login,POST,Valid,Email/no. telp terdaftar dan kata sandi benar,"200, token diterima",,,,
+A9,/api/login,POST,Invalid,Email/no. telp tidak terdaftar,401,,,,
+A10,/api/login,POST,Invalid,Kata sandi salah,401,,,,
+A11,/api/login,POST,Invalid,Kolom email/no. telp atau kata sandi kosong,422,,,,
+A12,/api/me,GET,Valid,Dengan token yang valid,"200, memuat data pengguna",,,,
+A13,/api/me,GET,Invalid,Tanpa token,401,,,,
+A14,/api/logout,POST,Valid,Dengan token yang valid,"204, dan token yang sama lalu ditolak (401)",,,,
+A15,/api/logout,POST,Invalid,Tanpa token,401,,,,
+A16,/api/pantry,PUT,Valid,"Satu bahan valid, dengan token","200, jumlah bahan tersimpan sesuai",,,,
+A17,/api/pantry,PUT,Invalid,Daftar bahan kosong,422,,,,
+A18,/api/pantry,PUT,Invalid,Tanggal kedaluwarsa sebelum tanggal beli,422,,,,
+A19,/api/pantry,PUT,Invalid,Tanpa token,401,,,,
+A20,/api/pantry,GET,Valid,Dengan token yang valid,"200, memuat waktu cadangan dan daftar bahan",,,,
+A21,/api/pantry,GET,Invalid,Tanpa token,401,,,,
+A22,/api/ingredients/{id},PUT,Valid,X-API-KEY benar dan data valid,"200, versi katalog naik 1",,,,
+A23,/api/ingredients/{id},PUT,Invalid,Tanpa X-API-KEY atau kunci salah,401,,,,
+A24,/api/ingredients/{id},PUT,Invalid,"Data tidak valid (lokasi simpan bukan fridge, freezer, atau pantry)",422,,,,
+A25,[cek rute] /api/profile,PUT,Valid,"Nama, email, dan no. telp valid, dengan token","200, data baru tersimpan",,,,Rute dan metode v2.2 belum saya ketahui. Cocokkan dengan php artisan route:list.
+A26,[cek rute] /api/profile,PUT,Invalid,Email dengan format tidak valid,422,,,,Cek rute.
+A27,[cek rute] /api/profile/photo,POST,Valid,Gambar JPG atau PNG di bawah 2 MB,"200, foto tersimpan",,,,Cek rute.
+A28,[cek rute] /api/profile/photo,POST,Invalid,Gambar di atas 2 MB,422,,,,Cek rute.
+A29,[cek rute] /api/password,PUT,Valid,"Kata sandi lama benar, kata sandi baru 8 karakter","200, kata sandi berubah",,,,Cek rute.
+A30,[cek rute] /api/password,PUT,Invalid,Kata sandi lama salah,422,,,,Cek rute dan kode status (bisa 422 atau 403).
+A31,[cek rute] /api/password,PUT,Invalid,Kata sandi baru 7 karakter,422,,,,Cek rute.

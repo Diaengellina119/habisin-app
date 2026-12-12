@@ -1,8 +1,0 @@
-ID,Kebutuhan,Hasil yang Diharapkan,Hasil Aktual,Status,Evidence/Bukti,Catatan (hapus kolom ini sebelum disalin ke artikel)
-N1,Platform,Aplikasi terpasang dan berjalan di perangkat Android uji (Android 8.0 atau lebih baru),,,,Cek minSdk 26 dan versi Android perangkat uji.
-N2,Kinerja,Aplikasi terbuka dalam 2 detik (target) dan tetap lancar dengan 300 bahan,,,,"Angka ini hanya target. Bila tidak diukur, tulis ""tidak diukur"" di Hasil Aktual dan jangan beri status Lulus."
-N3,Ketersediaan luring,Fitur harian berjalan tanpa internet setelah masuk pertama,,,,
-N4,Ketahanan,"Aplikasi tidak crash dan menampilkan pesan yang sesuai saat server mati, respons server dirusak, dan data katalog dikosongkan",,,,"Tiga kondisi uji, Lulus hanya bila ketiganya lulus. Rinci di Hasil Aktual."
-N5,Keamanan,"Kata sandi ter-hash di basis data server, token di penyimpanan aman perangkat, kunci rahasia hanya di berkas lingkungan, dan data bahan terkirim hanya saat pengguna mencadangkan",,,,"Empat pemeriksaan, Lulus hanya bila semuanya lulus."
-N6,Aksesibilitas,"Kontras teks minimal 4,5:1, target sentuh minimal 48 dp, status tidak hanya dibedakan warna, dan tata letak utuh pada ukuran font sistem 1,3×",,,,"Empat pemeriksaan, rinci di Hasil Aktual."
-N7,Lokalisasi,Antarmuka berbahasa Indonesia dengan format rupiah dan tanggal lokal,,,,

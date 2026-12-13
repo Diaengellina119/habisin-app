@@ -28,23 +28,22 @@ class SessionController extends AsyncNotifier<AppSession> {
     return session;
   }
 
-  Future<AppSession> register({
+  /// Daftar akun tidak mengubah status sesi: pengguna tetap belum masuk
+  /// dan harus login lewat [login].
+  Future<void> register({
     required String name,
     required String phone,
     required String email,
     required String password,
     required String passwordConfirmation,
   }) async {
-    final session = await ref.read(authRepositoryProvider).register(
+    await ref.read(authRepositoryProvider).register(
           name: name,
           phone: phone,
           email: email,
           password: password,
           passwordConfirmation: passwordConfirmation,
         );
-    state = AsyncData(session);
-    ref.read(dataVersionProvider.notifier).bump();
-    return session;
   }
 
   Future<void> logout() async {

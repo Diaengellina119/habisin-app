@@ -11,6 +11,7 @@ import '../../core/validators.dart';
 import '../../data/remote/api_client.dart';
 import '../../shared/widgets/app_banner.dart';
 import '../../shared/widgets/app_page.dart';
+import '../../shared/widgets/app_snackbar.dart';
 import '../../shared/widgets/app_text_field.dart';
 
 /// S9 Daftar (PRD 10.4).
@@ -90,12 +91,13 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
             passwordConfirmation: confirmation,
           );
       if (!mounted) return;
-      context.go('/login-success');
+      context.go('/login', extra: email);
+      showAppSnackBar(context, 'Akun berhasil dibuat. Silakan masuk.');
     } on ApiException catch (error) {
       if (!mounted) return;
       setState(() {
         if (error.offline) {
-          _formError = 'Butuh koneksi internet untuk masuk.';
+          _formError = 'Butuh koneksi internet untuk daftar.';
         } else {
           _nameError = error.firstError('name');
           _phoneError = error.firstError('phone');

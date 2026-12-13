@@ -17,7 +17,10 @@ import '../../shared/widgets/app_text_field.dart';
 
 /// S8 Masuk (PRD 10.4).
 class LoginPage extends ConsumerStatefulWidget {
-  const LoginPage({super.key});
+  const LoginPage({super.key, this.identifierAwal});
+
+  /// Email akun yang baru didaftarkan; hanya dipakai untuk mengisi kolom.
+  final String? identifierAwal;
 
   @override
   ConsumerState<LoginPage> createState() => _LoginPageState();
@@ -30,6 +33,15 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   String? _passwordError;
   String? _formError;
   bool _loading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final awal = widget.identifierAwal;
+    if (awal != null && awal.isNotEmpty) {
+      _identifier.text = awal;
+    }
+  }
 
   @override
   void dispose() {

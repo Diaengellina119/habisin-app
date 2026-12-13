@@ -54,21 +54,22 @@ class AuthRepository {
     return _consumeAuthResponse(json);
   }
 
-  Future<AppSession> register({
+  /// Daftar akun saja: akun dibuat di server tanpa membuat sesi lokal.
+  /// Pengguna harus masuk sendiri lewat [login] setelah ini.
+  Future<void> register({
     required String name,
     required String phone,
     required String email,
     required String password,
     required String passwordConfirmation,
   }) async {
-    final json = await _api.postJson('/register', data: {
+    await _api.postJson('/register', data: {
       'name': name.trim(),
       'phone': phone.trim(),
       'email': email.trim().toLowerCase(),
       'password': password,
       'password_confirmation': passwordConfirmation,
     });
-    return _consumeAuthResponse(json);
   }
 
   Future<AppSession> _consumeAuthResponse(Map<String, dynamic> json) async {

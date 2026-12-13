@@ -36,7 +36,9 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: '/login',
-      builder: (context, state) => const LoginPage(),
+      builder: (context, state) => LoginPage(
+        identifierAwal: state.extra is String ? state.extra as String : null,
+      ),
     ),
     GoRoute(
       path: '/register',

@@ -43,3 +43,6 @@ front-end/ios/Flutter/.last_build_id
 # Log dan berkas sementara
 *.log
 *.tmp
+
+# Status "start app" / "stop app"
+.runtime/
